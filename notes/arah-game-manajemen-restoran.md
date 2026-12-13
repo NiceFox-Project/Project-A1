@@ -7,7 +7,7 @@ Status: draft, belum final (perlu dikonfirmasi)
 - **Orientasi**: LANDSCAPE. Tidak ada notifikasi "putar perangkat", cukup tampilannya landscape.
 - **Desain**: orisinal, dilarang memakai desain template. Jika ragu soal gaya visual, tanya dulu.
 - **Struktur file**: file source game dipisah per bagian (gui, map, karakter, sistem, alur). File note tidak dipisah-pisah.
-- **Persetujuan**: setiap file game dikirim dulu ke user untuk direview. Belum boleh di-commit ke GitHub sebelum disetujui.
+- **Persetujuan**: setiap file game dikirim dulu ke user untuk direview. Belum boleh di-commit ke GitHub sebelum disetujui. Catatan (note dan CLAUDE.md) langsung di-commit.
 - **Bahasa**: komentar kode bebas (Inggris atau Indonesia). Teks UI di dalam game Bahasa Indonesia dulu. Bahasa lain ditambahkan setelah game jadi.
 - **GUI, joystick**: lingkaran semi-transparan abu-abu. Gagang polos. Di sisi luar ada cahaya ambient lembut. Tidak ada tekstur.
 - **GUI, tombol jump**: bulat, semi-transparan, ikon SVG chevron dengan garis di bawah (opsi 6). Dilarang memakai emoji untuk ikon.
@@ -21,6 +21,7 @@ Status: draft, belum final (perlu dikonfirmasi)
 - **Tema baju**: player memilih satu tema, dan semua bagian baju berubah sekaligus dengan warna yang serasi. Tema awal: default, hitam, merah, biru, hijau, krem.
 - **Kamera**: third person. Belum dikerjakan, masih rencana.
 - **Fungsi jump**: tombol jump ada di GUI. Logika lompatnya belum dikerjakan.
+- **Map**: dikerjakan mulai dari map kosong dulu (lantai, batas area, pencahayaan). Isinya (meja, dapur, dst) ditambah bertahap.
 
 ## Konsep inti
 - Game manajemen restoran (bahasa Indonesia).
@@ -59,6 +60,7 @@ Status: draft, belum final (perlu dikonfirmasi)
 - Karyawan: koki (memasak sesuai resep, kecepatan tergantung skill) dan pelayan (mengantar dan menerima pembayaran); gaji harian.
 
 ## Map
+- Tahap 1: map kosong (lantai, batas area, pencahayaan).
 - Ruang makan: meja dan kursi, jumlah meja naik saat upgrade.
 - Dapur: kompor, meja persiapan, tempat penyimpanan bahan.
 - Area masuk pelanggan dan antrian.
@@ -92,5 +94,5 @@ Setiap bagian punya file sendiri. Aturan lengkap ada di `CLAUDE.md`.
 
 ## Catatan
 - Dibuat: 2026-12-13
-- Diperbarui: 2026-12-13 (menambah keputusan dan perintah dari user)
+- Diperbarui: 2026-12-13 (menambah keputusan: map dimulai dari map kosong)
 - Alur dan sistem di atas adalah draft, akan direvisi bersama.
