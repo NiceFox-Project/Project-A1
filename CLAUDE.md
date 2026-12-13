@@ -32,11 +32,17 @@ File ini wajib dibaca dan dipatuhi setiap kali mengerjakan game di repo ini.
 - Karena semua file nantinya akan digabung menjadi satu game, tulis kode yang modular: hindari variabel global yang bentrok dan efek samping yang tidak perlu.
 - Setiap file cukup jelas sehingga bisa dipindah ke build akhir tanpa perlu ditulis ulang.
 
-## 6. Cara kerja
+## 6. Persetujuan sebelum commit ke repo (WAJIB)
+- **Kirim dulu file ke user** (lewat SendUserFile) sebagai bahan review.
+- **Jangan commit atau push ke GitHub** sebelum user menyetujui file tersebut.
+- Setelah user menyetujui, baru file dikirim ke repo.
+- Berlaku juga untuk perubahan kecil dan update file yang sudah ada.
+
+## 7. Cara kerja
 - Sebelum menambah bagian baru, cek dulu file yang sudah ada dan ikuti pola yang sudah dipakai.
 - Jika perubahan satu file memengaruhi file lain, update file yang terdampak juga.
 - Jangan menambah file catatan atau dokumentasi baru kecuali diminta. Catatan arah game tetap di `notes/arah-game-manajemen-restoran.md`.
 
-## 7. Bahasa
+## 8. Bahasa
 - **Komentar kode**: bebas memakai bahasa yang paling nyaman untuk sesama Claude (boleh Inggris atau Indonesia).
 - **Teks UI di dalam game**: wajib Bahasa Indonesia dulu. Bahasa lain (termasuk untuk terjemahan) hanya ditambahkan setelah game jadi, atas permintaan user.
