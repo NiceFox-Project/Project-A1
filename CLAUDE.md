@@ -1,0 +1,31 @@
+# CLAUDE.md: Peraturan Wajib Pengerjaan Game
+
+File ini wajib dibaca dan dipatuhi setiap kali mengerjakan game di repo ini.
+
+## 1. Pisahkan file per bagian
+- Setiap bagian game wajib punya file sendiri, misalnya:
+  - `map.html` : layout ruang, dapur, area masuk, dan logika perluasan area
+  - `gui.html` : HUD, panel menu/stok/karyawan/upgrade, popup rekap dan kalah
+  - `karakter.html` : pemain, pelanggan, dan karyawan
+  - `sistem.html` : menu dan resep, kedatangan pelanggan, bahan baku, keuangan
+  - `alur.html` : state permainan (awal, loop harian, progres level, kalah)
+- Jangan menaruh semua kode dalam satu file, kecuali diminta.
+- Jika ada bagian baru, buat file baru dengan nama yang jelas sesuai fungsinya.
+
+## 2. File harus saling terhubung
+- Semua file wajib bisa berjalan bersama dalam satu folder game.
+- Setiap file wajib bisa membaca file lain yang dibutuhkan, lewat path relatif (misalnya `./map.html`) atau cara impor yang sudah disepakati.
+- Jangan memakai path absolut, dan jangan mengandalkan file yang tidak ada di folder game.
+- Nama fungsi, variabel global, dan event yang dipakai bersama wajib sama di semua file, dan didokumentasikan di bagian atas file yang mendefinisikannya.
+
+## 3. Siap digabung nanti
+- Karena semua file nantinya akan digabung menjadi satu game, tulis kode yang modular: hindari variabel global yang bentrok dan efek samping yang tidak perlu.
+- Setiap file cukup jelas sehingga bisa dipindah ke build akhir tanpa perlu ditulis ulang.
+
+## 4. Cara kerja
+- Sebelum menambah bagian baru, cek dulu file yang sudah ada dan ikuti pola yang sudah dipakai.
+- Jika perubahan satu file memengaruhi file lain, update file yang terdampak juga.
+- Jangan menambah file catatan atau dokumentasi baru kecuali diminta. Catatan arah game tetap di `notes/arah-game-manajemen-restoran.md`.
+
+## 5. Bahasa
+- Komentar kode dan teks di dalam game memakai bahasa Indonesia, kecuali diminta lain.
