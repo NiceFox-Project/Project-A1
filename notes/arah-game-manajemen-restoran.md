@@ -2,9 +2,29 @@
 
 Status: draft, belum final (perlu dikonfirmasi)
 
-## Ide inti
+## Keputusan dan perintah dari user (dicatat berurutan)
+- **Teknologi**: three.js, berjalan di browser tanpa build step.
+- **Orientasi**: LANDSCAPE. Tidak ada notifikasi "putar perangkat", cukup tampilannya landscape.
+- **Desain**: orisinal, dilarang memakai desain template. Jika ragu soal gaya visual, tanya dulu.
+- **Struktur file**: file source game dipisah per bagian (gui, map, karakter, sistem, alur). File note tidak dipisah-pisah.
+- **Persetujuan**: setiap file game dikirim dulu ke user untuk direview. Belum boleh di-commit ke GitHub sebelum disetujui.
+- **Bahasa**: komentar kode bebas (Inggris atau Indonesia). Teks UI di dalam game Bahasa Indonesia dulu. Bahasa lain ditambahkan setelah game jadi.
+- **GUI, joystick**: lingkaran semi-transparan abu-abu. Gagang polos. Di sisi luar ada cahaya ambient lembut. Tidak ada tekstur.
+- **GUI, tombol jump**: bulat, semi-transparan, ikon SVG chevron dengan garis di bawah (opsi 6). Dilarang memakai emoji untuk ikon.
+- **Karakter player**: manager yang memakai jas (bukan kurir). Tanpa peci atau topi koki. Acuan warna dan gaya tulang diambil dari modul Player di postman.html.
+  - Jas teal gelap, kemeja krem, dasi dan sapu tangan ochre, celana slate, pantofel gelap.
+  - Rambut disisir rapi.
+  - Kepala menempel langsung ke torso (tanpa leher), kaki tersambung ke badan lewat blok panggul.
+  - Detail depan (kemeja, revers, dasi) berada di bagian dada, tidak di bawah dagu.
+  - Tidak ada bola penanda di sendi.
+- **Warna baju bisa diganti**: per bagian (jas, revers, kemeja, dasi, celana, sepatu). Default sudah ditentukan.
+- **Tema baju**: player memilih satu tema, dan semua bagian baju berubah sekaligus dengan warna yang serasi. Tema awal: default, hitam, merah, biru, hijau, krem.
+- **Kamera**: third person. Belum dikerjakan, masih rencana.
+- **Fungsi jump**: tombol jump ada di GUI. Logika lompatnya belum dikerjakan.
+
+## Konsep inti
 - Game manajemen restoran (bahasa Indonesia).
-- Platform dan teknologi: belum ditentukan.
+- Platform: web, three.js, landscape.
 
 ## Alur game (draft)
 
@@ -34,7 +54,7 @@ Status: draft, belum final (perlu dikonfirmasi)
 - Keuangan: pemasukan dari penjualan; pengeluaran berupa bahan, gaji, sewa, dan perawatan.
 
 ## Karakter
-- Pemain: pemilik restoran, mengatur menu, keuangan, dan upgrade.
+- Pemain: manager restoran, memakai jas. Mengatur menu, keuangan, dan upgrade.
 - Pelanggan: tipe (cepat, pemilih, sensitif harga), kesabaran menunggu, rating setelah makan.
 - Karyawan: koki (memasak sesuai resep, kecepatan tergantung skill) dan pelayan (mengantar dan menerima pembayaran); gaji harian.
 
@@ -47,27 +67,30 @@ Status: draft, belum final (perlu dikonfirmasi)
 
 ## GUI
 - HUD: kas, hari ke-, level, rating.
+- Joystick virtual (kiri bawah) dan tombol jump (kanan bawah).
 - Panel: menu dan resep, stok bahan, karyawan, upgrade (meja, dapur, peralatan).
 - Popup: rekap akhir hari, notifikasi tantangan dan level baru, layar kalah.
 
 ## Struktur file game (rencana)
-Aturan: file source game dipisah per bagian.
-- `gui`: HUD, panel, popup
-- `map`: layout ruang dan logika perluasan area
-- `karakter`: pemain, pelanggan, karyawan
-- `sistem`: menu dan resep, kedatangan pelanggan, bahan baku, keuangan
-- `alur`: state permainan (awal, loop harian, progres level, kalah)
-- Nama dan format file belum ditentukan. Belum ada kode game di repo.
+Setiap bagian punya file sendiri. Aturan lengkap ada di `CLAUDE.md`.
+- `gui.html`: joystick, tombol jump, HUD, panel, popup
+- `map.html`: layout ruang dan logika perluasan area
+- `karakter.html`: model manager, animasi, dan sistem tema baju
+- `sistem.html`: menu dan resep, kedatangan pelanggan, bahan baku, keuangan
+- `alur.html`: state permainan (awal, loop harian, progres level, kalah)
+- Nama dan format file bisa berubah sesuai keputusan.
 
 ## Pertanyaan terbuka
-- Gaya visual: 2D atau 3D?
 - Mode: idle/simulasi atau aktif (pemain ikut melayani)?
+- Gaya visual: 2D atau 3D? (sudah 3D: three.js)
 - Target durasi per sesi?
 - Apakah ada kondisi menang, atau game berjalan tanpa akhir?
 - Apakah pemain bisa ikut memasak atau melayani langsung?
 - Map tetap satu ruangan atau bisa lebih dari satu lokasi?
-- Apakah GUI tetap tampil saat mode aktif?
+- Kamera third person: jarak, sudut, dan apakah ada mode first person?
+- Apakah tema baju juga berpengaruh ke gameplay, atau hanya tampilan?
 
 ## Catatan
 - Dibuat: 2026-12-13
+- Diperbarui: 2026-12-13 (menambah keputusan dan perintah dari user)
 - Alur dan sistem di atas adalah draft, akan direvisi bersama.
