@@ -2,7 +2,17 @@
 
 File ini wajib dibaca dan dipatuhi setiap kali mengerjakan game di repo ini.
 
-## 1. Pisahkan file per bagian
+## 1. Teknologi
+- Game ini memakai **three.js** untuk rendering 3D di web.
+- Semua kode harus berjalan di browser tanpa build step kecuali diminta lain.
+- Jangan menambah library lain tanpa persetujuan.
+
+## 2. Desain wajib orisinal
+- **Dilarang memakai desain template** (layout, tema warna, UI kit, atau tampilan default dari template/generator yang umum).
+- Setiap bagian GUI, map, dan karakter harus punya identitas visual sendiri yang sesuai dengan tema restoran game ini.
+- Jika ragu, tanyakan dulu ke user sebelum menerapkan gaya visual, jangan pilih gaya generik.
+
+## 3. Pisahkan file per bagian
 - Setiap bagian game wajib punya file sendiri, misalnya:
   - `map.html` : layout ruang, dapur, area masuk, dan logika perluasan area
   - `gui.html` : HUD, panel menu/stok/karyawan/upgrade, popup rekap dan kalah
@@ -12,20 +22,20 @@ File ini wajib dibaca dan dipatuhi setiap kali mengerjakan game di repo ini.
 - Jangan menaruh semua kode dalam satu file, kecuali diminta.
 - Jika ada bagian baru, buat file baru dengan nama yang jelas sesuai fungsinya.
 
-## 2. File harus saling terhubung
+## 4. File harus saling terhubung
 - Semua file wajib bisa berjalan bersama dalam satu folder game.
 - Setiap file wajib bisa membaca file lain yang dibutuhkan, lewat path relatif (misalnya `./map.html`) atau cara impor yang sudah disepakati.
 - Jangan memakai path absolut, dan jangan mengandalkan file yang tidak ada di folder game.
 - Nama fungsi, variabel global, dan event yang dipakai bersama wajib sama di semua file, dan didokumentasikan di bagian atas file yang mendefinisikannya.
 
-## 3. Siap digabung nanti
+## 5. Siap digabung nanti
 - Karena semua file nantinya akan digabung menjadi satu game, tulis kode yang modular: hindari variabel global yang bentrok dan efek samping yang tidak perlu.
 - Setiap file cukup jelas sehingga bisa dipindah ke build akhir tanpa perlu ditulis ulang.
 
-## 4. Cara kerja
+## 6. Cara kerja
 - Sebelum menambah bagian baru, cek dulu file yang sudah ada dan ikuti pola yang sudah dipakai.
 - Jika perubahan satu file memengaruhi file lain, update file yang terdampak juga.
 - Jangan menambah file catatan atau dokumentasi baru kecuali diminta. Catatan arah game tetap di `notes/arah-game-manajemen-restoran.md`.
 
-## 5. Bahasa
+## 7. Bahasa
 - Komentar kode dan teks di dalam game memakai bahasa Indonesia, kecuali diminta lain.
