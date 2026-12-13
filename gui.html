@@ -1,30 +1,33 @@
 <!--
-  gui.html — Modul GUI (saat ini: joystick virtual)
+  gui.html — Modul GUI (joystick virtual + tombol jump)
 
   KONTRAK (dipakai file lain):
   - window.RestoranGUI.joystick.getVector() -> { x, y, active }
-      x, y: nilai -1..1 (x kanan positif, y bawah positif), sudah diberi deadzone.
-      active: true jika jari/mouse sedang menekan joystick.
-  - Event "restoran:joystick" dikirim ke window setiap frame saat ada input:
+      x, y: -1..1 (x kanan positif, y bawah positif), sudah diberi deadzone.
+      active: true jika joystick sedang ditekan.
+  - Event "restoran:joystick" (window) saat ada input:
       detail: { x, y, active }
-  - window.RestoranGUI.joystick.setVisible(bool) untuk menampilkan/menyembunyikan.
+  - window.RestoranGUI.joystick.setVisible(bool)
 
-  Catatan: file ini tidak memakai three.js. Hanya DOM + CSS + JS biasa,
-  sehingga aman dimuat bersama file lain di satu folder game.
+  - window.RestoranGUI.jump.isPressed() -> bool
+  - Event "restoran:jump" (window) saat tombol jump ditekan:
+      detail: { pressed: true|false }
+  - window.RestoranGUI.jump.setVisible(bool)
+
+  Catatan: tidak memakai three.js. Hanya DOM + CSS + JS biasa.
+  Ikon memakai SVG inline, tidak ada emoji.
 -->
 <!DOCTYPE html>
 <html lang="id">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
-<title>GUI Restoran — Joystick</title>
+<title>GUI Restoran</title>
 <style>
   :root {
-    --kayu-gelap: #3b2a1e;
-    --kayu-terang: #6b4a32;
-    --kuningan: #c9a25a;
-    --krem: #f4e9d4;
-    --merah-bata: #9c3d2b;
+    --abu-tipis: rgba(140,140,140,0.22);
+    --abu-garis: rgba(200,200,200,0.35);
+    --cahaya: rgba(200,200,200,0.18);
   }
 
   html, body {
@@ -35,9 +38,9 @@
     touch-action: none;
     user-select: none;
     -webkit-user-select: none;
-    font-family: Georgia, "Times New Roman", serif;
   }
 
+  /* ---------- Joystick ---------- */
   #joystick-wrap {
     position: fixed;
     left: 24px;
@@ -45,39 +48,24 @@
     width: 150px;
     height: 150px;
     z-index: 1000;
-    display: block;
   }
-
   #joystick-wrap.hidden { display: none; }
 
-  /* Cincin dasar: nampan kayu dengan tepi kuningan */
+  /* Basis: polos semi-transparan, cahaya ambient di sisi luar */
   #joystick-base {
     position: absolute;
     inset: 0;
     border-radius: 50%;
-    background:
-      radial-gradient(circle at 35% 30%, var(--kayu-terang), var(--kayu-gelap) 75%);
-    border: 4px solid var(--kuningan);
+    background: var(--abu-tipis);
+    backdrop-filter: blur(4px);
+    border: 1px solid var(--abu-garis);
     box-shadow:
-      inset 0 2px 6px rgba(0,0,0,0.45),
-      0 6px 14px rgba(0,0,0,0.35);
+      0 0 0 6px rgba(160,160,160,0.08),
+      0 0 24px 8px var(--cahaya),
+      inset 0 0 18px rgba(255,255,255,0.12);
   }
 
-  /* Titik tengah */
-  #joystick-base::after {
-    content: "";
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: 14px;
-    height: 14px;
-    margin: -7px 0 0 -7px;
-    border-radius: 50%;
-    background: var(--kayu-gelap);
-    border: 2px solid var(--kuningan);
-  }
-
-  /* Gagang: tombol kuningan */
+  /* Gagang: polos semi-transparan */
   #joystick-knob {
     position: absolute;
     left: 50%;
@@ -86,29 +74,51 @@
     height: 60px;
     margin: -30px 0 0 -30px;
     border-radius: 50%;
-    background:
-      radial-gradient(circle at 35% 30%, #e8c77e, var(--kuningan) 60%, #8f6d33 100%);
-    border: 2px solid #7a5a27;
-    box-shadow: 0 4px 8px rgba(0,0,0,0.4);
-    transition: box-shadow 0.15s ease;
+    background: rgba(170,170,170,0.35);
+    backdrop-filter: blur(3px);
+    border: 1px solid rgba(230,230,230,0.45);
+    box-shadow: 0 0 16px 4px rgba(200,200,200,0.2);
     will-change: transform;
   }
-
   #joystick-wrap.aktif #joystick-knob {
-    box-shadow: 0 2px 4px rgba(0,0,0,0.5), 0 0 0 3px rgba(201,162,90,0.35);
+    box-shadow: 0 0 22px 6px rgba(200,200,200,0.35);
   }
 
-  /* Label kecil di bawah joystick */
-  #joystick-label {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: -26px;
-    text-align: center;
-    font-size: 12px;
-    color: var(--krem);
-    text-shadow: 0 1px 2px rgba(0,0,0,0.6);
-    letter-spacing: 0.5px;
+  /* ---------- Tombol jump ---------- */
+  #jump-btn {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    width: 84px;
+    height: 84px;
+    border-radius: 50%;
+    border: 1px solid var(--abu-garis);
+    background: var(--abu-tipis);
+    backdrop-filter: blur(4px);
+    box-shadow: 0 0 24px 8px var(--cahaya);
+    color: rgba(245,245,245,0.9);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    cursor: pointer;
+    z-index: 1000;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 0.08s ease, box-shadow 0.12s ease;
+  }
+  #jump-btn.hidden { display: none; }
+  #jump-btn svg { width: 34px; height: 34px; }
+  #jump-btn.ditekan {
+    transform: scale(0.94);
+    box-shadow: 0 0 30px 10px rgba(200,200,200,0.32);
+  }
+  #jump-btn:focus-visible {
+    outline: 2px solid rgba(230,230,230,0.7);
+    outline-offset: 4px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #jump-btn { transition: none; }
   }
 </style>
 </head>
@@ -117,24 +127,27 @@
 <div id="joystick-wrap" aria-label="Joystick">
   <div id="joystick-base"></div>
   <div id="joystick-knob"></div>
-  <div id="joystick-label">Gerak</div>
 </div>
+
+<button id="jump-btn" type="button" aria-label="Lompat">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M12 19V6" />
+    <path d="M6 11l6-6 6 6" />
+  </svg>
+</button>
 
 <script>
 (function () {
   "use strict";
 
-  // ---- Konfigurasi ----
-  var RADIUS_MAKS = 45;   // jarak maksimum gagang dari pusat (px)
-  var DEADZONE = 0.12;    // nilai di bawah ini dianggap 0
-  var KUNCI_PRIMER = null; // id pointer yang sedang menggerakkan joystick
+  // ---------- Joystick ----------
+  var RADIUS_MAKS = 45;
+  var DEADZONE = 0.12;
+  var KUNCI_PRIMER = null;
 
-  // ---- Elemen ----
   var wrap = document.getElementById("joystick-wrap");
   var knob = document.getElementById("joystick-knob");
-
-  // ---- State ----
-  var state = { x: 0, y: 0, active: false };
+  var joyState = { x: 0, y: 0, active: false };
 
   function terapkanDeadzone(v) {
     var mag = Math.abs(v);
@@ -148,41 +161,36 @@
     return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
   }
 
+  function kirimJoystick() {
+    window.dispatchEvent(new CustomEvent("restoran:joystick", {
+      detail: { x: joyState.x, y: joyState.y, active: joyState.active }
+    }));
+  }
+
   function perbaruiDariPointer(clientX, clientY) {
     var p = pusatBase();
     var dx = clientX - p.x;
     var dy = clientY - p.y;
     var jarak = Math.sqrt(dx * dx + dy * dy);
-
-    // Batasi gagang ke lingkaran
     var skala = jarak > RADIUS_MAKS ? RADIUS_MAKS / jarak : 1;
     var kx = dx * skala;
     var ky = dy * skala;
-
     knob.style.transform = "translate(" + kx + "px, " + ky + "px)";
-
-    state.x = terapkanDeadzone(kx / RADIUS_MAKS);
-    state.y = terapkanDeadzone(ky / RADIUS_MAKS);
-    state.active = true;
-    kirimEvent();
+    joyState.x = terapkanDeadzone(kx / RADIUS_MAKS);
+    joyState.y = terapkanDeadzone(ky / RADIUS_MAKS);
+    joyState.active = true;
+    kirimJoystick();
   }
 
-  function reset() {
+  function resetJoystick() {
     knob.style.transform = "translate(0px, 0px)";
-    state.x = 0;
-    state.y = 0;
-    state.active = false;
+    joyState.x = 0;
+    joyState.y = 0;
+    joyState.active = false;
     wrap.classList.remove("aktif");
-    kirimEvent();
+    kirimJoystick();
   }
 
-  function kirimEvent() {
-    window.dispatchEvent(new CustomEvent("restoran:joystick", {
-      detail: { x: state.x, y: state.y, active: state.active }
-    }));
-  }
-
-  // ---- Input: pointer (mouse + sentuh) ----
   wrap.addEventListener("pointerdown", function (e) {
     if (KUNCI_PRIMER !== null) return;
     KUNCI_PRIMER = e.pointerId;
@@ -191,31 +199,48 @@
     perbaruiDariPointer(e.clientX, e.clientY);
     e.preventDefault();
   });
-
   wrap.addEventListener("pointermove", function (e) {
     if (e.pointerId !== KUNCI_PRIMER) return;
     perbaruiDariPointer(e.clientX, e.clientY);
     e.preventDefault();
   });
-
-  function akhiriPointer(e) {
+  function akhiriJoystick(e) {
     if (e.pointerId !== KUNCI_PRIMER) return;
     KUNCI_PRIMER = null;
-    reset();
+    resetJoystick();
+  }
+  wrap.addEventListener("pointerup", akhiriJoystick);
+  wrap.addEventListener("pointercancel", akhiriJoystick);
+
+  // ---------- Tombol jump ----------
+  var jumpBtn = document.getElementById("jump-btn");
+  var jumpDitekan = false;
+
+  function kirimJump(ditekan) {
+    jumpDitekan = ditekan;
+    jumpBtn.classList.toggle("ditekan", ditekan);
+    window.dispatchEvent(new CustomEvent("restoran:jump", {
+      detail: { pressed: ditekan }
+    }));
   }
 
-  wrap.addEventListener("pointerup", akhiriPointer);
-  wrap.addEventListener("pointercancel", akhiriPointer);
+  jumpBtn.addEventListener("pointerdown", function (e) {
+    e.preventDefault();
+    kirimJump(true);
+  });
+  jumpBtn.addEventListener("pointerup", function () { kirimJump(false); });
+  jumpBtn.addEventListener("pointerleave", function () { if (jumpDitekan) kirimJump(false); });
+  jumpBtn.addEventListener("pointercancel", function () { kirimJump(false); });
 
-  // ---- API publik ----
+  // ---------- API publik ----------
   window.RestoranGUI = window.RestoranGUI || {};
   window.RestoranGUI.joystick = {
-    getVector: function () {
-      return { x: state.x, y: state.y, active: state.active };
-    },
-    setVisible: function (tampil) {
-      wrap.classList.toggle("hidden", !tampil);
-    }
+    getVector: function () { return { x: joyState.x, y: joyState.y, active: joyState.active }; },
+    setVisible: function (tampil) { wrap.classList.toggle("hidden", !tampil); }
+  };
+  window.RestoranGUI.jump = {
+    isPressed: function () { return jumpDitekan; },
+    setVisible: function (tampil) { jumpBtn.classList.toggle("hidden", !tampil); }
   };
 })();
 </script>
