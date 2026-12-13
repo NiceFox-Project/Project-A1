@@ -21,7 +21,7 @@ Status: draft, belum final (perlu dikonfirmasi)
 - **Tema baju**: player memilih satu tema, dan semua bagian baju berubah sekaligus dengan warna yang serasi. Tema awal: default, hitam, merah, biru, hijau, krem.
 - **Kamera**: third person. Belum dikerjakan, masih rencana.
 - **Fungsi jump**: tombol jump ada di GUI. Logika lompatnya belum dikerjakan.
-- **Map**: dikerjakan mulai dari map kosong dulu (lantai, batas area, pencahayaan). Isinya (meja, dapur, dst) ditambah bertahap.
+- **Map**: dimulai dari map kosong, lalu dikembangkan menjadi lingkungan perumahan: jalan, rumah, dan detail lainnya. Lahan restoran dibiarkan kosong dulu, isinya (meja, dapur, dst) ditambah bertahap.
 
 ## Konsep inti
 - Game manajemen restoran (bahasa Indonesia).
@@ -60,11 +60,14 @@ Status: draft, belum final (perlu dikonfirmasi)
 - Karyawan: koki (memasak sesuai resep, kecepatan tergantung skill) dan pelayan (mengantar dan menerima pembayaran); gaji harian.
 
 ## Map
-- Tahap 1: map kosong (lantai, batas area, pencahayaan).
-- Ruang makan: meja dan kursi, jumlah meja naik saat upgrade.
-- Dapur: kompor, meja persiapan, tempat penyimpanan bahan.
-- Area masuk pelanggan dan antrian.
-- Gudang bahan (opsional, dibuka di level tertentu).
+- Tahap 1 (selesai): map kosong (lantai, batas area, pencahayaan).
+- Tahap 2 (draft di map.html, menunggu acc): lingkungan perumahan.
+  - Lahan restoran 40 x 28 m, kosong, di sisi utara jalan utama.
+  - Jalan utama (timur-barat) dan dua jalan samping (utara), trotoar, zebra cross.
+  - Rumah di barisan selatan dan di sisi kiri-kanan jalan samping, lengkap dengan halaman, pagar tanaman, dan kotak surat.
+  - Taman selatan dengan kolam, bangku, dan pohon.
+  - Halte, mobil parkir, lampu jalan, pohon di tepi map.
+- Berikutnya: isi lahan restoran (ruang makan, dapur, area masuk, gudang), lalu detail kehidupan sekitar (pejalan kaki, lalu lintas).
 - Setiap meja harus terhubung ke jalur pelayan; perluasan area lewat upgrade.
 
 ## GUI
@@ -76,7 +79,7 @@ Status: draft, belum final (perlu dikonfirmasi)
 ## Struktur file game (rencana)
 Setiap bagian punya file sendiri. Aturan lengkap ada di `CLAUDE.md`.
 - `gui.html`: joystick, tombol jump, HUD, panel, popup
-- `map.html`: layout ruang dan logika perluasan area
+- `map.html`: lingkungan, lahan restoran, dan logika perluasan area
 - `karakter.html`: model manager, animasi, dan sistem tema baju
 - `sistem.html`: menu dan resep, kedatangan pelanggan, bahan baku, keuangan
 - `alur.html`: state permainan (awal, loop harian, progres level, kalah)
@@ -84,15 +87,14 @@ Setiap bagian punya file sendiri. Aturan lengkap ada di `CLAUDE.md`.
 
 ## Pertanyaan terbuka
 - Mode: idle/simulasi atau aktif (pemain ikut melayani)?
-- Gaya visual: 2D atau 3D? (sudah 3D: three.js)
 - Target durasi per sesi?
 - Apakah ada kondisi menang, atau game berjalan tanpa akhir?
 - Apakah pemain bisa ikut memasak atau melayani langsung?
-- Map tetap satu ruangan atau bisa lebih dari satu lokasi?
+- Perluasan restoran: hanya di lahan yang ada, atau bisa membeli lahan di sekitarnya?
 - Kamera third person: jarak, sudut, dan apakah ada mode first person?
 - Apakah tema baju juga berpengaruh ke gameplay, atau hanya tampilan?
 
 ## Catatan
 - Dibuat: 2026-12-13
-- Diperbarui: 2026-12-13 (menambah keputusan: map dimulai dari map kosong)
+- Diperbarui: 2026-12-13 (map menjadi lingkungan perumahan dengan lahan restoran kosong)
 - Alur dan sistem di atas adalah draft, akan direvisi bersama.
