@@ -38,4 +38,5 @@ File ini wajib dibaca dan dipatuhi setiap kali mengerjakan game di repo ini.
 - Jangan menambah file catatan atau dokumentasi baru kecuali diminta. Catatan arah game tetap di `notes/arah-game-manajemen-restoran.md`.
 
 ## 7. Bahasa
-- Komentar kode dan teks di dalam game memakai bahasa Indonesia, kecuali diminta lain.
+- **Komentar kode**: bebas memakai bahasa yang paling nyaman untuk sesama Claude (boleh Inggris atau Indonesia).
+- **Teks UI di dalam game**: wajib Bahasa Indonesia dulu. Bahasa lain (termasuk untuk terjemahan) hanya ditambahkan setelah game jadi, atas permintaan user.
