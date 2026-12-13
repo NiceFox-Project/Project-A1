@@ -22,6 +22,8 @@ Status: draft, belum final (perlu dikonfirmasi)
 - **Kamera**: third person. Belum dikerjakan, masih rencana.
 - **Fungsi jump**: tombol jump ada di GUI. Logika lompatnya belum dikerjakan.
 - **Map**: dimulai dari map kosong, lalu dikembangkan menjadi lingkungan perumahan: jalan, rumah, dan detail lainnya. Lahan restoran dibiarkan kosong dulu, isinya (meja, dapur, dst) ditambah bertahap.
+- **Pohon**: harus jauh lebih banyak dan dinamis (beragam jenis, ukuran, dan warna), bukan satu jenis berulang.
+- **Kendaraan**: harus bisa bergerak, bukan hanya parkir.
 
 ## Konsep inti
 - Game manajemen restoran (bahasa Indonesia).
@@ -66,8 +68,10 @@ Status: draft, belum final (perlu dikonfirmasi)
   - Jalan utama (timur-barat) dan dua jalan samping (utara), trotoar, zebra cross.
   - Rumah di barisan selatan dan di sisi kiri-kanan jalan samping, lengkap dengan halaman, pagar tanaman, dan kotak surat.
   - Taman selatan dengan kolam, bangku, dan pohon.
-  - Halte, mobil parkir, lampu jalan, pohon di tepi map.
-- Berikutnya: isi lahan restoran (ruang makan, dapur, area masuk, gudang), lalu detail kehidupan sekitar (pejalan kaki, lalu lintas).
+  - Halte, mobil parkir, lampu jalan.
+  - Pohon: sekitar 460 pohon dengan 6 jenis (bulat, pinus bertingkat, cemara ramping, semak rendah, berbunga, palem), ukuran dan warna acak. Lebih rapat dan besar di tepi map, lebih kecil dan banyak semak di dalam. Tidak menutupi jalan, rumah, atau lahan restoran. Pohon tidak bergoyang (geometri digabung demi performa).
+  - Kendaraan bergerak: 11 mobil dan van di 6 rute, lajur kiri. Ada belokan di persimpangan, mobil melambat dan berhenti jika ada kendaraan di depan, roda berputar. Kendaraan muncul dan hilang pelan di ujung jalur.
+- Berikutnya: isi lahan restoran (ruang makan, dapur, area masuk, gudang), lalu detail kehidupan sekitar (pejalan kaki).
 - Setiap meja harus terhubung ke jalur pelayan; perluasan area lewat upgrade.
 
 ## GUI
@@ -93,8 +97,9 @@ Setiap bagian punya file sendiri. Aturan lengkap ada di `CLAUDE.md`.
 - Perluasan restoran: hanya di lahan yang ada, atau bisa membeli lahan di sekitarnya?
 - Kamera third person: jarak, sudut, dan apakah ada mode first person?
 - Apakah tema baju juga berpengaruh ke gameplay, atau hanya tampilan?
+- Apakah kendaraan boleh menabrak atau mengenai player (collider dinamis), atau hanya hiasan?
 
 ## Catatan
 - Dibuat: 2026-12-13
-- Diperbarui: 2026-12-13 (map menjadi lingkungan perumahan dengan lahan restoran kosong)
+- Diperbarui: 2026-12-14 (pohon lebih banyak dan beragam, kendaraan bergerak)
 - Alur dan sistem di atas adalah draft, akan direvisi bersama.
