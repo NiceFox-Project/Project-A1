@@ -4,7 +4,7 @@ Status: draft, belum final (perlu dikonfirmasi)
 
 ## Keputusan dan perintah dari user (dicatat berurutan)
 - **Teknologi**: three.js, berjalan di browser tanpa build step.
-- **Orientasi**: LANDSCAPE. Tidak ada notifikasi "putar perangkat", cukup tampilannya landscape.
+- **Orientasi**: LANDSCAPE. Tidak ada notifikasi "putar perangkat", cukup tampilannya landscape. Bila HP portrait, layar game diputar 90 derajat otomatis di `main.html`.
 - **Desain**: orisinal, dilarang memakai desain template. Jika ragu soal gaya visual, tanya dulu.
 - **Struktur file**: file source game dipisah per bagian (gui, map, karakter, sistem, alur), semuanya di folder `game/`. File note tidak dipisah-pisah.
 - **Persetujuan**: setiap file game dikirim dulu ke user untuk direview. Belum boleh di-commit ke GitHub sebelum disetujui. Catatan (note dan CLAUDE.md) langsung di-commit.
@@ -19,8 +19,9 @@ Status: draft, belum final (perlu dikonfirmasi)
   - Tidak ada bola penanda di sendi.
 - **Warna baju bisa diganti**: per bagian (jas, revers, kemeja, dasi, celana, sepatu). Default sudah ditentukan.
 - **Tema baju**: player memilih satu tema, dan semua bagian baju berubah sekaligus dengan warna yang serasi. Tema awal: default, hitam, merah, biru, hijau, krem.
-- **Kamera**: third person, dikerjakan di `game/main.html` (draft, menunggu acc). Geser layar untuk memutar kamera, cubit atau scroll untuk zoom. Kamera memendek otomatis jika menembus dinding. Atap restoran jadi tembus pandang saat player masuk.
-- **Fungsi jump**: sudah jalan di `game/main.html` (draft). Player bisa melompati benda rendah seperti pagar tanaman dan bangku. Joystick: jalan, dorong penuh untuk lari. Keyboard: WASD atau panah, Shift lari, Space lompat.
+- **Cara jalan karakter player**: mirip NPC (langkah santai, lutut menekuk saat kaki diayun ke depan, siku tertekuk).
+- **Kamera**: third person, dikerjakan di `game/main.html` (sudah di-acc dan di-commit). Geser layar untuk memutar kamera, cubit atau scroll untuk zoom. Kamera memendek otomatis jika menembus dinding. Atap restoran jadi tembus pandang saat player masuk.
+- **Fungsi jump**: sudah jalan di `game/main.html`. Player bisa melompati benda rendah seperti pagar tanaman dan bangku. Joystick: jalan, dorong penuh untuk lari. Keyboard: WASD atau panah, Shift lari, Space lompat.
 - **Map**: dimulai dari map kosong, lalu dikembangkan menjadi lingkungan perumahan: jalan, rumah, dan detail lainnya. Lahan restoran dibiarkan kosong dulu, isinya (meja, dapur, dst) ditambah bertahap.
 - **Pohon**: harus jauh lebih banyak dan dinamis (beragam jenis, ukuran, dan warna), bukan satu jenis berulang.
 - **Kendaraan**: harus bisa bergerak, bukan hanya parkir. Tidak boleh ada mobil yang diam. Belokan harus halus.

@@ -156,9 +156,17 @@
     return sign * (mag - DEADZONE) / (1 - DEADZONE);
   }
 
+  // Bila game memutar layarnya (HP portrait ditampilkan landscape), main.html menyediakan
+  // window.RestoranGUI.konversi(clientX, clientY) -> [x, y] di ruang layar game.
+  function ruang(cx, cy) {
+    var f = window.RestoranGUI && window.RestoranGUI.konversi;
+    return f ? f(cx, cy) : [cx, cy];
+  }
+
   function pusatBase() {
     var r = wrap.getBoundingClientRect();
-    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    var c = ruang(r.left + r.width / 2, r.top + r.height / 2);
+    return { x: c[0], y: c[1] };
   }
 
   function kirimJoystick() {
@@ -169,8 +177,9 @@
 
   function perbaruiDariPointer(clientX, clientY) {
     var p = pusatBase();
-    var dx = clientX - p.x;
-    var dy = clientY - p.y;
+    var q = ruang(clientX, clientY);
+    var dx = q[0] - p.x;
+    var dy = q[1] - p.y;
     var jarak = Math.sqrt(dx * dx + dy * dy);
     var skala = jarak > RADIUS_MAKS ? RADIUS_MAKS / jarak : 1;
     var kx = dx * skala;
