@@ -6,7 +6,7 @@ Status: draft, belum final (perlu dikonfirmasi)
 - **Teknologi**: three.js, berjalan di browser tanpa build step.
 - **Orientasi**: LANDSCAPE. Tidak ada notifikasi "putar perangkat", cukup tampilannya landscape.
 - **Desain**: orisinal, dilarang memakai desain template. Jika ragu soal gaya visual, tanya dulu.
-- **Struktur file**: file source game dipisah per bagian (gui, map, karakter, sistem, alur). File note tidak dipisah-pisah.
+- **Struktur file**: file source game dipisah per bagian (gui, map, karakter, sistem, alur), semuanya di folder `game/`. File note tidak dipisah-pisah.
 - **Persetujuan**: setiap file game dikirim dulu ke user untuk direview. Belum boleh di-commit ke GitHub sebelum disetujui. Catatan (note dan CLAUDE.md) langsung di-commit.
 - **Bahasa**: komentar kode bebas (Inggris atau Indonesia). Teks UI di dalam game Bahasa Indonesia dulu. Bahasa lain ditambahkan setelah game jadi.
 - **GUI, joystick**: lingkaran semi-transparan abu-abu. Gagang polos. Di sisi luar ada cahaya ambient lembut. Tidak ada tekstur.
@@ -89,7 +89,8 @@ Status: draft, belum final (perlu dikonfirmasi)
 - Panel: menu dan resep, stok bahan, karyawan, upgrade (meja, dapur, peralatan).
 - Popup: rekap akhir hari, notifikasi tantangan dan level baru, layar kalah.
 
-## Struktur file game (rencana)
+## Struktur file game
+Semua file kode ada di folder `game/` (`game/gui.html`, `game/map.html`, `game/karakter.html`, dst). Perintah user: semua kode game dalam satu folder.
 Setiap bagian punya file sendiri. Aturan lengkap ada di `CLAUDE.md`.
 - `gui.html`: joystick, tombol jump, HUD, panel, popup
 - `map.html`: lingkungan, lahan restoran, dan logika perluasan area

@@ -18,6 +18,7 @@ File ini wajib dibaca dan dipatuhi setiap kali mengerjakan game di repo ini.
 - NPC tidak boleh memakai rok atau sarung. Wajah NPC hanya berupa mata (tanpa hidung, mulut, telinga), dan perbedaannya ada pada desain mata.
 
 ## 3. Pisahkan file per bagian
+- **Semua file kode game wajib berada di satu folder: `game/`.** File catatan tetap di `notes/`, aturan di `CLAUDE.md` (root).
 - Setiap bagian game wajib punya file sendiri, misalnya:
   - `map.html` : layout ruang, dapur, area masuk, dan logika perluasan area
   - `gui.html` : HUD, panel menu/stok/karyawan/upgrade, popup rekap dan kalah
@@ -29,7 +30,7 @@ File ini wajib dibaca dan dipatuhi setiap kali mengerjakan game di repo ini.
 
 ## 4. File harus saling terhubung
 - Semua file wajib bisa berjalan bersama dalam satu folder game.
-- Setiap file wajib bisa membaca file lain yang dibutuhkan, lewat path relatif (misalnya `./map.html`) atau cara impor yang sudah disepakati.
+- Setiap file wajib bisa membaca file lain yang dibutuhkan, lewat path relatif di dalam folder `game/` (misalnya `./map.html`) atau cara impor yang sudah disepakati.
 - Jangan memakai path absolut, dan jangan mengandalkan file yang tidak ada di folder game.
 - Nama fungsi, variabel global, dan event yang dipakai bersama wajib sama di semua file, dan didokumentasikan di bagian atas file yang mendefinisikannya.
 
