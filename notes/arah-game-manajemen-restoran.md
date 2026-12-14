@@ -28,6 +28,8 @@ Status: draft, belum final (perlu dikonfirmasi)
 - **Restoran kecil**: dibangun di lahan kosong. Di dalamnya ada 2 meja makan, tiap meja muat 4 kursi.
 - **NPC**: ada pejalan kaki yang berjalan di trotoar. Desainnya beragam. Sendi lutut dan siku supaya geraknya terlihat berjalan, bukan berlari. Tidak ada yang memakai rok atau sarung. Wajah hanya mata, desain mata berbeda-beda.
 - **Kendaraan**: desain beragam dan tidak kaku, dengan detail. Tidak mau truk box.
+- **Awal permainan**: game dimulai dari restoran kecil. Pada tahap awal, karakter manager mengurus restoran sendirian.
+- **Perekrutan karyawan**: nanti pemain bisa merekrut karyawan untuk mempermudah pekerjaan. Karyawan dibagi dua jenis: pelayan dan koki.
 
 ## Konsep inti
 - Game manajemen restoran (bahasa Indonesia).
@@ -37,6 +39,7 @@ Status: draft, belum final (perlu dikonfirmasi)
 
 ### 1. Awal permainan
 - Pemain mulai dengan restoran kecil: satu meja, satu dapur sederhana, dana terbatas.
+- Di tahap awal, manager mengurus restoran sendirian (menerima pelanggan, memasak, dan melayani).
 - Tutorial singkat: menerima pelanggan, memilih menu, melayani pesanan.
 
 ### 2. Loop harian
@@ -49,6 +52,7 @@ Status: draft, belum final (perlu dikonfirmasi)
 - Naik level setelah memenuhi target (pelanggan, rating, omzet).
 - Setiap level membuka menu, area, atau peralatan baru.
 - Tantangan berkala.
+- Karyawan mulai bisa direkrut seiring progres, untuk mengurangi pekerjaan manager.
 
 ### 4. Kondisi kalah
 - Kas minus berhari-hari atau tidak mampu bayar sewa.
@@ -61,9 +65,12 @@ Status: draft, belum final (perlu dikonfirmasi)
 - Keuangan: pemasukan dari penjualan; pengeluaran berupa bahan, gaji, sewa, dan perawatan.
 
 ## Karakter
-- Pemain: manager restoran, memakai jas. Mengatur menu, keuangan, dan upgrade.
+- Pemain: manager restoran, memakai jas. Mengatur menu, keuangan, dan upgrade. Di awal, manager juga melakukan semua pekerjaan restoran sendiri.
 - Pelanggan: tipe (cepat, pemilih, sensitif harga), kesabaran menunggu, rating setelah makan.
-- Karyawan: koki (memasak sesuai resep, kecepatan tergantung skill) dan pelayan (mengantar dan menerima pembayaran); gaji harian.
+- Karyawan (direkrut bertahap, dua jenis):
+  - Koki: memasak sesuai resep, kecepatan tergantung skill.
+  - Pelayan: mengantar pesanan dan menerima pembayaran.
+  - Keduanya digaji harian.
 
 ## Map
 - Tahap 1 (selesai): map kosong (lantai, batas area, pencahayaan).
@@ -108,8 +115,10 @@ Setiap bagian punya file sendiri. Aturan lengkap ada di `CLAUDE.md`.
 - Kamera third person: jarak, sudut, dan apakah ada mode first person?
 - Apakah tema baju juga berpengaruh ke gameplay, atau hanya tampilan?
 - Apakah kendaraan dan NPC boleh menabrak atau mengenai player (collider dinamis), atau hanya hiasan?
+- Syarat merekrut karyawan: level tertentu, biaya, atau keduanya?
+- Apakah pelayan dan koki bisa dipakai bersamaan dengan pemain, atau pemain bisa berpindah peran?
 
 ## Catatan
 - Dibuat: 2026-12-13
-- Diperbarui: 2026-12-14 (map.html dan karakter.html di-acc dan di-commit; NPC beragam; kendaraan 7 tipe)
+- Diperbarui: 2026-12-15 (awal dari restoran kecil dengan manager sendirian; perekrutan karyawan koki dan pelayan)
 - Alur dan sistem di atas adalah draft, akan direvisi bersama.
