@@ -25,6 +25,7 @@ Status: draft, belum final (perlu dikonfirmasi)
 - **Pohon**: harus jauh lebih banyak dan dinamis (beragam jenis, ukuran, dan warna), bukan satu jenis berulang.
 - **Kendaraan**: harus bisa bergerak, bukan hanya parkir. Tidak boleh ada mobil yang diam. Belokan harus halus.
 - **Rumah**: lebih acak dan punya lebih dari satu desain.
+- **Restoran kecil**: dibangun di lahan kosong. Di dalamnya ada 2 meja makan, tiap meja muat 4 kursi.
 - **NPC**: ada pejalan kaki yang berjalan di trotoar. Desainnya beragam. Sendi lutut dan siku supaya geraknya terlihat berjalan, bukan berlari. Tidak ada yang memakai rok atau sarung. Wajah hanya mata, desain mata berbeda-beda.
 - **Kendaraan**: desain beragam dan tidak kaku, dengan detail. Tidak mau truk box.
 
@@ -78,7 +79,8 @@ Status: draft, belum final (perlu dikonfirmasi)
   - NPC pejalan kaki: 18 orang berjalan bolak-balik di trotoar utama dan trotoar jalan samping, berhenti sebentar di ujung rute lalu berbalik. Ada sendi lutut dan siku, langkah santai.
   - 8 tipe NPC: pria berkaos, wanita berambut panjang (bercelana), anak kecil, lansia bertongkat, pekerja berhelm dan rompi, hoodie, wanita berhijab lengan panjang (bercelana), bapak bertubuh besar membawa belanja. Warna kulit, baju, dan rambut diacak.
   - Wajah NPC hanya mata, 8 desain mata (titik, putih dengan pupil, garis mengantuk, lonjong, senyum ^, bulat berkilau, bulu mata, miring).
-- Berikutnya: isi lahan restoran (ruang makan, dapur, area masuk, gudang), lalu detail kehidupan sekitar lainnya (NPC menyeberang di zebra cross, pelanggan).
+  - Restoran kecil (draft di map.html, menunggu acc): bangunan 18 x 11 m di tengah lahan, menghadap jalan utama. Pintu depan terbuka, jendela kaca, kanopi bergaris, papan nama "RESTORAN". Isi: 2 meja (masing-masing 4 kursi, dua di tiap sisi panjang) lengkap dengan piring, cangkir, vas, dan lampu gantung; counter dengan kasir, rak, papan menu, dan tanaman pot. Atap otomatis tembus pandang saat kamera melihat dari atas. Posisi meja dan kursi tersedia lewat `RestoranMap.restoran.meja`.
+- Berikutnya: dapur, gudang, dan fungsi meja (pelanggan duduk, pelayan mengantar), lalu detail kehidupan sekitar lainnya (NPC menyeberang di zebra cross, pelanggan).
 - Setiap meja harus terhubung ke jalur pelayan; perluasan area lewat upgrade.
 
 ## GUI
