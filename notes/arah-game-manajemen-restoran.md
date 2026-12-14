@@ -19,8 +19,8 @@ Status: draft, belum final (perlu dikonfirmasi)
   - Tidak ada bola penanda di sendi.
 - **Warna baju bisa diganti**: per bagian (jas, revers, kemeja, dasi, celana, sepatu). Default sudah ditentukan.
 - **Tema baju**: player memilih satu tema, dan semua bagian baju berubah sekaligus dengan warna yang serasi. Tema awal: default, hitam, merah, biru, hijau, krem.
-- **Kamera**: third person. Belum dikerjakan, masih rencana.
-- **Fungsi jump**: tombol jump ada di GUI. Logika lompatnya belum dikerjakan.
+- **Kamera**: third person, dikerjakan di `game/main.html` (draft, menunggu acc). Geser layar untuk memutar kamera, cubit atau scroll untuk zoom. Kamera memendek otomatis jika menembus dinding. Atap restoran jadi tembus pandang saat player masuk.
+- **Fungsi jump**: sudah jalan di `game/main.html` (draft). Player bisa melompati benda rendah seperti pagar tanaman dan bangku. Joystick: jalan, dorong penuh untuk lari. Keyboard: WASD atau panah, Shift lari, Space lompat.
 - **Map**: dimulai dari map kosong, lalu dikembangkan menjadi lingkungan perumahan: jalan, rumah, dan detail lainnya. Lahan restoran dibiarkan kosong dulu, isinya (meja, dapur, dst) ditambah bertahap.
 - **Pohon**: harus jauh lebih banyak dan dinamis (beragam jenis, ukuran, dan warna), bukan satu jenis berulang.
 - **Kendaraan**: harus bisa bergerak, bukan hanya parkir. Tidak boleh ada mobil yang diam. Belokan harus halus.
@@ -103,6 +103,7 @@ Setiap bagian punya file sendiri. Aturan lengkap ada di `CLAUDE.md`.
 - `map.html`: lingkungan, lahan restoran, dan logika perluasan area
 - `karakter.html`: model manager, animasi, dan sistem tema baju
 - `sistem.html`: menu dan resep, kedatangan pelanggan, bahan baku, keuangan
+- `main.html`: penyatu game (kontrol player, tabrakan, kamera, loop). Memuat gui, karakter, dan map lewat path relatif.
 - `alur.html`: state permainan (awal, loop harian, progres level, kalah)
 - Nama dan format file bisa berubah sesuai keputusan.
 
