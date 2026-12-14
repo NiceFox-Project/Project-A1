@@ -25,7 +25,8 @@ Status: draft, belum final (perlu dikonfirmasi)
 - **Pohon**: harus jauh lebih banyak dan dinamis (beragam jenis, ukuran, dan warna), bukan satu jenis berulang.
 - **Kendaraan**: harus bisa bergerak, bukan hanya parkir. Tidak boleh ada mobil yang diam. Belokan harus halus.
 - **Rumah**: lebih acak dan punya lebih dari satu desain.
-- **NPC**: ada pejalan kaki yang berjalan di trotoar.
+- **NPC**: ada pejalan kaki yang berjalan di trotoar. Desainnya beragam. Sendi lutut dan siku supaya geraknya terlihat berjalan, bukan berlari. Tidak ada yang memakai rok atau sarung. Wajah hanya mata, desain mata berbeda-beda.
+- **Kendaraan**: desain beragam dan tidak kaku, dengan detail. Tidak mau truk box.
 
 ## Konsep inti
 - Game manajemen restoran (bahasa Indonesia).
@@ -65,7 +66,7 @@ Status: draft, belum final (perlu dikonfirmasi)
 
 ## Map
 - Tahap 1 (selesai): map kosong (lantai, batas area, pencahayaan).
-- Tahap 2 (draft di map.html, menunggu acc): lingkungan perumahan.
+- Tahap 2 (map.html, sudah di-acc dan di-commit): lingkungan perumahan.
   - Lahan restoran 40 x 28 m, kosong, di sisi utara jalan utama.
   - Jalan utama (timur-barat) dan dua jalan samping (utara), trotoar, zebra cross.
   - Rumah di barisan selatan dan di sisi kiri-kanan jalan samping, lengkap dengan halaman, pagar tanaman, dan kotak surat.
@@ -73,8 +74,10 @@ Status: draft, belum final (perlu dikonfirmasi)
   - Taman selatan dengan kolam, bangku, dan pohon.
   - Halte, lampu jalan. Tidak ada mobil parkir.
   - Pohon: sekitar 460 pohon dengan 6 jenis (bulat, pinus bertingkat, cemara ramping, semak rendah, berbunga, palem), ukuran dan warna acak. Lebih rapat dan besar di tepi map, lebih kecil dan banyak semak di dalam. Tidak menutupi jalan, rumah, atau lahan restoran. Pohon tidak bergoyang (geometri digabung demi performa).
-  - Kendaraan bergerak: 15 mobil dan van di 6 rute, lajur kiri. Ada belokan di persimpangan dengan arah yang dihaluskan, mobil melambat jika ada kendaraan di depan (hampir tidak berhenti), roda berputar. Kendaraan muncul dan hilang pelan di ujung jalur.
-  - NPC pejalan kaki: 15 orang (termasuk satu anak kecil) berjalan bolak-balik di trotoar utama dan trotoar jalan samping. Ayunan tangan dan kaki, tas punggung acak, berhenti sebentar di ujung rute lalu berbalik.
+  - Kendaraan bergerak: 15 kendaraan di 6 rute, lajur kiri. 7 tipe: sedan, hatchback, SUV, pickup, truk bak terbuka, angkot, van. Bentuk memakai kap dan kaca miring, ada bumper, grill, lampu, plat, spion, garis pintu, dan velg. Warna dan aksesori (rak atap, ban serep, muatan) diacak. Ada belokan di persimpangan dengan arah yang dihaluskan, mobil melambat jika ada kendaraan di depan (hampir tidak berhenti), roda berputar. Kendaraan muncul dan hilang pelan di ujung jalur.
+  - NPC pejalan kaki: 18 orang berjalan bolak-balik di trotoar utama dan trotoar jalan samping, berhenti sebentar di ujung rute lalu berbalik. Ada sendi lutut dan siku, langkah santai.
+  - 8 tipe NPC: pria berkaos, wanita berambut panjang (bercelana), anak kecil, lansia bertongkat, pekerja berhelm dan rompi, hoodie, wanita berhijab lengan panjang (bercelana), bapak bertubuh besar membawa belanja. Warna kulit, baju, dan rambut diacak.
+  - Wajah NPC hanya mata, 8 desain mata (titik, putih dengan pupil, garis mengantuk, lonjong, senyum ^, bulat berkilau, bulu mata, miring).
 - Berikutnya: isi lahan restoran (ruang makan, dapur, area masuk, gudang), lalu detail kehidupan sekitar lainnya (NPC menyeberang di zebra cross, pelanggan).
 - Setiap meja harus terhubung ke jalur pelayan; perluasan area lewat upgrade.
 
@@ -105,5 +108,5 @@ Setiap bagian punya file sendiri. Aturan lengkap ada di `CLAUDE.md`.
 
 ## Catatan
 - Dibuat: 2026-12-13
-- Diperbarui: 2026-12-14 (6 desain rumah acak, belokan kendaraan halus, NPC pejalan kaki)
+- Diperbarui: 2026-12-14 (map.html dan karakter.html di-acc dan di-commit; NPC beragam; kendaraan 7 tipe)
 - Alur dan sistem di atas adalah draft, akan direvisi bersama.

@@ -12,6 +12,11 @@ File ini wajib dibaca dan dipatuhi setiap kali mengerjakan game di repo ini.
 - Setiap bagian GUI, map, dan karakter harus punya identitas visual sendiri yang sesuai dengan tema restoran game ini.
 - Jika ragu, tanyakan dulu ke user sebelum menerapkan gaya visual, jangan pilih gaya generik.
 
+## 2b. Orientasi, ikon, dan aturan visual
+- Game **LANDSCAPE**. Jangan menampilkan notifikasi "putar perangkat", cukup buat tampilannya landscape.
+- **Dilarang memakai emoji** sebagai ikon. Pakai SVG atau ikon custom.
+- NPC tidak boleh memakai rok atau sarung. Wajah NPC hanya berupa mata (tanpa hidung, mulut, telinga), dan perbedaannya ada pada desain mata.
+
 ## 3. Pisahkan file per bagian
 - Setiap bagian game wajib punya file sendiri, misalnya:
   - `map.html` : layout ruang, dapur, area masuk, dan logika perluasan area
@@ -37,6 +42,7 @@ File ini wajib dibaca dan dipatuhi setiap kali mengerjakan game di repo ini.
 - **Jangan commit atau push ke GitHub** sebelum user menyetujui file tersebut.
 - Setelah user menyetujui, baru file dikirim ke repo.
 - Berlaku juga untuk perubahan kecil dan update file yang sudah ada.
+- **Pengecualian**: file catatan (`notes/arah-game-manajemen-restoran.md` dan `CLAUDE.md`) langsung di-commit tanpa menunggu acc. Setiap perintah user disimpulkan menjadi peraturan (masuk `CLAUDE.md`) atau arah game (masuk note), lalu dicatat.
 
 ## 7. Cara kerja
 - Sebelum menambah bagian baru, cek dulu file yang sudah ada dan ikuti pola yang sudah dipakai.
