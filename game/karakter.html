@@ -4,7 +4,10 @@
   KONTRAK (dipakai file lain):
   - window.RestoranKarakter.build() -> THREE.Group (akar karakter, tinggi ~1.75 unit)
       Berisi tulang (THREE.Bone): hips, neck, head, shoulderL/R, elbowL/R, hipL/R, kneeL/R, ankleL/R.
-  - window.RestoranKarakter.anim(dt, { moving, run }) menggerakkan tulang: jalan dan idle.
+  - window.RestoranKarakter.anim(dt, { moving, run, air, vy }) menggerakkan tulang: idle, jalan, dan lompat.
+      air: true selama player di udara. vy: kecepatan vertikal (m/detik, positif = naik).
+      Fase lompat: naik (lengan terangkat, lutut menekuk), turun (kaki terulur), mendarat (berjongkok sebentar).
+      Lompatan sangat singkat (turun trotoar) tidak memicu pose lompat.
   - Event "restoran:karakter-siap" (window) setelah model dibuat, detail: { root }.
 
   Catatan: memakai three.js (import map ke jsdelivr, versi 0.160.0).
@@ -36,6 +39,7 @@
 <div id="tombol">
   <button id="btn-diam" class="aktif" type="button">Diam</button>
   <button id="btn-jalan" type="button">Jalan</button>
+  <button id="btn-lompat" type="button">Lompat</button>
 </div>
 
 <script type="importmap">
@@ -190,12 +194,25 @@ function setTema(nama) {
   return true;
 }
 
-/* ================= ANIMASI: diam dan jalan ================= */
+/* ================= ANIMASI: diam, jalan, dan lompat ================= */
 const rig = build();
 const RK = {
   t: 0,
-  anim(dt, { moving = false, run = false } = {}) {
+  udara: 0,        // 0..1, seberapa kuat pose udara
+  lamaUdara: 0,    // detik berturut-turut di udara
+  vyAkhir: 0,      // kecepatan vertikal terakhir saat di udara (untuk kuat jongkok saat mendarat)
+  tekuk: 0,        // 1..0, jongkok singkat setelah mendarat
+  anim(dt, { moving = false, run = false, air = false, vy = 0 } = {}) {
     this.t += dt;
+    // status lompat: pose udara baru aktif setelah 0,08 detik supaya turun trotoar tidak terlihat melompat
+    if (air) { this.lamaUdara += dt; this.vyAkhir = vy; }
+    else {
+      if (this.lamaUdara > 0.25) this.tekuk = Math.min(1, Math.max(0.35, -this.vyAkhir / 8));
+      this.lamaUdara = 0;
+    }
+    const diUdara = air && this.lamaUdara > 0.08;
+    this.udara += ((diUdara ? 1 : 0) - this.udara) * Math.min(1, dt * (diUdara ? 20 : 14));
+    this.tekuk = Math.max(0, this.tekuk - dt * 4.5);
     const sp = run ? 9.5 : 5.2;             // kecepatan siklus langkah (jalan santai seperti NPC)
     const amp = run ? 0.75 : 0.46;          // besar ayunan paha
     const ph = this.t * sp;
@@ -223,6 +240,35 @@ const RK = {
         rig.elbows[i].rotation.x = -0.12;
       }
       rig.hips.rotation.x = 0;
+    }
+    // ---- lompat: dicampur di atas pose diam atau jalan ----
+    const bl = (nilai, sasaran, w) => nilai + (sasaran - nilai) * w;
+    const u = this.udara;
+    if (u > 0.001) {
+      const naik = Math.max(0, Math.min(1, vy / 6));            // 1 = sedang naik cepat, 0 = turun
+      for (let i = 0; i < 2; i++) {
+        const sisi = i ? 1 : -1;                               // kaki tidak simetris sempurna
+        rig.hipsL[i].rotation.x = bl(rig.hipsL[i].rotation.x, -(0.3 + 0.45 * naik) + sisi * -0.12 * naik, u);   // paha ke depan
+        rig.knees[i].rotation.x = bl(rig.knees[i].rotation.x, 0.35 + 0.95 * naik + (i ? 0.2 : 0) * naik, u);    // lutut menekuk saat naik, terulur saat turun
+        rig.ankles[i].rotation.x = bl(rig.ankles[i].rotation.x, 0.25 * naik - 0.1 * (1 - naik), u);
+        rig.shoulders[i].rotation.x = bl(rig.shoulders[i].rotation.x, -(1.0 + 0.9 * naik), u);                  // lengan terangkat
+        rig.elbows[i].rotation.x = bl(rig.elbows[i].rotation.x, -0.35, u);
+      }
+      rig.hips.rotation.x = bl(rig.hips.rotation.x, 0.06 - 0.1 * naik, u);
+      rig.hips.position.y = bl(rig.hips.position.y, 0.88, u);
+    }
+    // ---- mendarat: jongkok singkat, panggul turun sesuai tekukan kaki ----
+    const s = this.tekuk * (1 - u);
+    if (s > 0.001) {
+      const a = 0.75 * s, w = Math.min(1, s * 2.5);
+      for (let i = 0; i < 2; i++) {
+        rig.hipsL[i].rotation.x = bl(rig.hipsL[i].rotation.x, -a, w);
+        rig.knees[i].rotation.x = bl(rig.knees[i].rotation.x, 2 * a, w);       // lutut 2x paha agar telapak tetap di bawah panggul
+        rig.ankles[i].rotation.x = bl(rig.ankles[i].rotation.x, a * 0.6, w);
+        rig.shoulders[i].rotation.x = bl(rig.shoulders[i].rotation.x, -0.45 * s, w);
+      }
+      rig.hips.rotation.x = bl(rig.hips.rotation.x, 0.28 * s, w);
+      rig.hips.position.y = bl(rig.hips.position.y, 0.88 * Math.cos(a), w);
     }
     rig.head.rotation.y = Math.sin(this.t * 0.7) * 0.08;
   },
@@ -291,11 +337,20 @@ document.getElementById('btn-jalan').addEventListener('click', () => {
   document.getElementById('btn-diam').classList.remove('aktif');
 });
 
+// Uji lompat: fisika sederhana seperti di main.html (GRAV 20, loncat 6,6)
+let lompatY = 0, lompatVy = 0, diUdaraUji = false;
+document.getElementById('btn-lompat').addEventListener('click', () => { if (!diUdaraUji) { diUdaraUji = true; lompatVy = 6.6; } });
+
 let last = performance.now();
 function loop(now) {
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
-  RK.anim(dt, { moving });
+  if (diUdaraUji) {
+    lompatVy -= 20 * dt; lompatY += lompatVy * dt;
+    if (lompatY <= 0) { lompatY = 0; diUdaraUji = false; }
+  }
+  rig.root.position.y = lompatY;
+  RK.anim(dt, { moving, air: diUdaraUji, vy: lompatVy });
   rig.root.rotation.y += moving ? 0 : dt * 0.25;   // putar pelan saat diam
   renderer.render(scene, cam);
   requestAnimationFrame(loop);

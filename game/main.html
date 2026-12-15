@@ -229,7 +229,7 @@ function langkah(dt) {
   if (P.y <= dasar) { P.y = dasar; P.vy = 0; P.tanah = true; } else if (P.y > dasar + 0.02) P.tanah = false;
   pemain.position.set(P.x, P.y, P.z);
   pemain.rotation.y = P.hadap;
-  KAR.anim(dt, { moving: P.kecepatan > 0.4 && P.tanah, run: P.kecepatan > (JALAN + LARI) / 2 });
+  KAR.anim(dt, { moving: P.kecepatan > 0.4 && P.tanah, run: P.kecepatan > (JALAN + LARI) / 2, air: !P.tanah, vy: P.vy });
 }
 
 function kamera(dt) {
