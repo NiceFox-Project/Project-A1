@@ -23,7 +23,11 @@ Status: draft, belum final (perlu dikonfirmasi)
 - **Kamera**: third person, dikerjakan di `game/main.html` (sudah di-acc dan di-commit). Geser layar untuk memutar kamera, cubit atau scroll untuk zoom. Kamera memendek otomatis jika menembus dinding. Atap restoran jadi tembus pandang saat player masuk.
 - **Fungsi jump**: sudah jalan di `game/main.html`. Player bisa melompati benda rendah seperti pagar tanaman dan bangku. Joystick: jalan, dorong penuh untuk lari. Keyboard: WASD atau panah, Shift lari, Space lompat.
 - **Animasi lompat**: sudah di `game/karakter.html` (di-acc dan di-commit). Tiga fase: naik (lengan terangkat, lutut menekuk), turun (kaki terulur), mendarat (jongkok sebentar, makin dalam bila jatuh makin cepat). Lompatan sangat singkat (turun trotoar) tidak memicu pose lompat.
-- **Tombol aksi**: tombol kontekstual di GUI, di atas tombol jump, muncul hanya saat player dekat sesuatu yang bisa dilakukan (ambil pesanan, masak, antar, terima bayaran, dst). Teksnya sesuai aksi. Ada pesan singkat di atas layar untuk umpan balik. Titik interaksi didaftarkan lewat `RestoranInteraksi.daftar(...)` di `main.html`. Keyboard: E atau Enter. Menunggu review.
+- **Tombol aksi**: tombol kontekstual di GUI, di atas tombol jump, muncul hanya saat player dekat sesuatu yang bisa dilakukan (ambil pesanan, masak, antar, terima bayaran, dst). Teksnya sesuai aksi. Ada pesan singkat di atas layar untuk umpan balik. Titik interaksi didaftarkan lewat `RestoranInteraksi.daftar(...)` di `main.html`. Keyboard: E atau Enter. Sudah di-acc dan di-commit.
+- **Dapur dan pelanggan otomatis** (perintah user, 2026-12-15): letak dapur diserahkan ke Claude, dipilih sudut kiri belakang restoran. Pelanggan datang otomatis, bukan dipanggil pemain. Menunggu review.
+  - Dapur: kompor dengan tudung asap, meja siap, bak cuci, kulkas, dan pembatas yang menghadap ruang makan. Ada jalan masuk di sisi kanan.
+  - Putaran pertama (`sistem.html`): pelanggan datang, duduk di meja kosong, player ambil pesanan di meja, masak di dapur, ambil hidangan, antar ke meja, pelanggan makan, lalu membayar dan pulang. Satu menu (nasi goreng) dan satu pelanggan per kedatangan untuk sementara.
+  - Pelanggan memakai model NPC yang bisa berjalan dan duduk (`RestoranMap.buatPelanggan`).
 - **Map**: dimulai dari map kosong, lalu dikembangkan menjadi lingkungan perumahan: jalan, rumah, dan detail lainnya. Lahan restoran dibiarkan kosong dulu, isinya (meja, dapur, dst) ditambah bertahap.
 - **Pohon**: harus jauh lebih banyak dan dinamis (beragam jenis, ukuran, dan warna), bukan satu jenis berulang.
 - **Kendaraan**: harus bisa bergerak, bukan hanya parkir. Tidak boleh ada mobil yang diam. Belokan harus halus.
@@ -90,13 +94,14 @@ Status: draft, belum final (perlu dikonfirmasi)
   - 8 tipe NPC: pria berkaos, wanita berambut panjang (bercelana), anak kecil, lansia bertongkat, pekerja berhelm dan rompi, hoodie, wanita berhijab lengan panjang (bercelana), bapak bertubuh besar membawa belanja. Warna kulit, baju, dan rambut diacak.
   - Wajah NPC hanya mata, 8 desain mata (titik, putih dengan pupil, garis mengantuk, lonjong, senyum ^, bulat berkilau, bulu mata, miring).
   - Restoran kecil (map.html, sudah di-acc dan di-commit): bangunan 18 x 11 m di tengah lahan, menghadap jalan utama. Pintu depan terbuka, jendela kaca, kanopi bergaris, papan nama "RESTORAN". Isi: 2 meja (masing-masing 4 kursi, dua di tiap sisi panjang) lengkap dengan piring, cangkir, vas, dan lampu gantung; counter dengan kasir, rak, papan menu, dan tanaman pot. Atap otomatis tembus pandang saat kamera melihat dari atas. Posisi meja dan kursi tersedia lewat `RestoranMap.restoran.meja`.
-- Berikutnya: dapur, gudang, dan fungsi meja (pelanggan duduk, pelayan mengantar), lalu detail kehidupan sekitar lainnya (NPC menyeberang di zebra cross, pelanggan).
+  - Dapur restoran (map.html, menunggu review): sudut kiri belakang. Kompor dan tudung asap, meja siap, bak cuci, kulkas, dan pembatas menghadap ruang makan. Posisinya tersedia lewat `RestoranMap.restoran.dapur`.
+- Berikutnya: gudang dan penyimpanan bahan, lalu detail kehidupan sekitar lainnya (NPC menyeberang di zebra cross).
 - Setiap meja harus terhubung ke jalur pelayan; perluasan area lewat upgrade.
 
 ## GUI
 - HUD: kas, hari ke-, level, rating.
 - Joystick virtual (kiri bawah) dan tombol jump (kanan bawah).
-- Tombol aksi kontekstual (kanan bawah, di atas tombol jump) dan pesan singkat di tengah atas layar. Menunggu review.
+- Tombol aksi kontekstual (kanan bawah, di atas tombol jump) dan pesan singkat di tengah atas layar.
 - Panel: menu dan resep, stok bahan, karyawan, upgrade (meja, dapur, peralatan).
 - Popup: rekap akhir hari, notifikasi tantangan dan level baru, layar kalah.
 
@@ -106,8 +111,8 @@ Setiap bagian punya file sendiri. Aturan lengkap ada di `CLAUDE.md`.
 - `gui.html`: joystick, tombol jump, tombol aksi, pesan singkat, HUD, panel, popup
 - `map.html`: lingkungan, lahan restoran, dan logika perluasan area
 - `karakter.html`: model manager, animasi, dan sistem tema baju
-- `sistem.html`: menu dan resep, kedatangan pelanggan, bahan baku, keuangan
-- `main.html`: penyatu game (kontrol player, tabrakan, kamera, interaksi, loop). Memuat gui, karakter, dan map lewat path relatif.
+- `sistem.html`: pelanggan otomatis, pesanan, dapur, kas (putaran pertama, menunggu review). Menu dan resep, stok bahan menyusul.
+- `main.html`: penyatu game (kontrol player, tabrakan, kamera, interaksi, loop). Memuat gui, karakter, map, dan sistem lewat path relatif.
 - `alur.html`: state permainan (awal, loop harian, progres level, kalah)
 - Nama dan format file bisa berubah sesuai keputusan.
 
@@ -122,8 +127,9 @@ Setiap bagian punya file sendiri. Aturan lengkap ada di `CLAUDE.md`.
 - Apakah kendaraan dan NPC boleh menabrak atau mengenai player (collider dinamis), atau hanya hiasan?
 - Syarat merekrut karyawan: level tertentu, biaya, atau keduanya?
 - Apakah pelayan dan koki bisa dipakai bersamaan dengan pemain, atau pemain bisa berpindah peran?
+- Pelanggan datang berombongan (lebih dari satu orang)? Kesabaran dan hukuman bila terlalu lama menunggu?
 
 ## Catatan
 - Dibuat: 2026-12-13
-- Diperbarui: 2026-12-15 (animasi lompat di-acc dan di-commit; tombol aksi kontekstual menunggu review; sebelumnya: awal dari restoran kecil dengan manager sendirian, perekrutan karyawan koki dan pelayan)
+- Diperbarui: 2026-12-15 (tombol aksi di-acc dan di-commit; dapur dan pelanggan otomatis menunggu review; sebelumnya: animasi lompat, awal dari restoran kecil dengan manager sendirian, perekrutan karyawan koki dan pelayan)
 - Alur dan sistem di atas adalah draft, akan direvisi bersama.
