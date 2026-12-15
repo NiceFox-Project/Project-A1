@@ -22,6 +22,8 @@ Status: draft, belum final (perlu dikonfirmasi)
 - **Cara jalan karakter player**: mirip NPC (langkah santai, lutut menekuk saat kaki diayun ke depan, siku tertekuk).
 - **Kamera**: third person, dikerjakan di `game/main.html` (sudah di-acc dan di-commit). Geser layar untuk memutar kamera, cubit atau scroll untuk zoom. Kamera memendek otomatis jika menembus dinding. Atap restoran jadi tembus pandang saat player masuk.
 - **Fungsi jump**: sudah jalan di `game/main.html`. Player bisa melompati benda rendah seperti pagar tanaman dan bangku. Joystick: jalan, dorong penuh untuk lari. Keyboard: WASD atau panah, Shift lari, Space lompat.
+- **Animasi lompat**: sudah di `game/karakter.html` (di-acc dan di-commit). Tiga fase: naik (lengan terangkat, lutut menekuk), turun (kaki terulur), mendarat (jongkok sebentar, makin dalam bila jatuh makin cepat). Lompatan sangat singkat (turun trotoar) tidak memicu pose lompat.
+- **Tombol aksi**: tombol kontekstual di GUI, di atas tombol jump, muncul hanya saat player dekat sesuatu yang bisa dilakukan (ambil pesanan, masak, antar, terima bayaran, dst). Teksnya sesuai aksi. Ada pesan singkat di atas layar untuk umpan balik. Titik interaksi didaftarkan lewat `RestoranInteraksi.daftar(...)` di `main.html`. Keyboard: E atau Enter. Menunggu review.
 - **Map**: dimulai dari map kosong, lalu dikembangkan menjadi lingkungan perumahan: jalan, rumah, dan detail lainnya. Lahan restoran dibiarkan kosong dulu, isinya (meja, dapur, dst) ditambah bertahap.
 - **Pohon**: harus jauh lebih banyak dan dinamis (beragam jenis, ukuran, dan warna), bukan satu jenis berulang.
 - **Kendaraan**: harus bisa bergerak, bukan hanya parkir. Tidak boleh ada mobil yang diam. Belokan harus halus.
@@ -94,17 +96,18 @@ Status: draft, belum final (perlu dikonfirmasi)
 ## GUI
 - HUD: kas, hari ke-, level, rating.
 - Joystick virtual (kiri bawah) dan tombol jump (kanan bawah).
+- Tombol aksi kontekstual (kanan bawah, di atas tombol jump) dan pesan singkat di tengah atas layar. Menunggu review.
 - Panel: menu dan resep, stok bahan, karyawan, upgrade (meja, dapur, peralatan).
 - Popup: rekap akhir hari, notifikasi tantangan dan level baru, layar kalah.
 
 ## Struktur file game
 Semua file kode ada di folder `game/` (`game/gui.html`, `game/map.html`, `game/karakter.html`, dst). Perintah user: semua kode game dalam satu folder.
 Setiap bagian punya file sendiri. Aturan lengkap ada di `CLAUDE.md`.
-- `gui.html`: joystick, tombol jump, HUD, panel, popup
+- `gui.html`: joystick, tombol jump, tombol aksi, pesan singkat, HUD, panel, popup
 - `map.html`: lingkungan, lahan restoran, dan logika perluasan area
 - `karakter.html`: model manager, animasi, dan sistem tema baju
 - `sistem.html`: menu dan resep, kedatangan pelanggan, bahan baku, keuangan
-- `main.html`: penyatu game (kontrol player, tabrakan, kamera, loop). Memuat gui, karakter, dan map lewat path relatif.
+- `main.html`: penyatu game (kontrol player, tabrakan, kamera, interaksi, loop). Memuat gui, karakter, dan map lewat path relatif.
 - `alur.html`: state permainan (awal, loop harian, progres level, kalah)
 - Nama dan format file bisa berubah sesuai keputusan.
 
@@ -122,5 +125,5 @@ Setiap bagian punya file sendiri. Aturan lengkap ada di `CLAUDE.md`.
 
 ## Catatan
 - Dibuat: 2026-12-13
-- Diperbarui: 2026-12-15 (awal dari restoran kecil dengan manager sendirian; perekrutan karyawan koki dan pelayan)
+- Diperbarui: 2026-12-15 (animasi lompat di-acc dan di-commit; tombol aksi kontekstual menunggu review; sebelumnya: awal dari restoran kecil dengan manager sendirian, perekrutan karyawan koki dan pelayan)
 - Alur dan sistem di atas adalah draft, akan direvisi bersama.
