@@ -14,6 +14,16 @@
       detail: { pressed: true|false }
   - window.RestoranGUI.jump.setVisible(bool)
 
+  - window.RestoranGUI.aksi.tampil(label)  menampilkan tombol aksi dengan teks label (contoh: "Ambil pesanan")
+  - window.RestoranGUI.aksi.sembunyi()      menyembunyikan tombol aksi
+  - window.RestoranGUI.aksi.isPressed() -> bool
+  - Event "restoran:aksi" (window) saat tombol aksi ditekan atau dilepas:
+      detail: { pressed: true|false }
+  Tombol aksi hanya muncul bila ada sesuatu yang bisa dilakukan di dekat player.
+  Yang mengatur kapan muncul dan apa yang terjadi: main.html (RestoranInteraksi).
+
+  - window.RestoranGUI.pesan(teks, ms)      pesan singkat di tengah atas layar (default 2400 ms)
+
   Catatan: tidak memakai three.js. Hanya DOM + CSS + JS biasa.
   Ikon memakai SVG inline, tidak ada emoji.
 -->
@@ -117,8 +127,63 @@
     outline-offset: 4px;
   }
 
+  /* ---------- Tombol aksi (kontekstual) ---------- */
+  #aksi-btn {
+    position: fixed;
+    right: 24px;
+    bottom: 126px;               /* tepat di atas tombol jump */
+    max-width: 230px;
+    min-height: 48px;
+    padding: 0 20px 0 14px;
+    border-radius: 24px;
+    border: 1px solid var(--abu-garis);
+    background: var(--abu-tipis);
+    backdrop-filter: blur(4px);
+    box-shadow: 0 0 24px 8px var(--cahaya);
+    color: rgba(245,245,245,0.92);
+    font: 600 14px/1.2 system-ui, sans-serif;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    z-index: 1000;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 0.08s ease, box-shadow 0.12s ease;
+  }
+  #aksi-btn.hidden { display: none; }
+  #aksi-btn svg { flex: none; width: 22px; height: 22px; }
+  #aksi-btn.ditekan {
+    transform: scale(0.95);
+    box-shadow: 0 0 30px 10px rgba(200,200,200,0.32);
+  }
+  #aksi-btn:focus-visible {
+    outline: 2px solid rgba(230,230,230,0.7);
+    outline-offset: 4px;
+  }
+
+  /* ---------- Pesan singkat ---------- */
+  #pesan {
+    position: fixed;
+    left: 50%;
+    top: 56px;
+    transform: translateX(-50%);
+    max-width: min(80vw, 420px);
+    padding: 9px 16px;
+    border-radius: 16px;
+    border: 1px solid var(--abu-garis);
+    background: rgba(27,43,45,0.84);
+    color: #E8E2D4;
+    font: 14px/1.4 system-ui, sans-serif;
+    text-align: center;
+    z-index: 1000;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+  #pesan.tampil { opacity: 1; }
+
   @media (prefers-reduced-motion: reduce) {
-    #jump-btn { transition: none; }
+    #jump-btn, #aksi-btn, #pesan { transition: none; }
   }
 </style>
 </head>
@@ -135,6 +200,16 @@
     <path d="M4 20h16" />
   </svg>
 </button>
+
+<button id="aksi-btn" class="hidden" type="button">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <circle cx="12" cy="12" r="3" />
+    <circle cx="12" cy="12" r="8.5" />
+  </svg>
+  <span id="aksi-label"></span>
+</button>
+
+<div id="pesan" role="status" aria-live="polite"></div>
 
 <script>
 (function () {
@@ -241,6 +316,31 @@
   jumpBtn.addEventListener("pointerleave", function () { if (jumpDitekan) kirimJump(false); });
   jumpBtn.addEventListener("pointercancel", function () { kirimJump(false); });
 
+  // ---------- Tombol aksi ----------
+  var aksiBtn = document.getElementById("aksi-btn");
+  var aksiLabel = document.getElementById("aksi-label");
+  var aksiDitekan = false;
+
+  function kirimAksi(ditekan) {
+    aksiDitekan = ditekan;
+    aksiBtn.classList.toggle("ditekan", ditekan);
+    window.dispatchEvent(new CustomEvent("restoran:aksi", {
+      detail: { pressed: ditekan }
+    }));
+  }
+
+  aksiBtn.addEventListener("pointerdown", function (e) {
+    e.preventDefault();
+    kirimAksi(true);
+  });
+  aksiBtn.addEventListener("pointerup", function () { kirimAksi(false); });
+  aksiBtn.addEventListener("pointerleave", function () { if (aksiDitekan) kirimAksi(false); });
+  aksiBtn.addEventListener("pointercancel", function () { kirimAksi(false); });
+
+  // ---------- Pesan singkat ----------
+  var pesanEl = document.getElementById("pesan");
+  var pesanTimer = null;
+
   // ---------- API publik ----------
   window.RestoranGUI = window.RestoranGUI || {};
   window.RestoranGUI.joystick = {
@@ -250,6 +350,24 @@
   window.RestoranGUI.jump = {
     isPressed: function () { return jumpDitekan; },
     setVisible: function (tampil) { jumpBtn.classList.toggle("hidden", !tampil); }
+  };
+  window.RestoranGUI.aksi = {
+    tampil: function (label) {
+      aksiLabel.textContent = label;
+      aksiBtn.setAttribute("aria-label", label);
+      aksiBtn.classList.remove("hidden");
+    },
+    sembunyi: function () {
+      if (aksiDitekan) kirimAksi(false);
+      aksiBtn.classList.add("hidden");
+    },
+    isPressed: function () { return aksiDitekan; }
+  };
+  window.RestoranGUI.pesan = function (teks, ms) {
+    pesanEl.textContent = teks;
+    pesanEl.classList.add("tampil");
+    clearTimeout(pesanTimer);
+    pesanTimer = setTimeout(function () { pesanEl.classList.remove("tampil"); }, ms || 2400);
   };
 })();
 </script>

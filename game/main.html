@@ -11,7 +11,18 @@
     ./karakter.html -> RestoranKarakter (model manager)
     ./map.html      -> RestoranMap (lingkungan, restoran, lalu lintas, NPC)
   Tiap file dijalankan tanpa bagian pratinjaunya (window.RESTORAN_EMBED = true).
-  Isi file ini: kontrol player, tabrakan, kamera third person, loop utama.
+  Isi file ini: kontrol player, tabrakan, kamera third person, interaksi, loop utama.
+
+  KONTRAK INTERAKSI (dipakai file lain, misalnya sistem.html):
+  - window.RestoranInteraksi.daftar({ id, x, z, radius, label, aksi, aktif })
+      Titik interaksi di dunia. Bila player berada dalam radius (default 1,8 m), tombol aksi di GUI muncul
+      dengan teks label. Bila ada beberapa titik, yang terdekat dipakai.
+      label: teks tombol (string, atau fungsi yang mengembalikan string)
+      aksi:  fungsi yang dipanggil saat tombol aksi ditekan (atau tombol E / Enter di keyboard)
+      aktif: fungsi opsional; titik diabaikan selama mengembalikan false
+  - window.RestoranInteraksi.hapus(id)
+  - window.RestoranInteraksi.aktif -> titik yang sedang ditawarkan, atau null
+
   Opsional: window.RESTORAN_FILES = { 'map.html': '...' } untuk mode satu file (tanpa fetch).
 -->
 <script type="importmap">
@@ -192,6 +203,31 @@ function titikDiDinding(x, z) {                          // untuk kamera: apakah
   return false;
 }
 
+/* ================= INTERAKSI ================= */
+const titikAksi = new Map();
+let aksiAktif = null, labelAktif = null;
+window.RestoranInteraksi = {
+  daftar(t) { titikAksi.set(t.id, Object.assign({ radius: 1.8 }, t)); },
+  hapus(id) { titikAksi.delete(id); },
+  get aktif() { return aksiAktif; },
+};
+function perbaruiAksi() {
+  let terdekat = null, jmin = Infinity;
+  for (const t of titikAksi.values()) {
+    if (t.aktif && !t.aktif()) continue;
+    const d = Math.hypot(P.x - t.x, P.z - t.z);
+    if (d <= t.radius && d < jmin) { terdekat = t; jmin = d; }
+  }
+  const label = terdekat ? (typeof terdekat.label === 'function' ? terdekat.label() : terdekat.label) : null;
+  if (terdekat !== aksiAktif || label !== labelAktif) {
+    aksiAktif = terdekat; labelAktif = label;
+    if (terdekat) GUI.aksi.tampil(label); else GUI.aksi.sembunyi();
+  }
+}
+function jalankanAksi() { if (aksiAktif && aksiAktif.aksi) aksiAktif.aksi(); }
+addEventListener('restoran:aksi', (e) => { if (e.detail.pressed) jalankanAksi(); });
+addEventListener('keydown', (e) => { if ((e.code === 'KeyE' || e.code === 'Enter') && !e.repeat) jalankanAksi(); });
+
 /* ================= LOOP ================= */
 const JALAN = 2.4, LARI = 5.5, GRAV = 20, LONCAT = 6.6;
 const hit = new THREE.Vector3(), cp = new THREE.Vector3();
@@ -252,6 +288,7 @@ function loop(now) {
   const dt = Math.min(0.05, (now - akhir) / 1000); akhir = now;
   MAP.update(dt);
   langkah(dt);
+  perbaruiAksi();
   kamera(dt);
   MAP.restoran.setAtapTransparan(dalamRestoran(P.x, P.z));
   if (petunjukSisa > 0) { petunjukSisa -= dt; if (petunjukSisa <= 0) document.getElementById('petunjuk').style.opacity = 0; }
