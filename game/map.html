@@ -17,6 +17,17 @@
   - window.RestoranMap.clamp(pos)                 menahan {x,z} di dalam bounds
   - window.RestoranMap.update(dt)                 menggerakkan kendaraan; panggil tiap frame
   - window.RestoranMap.vehicles -> Array          { x, z, tx, tz, speed, hx, hz } posisi tiap kendaraan bergerak
+  - window.RestoranMap.restoran.meja -> Array     { x, z, kursi: [{ x, z, hadap }] }  hadap = arah hadap orang yang duduk (+1 atau -1 pada sumbu z)
+  - window.RestoranMap.restoran.pintu -> { x, z }
+  - window.RestoranMap.restoran.dapur -> {
+      kompor: { x, z, y },     posisi kompor, y = tinggi permukaan atas
+      berdiri: { x, z },       tempat player berdiri untuk memakai kompor
+      saji: { x, z, y },       permukaan pembatas dapur yang menghadap ruang makan
+      area: { minX, maxX, minZ, maxZ } }
+  - window.RestoranMap.buatPelanggan(tipe?) -> { root, tipe, pose(dt, { jalan, duduk, kecepatan, lantai }) }
+      Orang untuk restoran, tidak ikut berjalan sendiri. Pemanggil mengatur root.position.x/z dan root.rotation.y
+      (depan model = +x lokal, arah (dx,dz) -> rotation.y = atan2(-dz, dx)). pose() menggerakkan kaki dan lengan
+      dan mengatur root.position.y (berjalan di lantai atau duduk di kursi). Tambahkan root ke scene sendiri.
   Lalu lintas: lajur kiri, ada belokan ke jalan samping, mobil berhenti jika ada mobil di depannya.
   Pohon: 6 jenis (bulat, pinus, cemara, semak, berbunga, palem), ukuran dan warna daun acak, tepi map lebih lebat.
   - Event "restoran:map-siap" (window) setelah build, detail: { group, bounds }
@@ -513,8 +524,8 @@ const RAMBUT = [0x1B1512, 0x3A261A, 0x6B4A2E, 0x8A8F8A, 0x2B2B33];
 // 8 tipe NPC: 0 pria kaos, 1 wanita berambut panjang, 2 anak, 3 lansia bertongkat, 4 pekerja helm + rompi,
 // 5 hoodie bertudung, 6 wanita berhijab lengan panjang, 7 bapak bertubuh besar membawa belanja
 const NPC_V = [1.0, 1.0, 1.1, 0.55, 1.05, 1.1, 0.95, 0.85];
-function buatNpc(g, rute, s0, tipe, ofs) {
-  const J = jalurDari(rute, 0), rn = () => R();
+function rakitNpc(tipe) {
+  const rn = () => R();
   const pick = (a) => a[Math.floor(rn() * a.length)];
   const root = new THREE.Group(), kulit = nm(pick(KULIT));
   let baju = nm(pick(BAJU)), cel = nm(pick(CELANA)), ram = nm(pick(RAMBUT)), sk = 0.94 + rn() * 0.14;
@@ -597,6 +608,11 @@ function buatNpc(g, rute, s0, tipe, ofs) {
   if (tipe === 7) part(tangan[0].siku, nm(pick([0xE8E2D4, 0xD9A441])), 0.28, 0.32, 0.22, 0, -0.55, 0);   // kantong belanja
   if (tipe === 1 || tipe === 6) part(tangan[0].siku, nm(0x5A4333), 0.2, 0.18, 0.1, 0, -0.5, 0);           // tas tangan
   root.scale.setScalar(sk);
+  return { root, kaki, tangan, torso, sk };
+}
+function buatNpc(g, rute, s0, tipe, ofs) {
+  const J = jalurDari(rute, 0), rn = () => R();
+  const { root, kaki, tangan, torso } = rakitNpc(tipe);
   g.add(root);
   const n = { root, J, s: s0, dir: 1, v: NPC_V[tipe] * (0.92 + rn() * 0.2), ofs, fase: rn() * 6, tunggu: 0, yaw: undefined, kaki, tangan, tipe, amp: tipe === 3 ? 0.28 : tipe === 2 ? 0.5 : 0.42, torso, x: 0, z: 0 };
   NPC.push(n);
@@ -637,6 +653,35 @@ function updateNpc(dt) {
     n.naik = 0.045 * (1 - Math.abs(sf)) * ayun;                    // badan naik turun tipis
     poseNpc(n, dt);
   }
+}
+/* ---- pelanggan restoran: orang yang digerakkan dari luar (sistem.html), bisa berjalan dan duduk ---- */
+const TIPE_PELANGGAN = [0, 1, 4, 5, 6, 7];            // tanpa anak dan lansia bertongkat (ukuran tidak cocok dengan kursi)
+function buatPelanggan(tipe) {
+  const t = tipe === undefined ? TIPE_PELANGGAN[Math.floor(R() * TIPE_PELANGGAN.length)] : tipe;
+  const m = rakitNpc(t), amp = 0.42;
+  const p = { root: m.root, tipe: t, fase: R() * 6, duduk: 0 };
+  p.pose = function (dt, opsi) {
+    const o = opsi || {};
+    dt = Math.min(dt || 0, 0.05);
+    const ayun = o.jalan ? 1 : 0;
+    p.duduk += ((o.duduk ? 1 : 0) - p.duduk) * Math.min(1, dt * 8);
+    if (o.jalan) p.fase += (o.kecepatan || 1.2) * dt * 3.6;
+    const sf = Math.sin(p.fase), cf = Math.cos(p.fase), a = sf * amp * ayun, d = p.duduk;
+    const lerp = (x, y) => x + (y - x) * d;
+    m.kaki[0].pinggul.rotation.z = lerp(a, 1.55);                 // duduk: paha mendatar ke depan, betis tegak
+    m.kaki[1].pinggul.rotation.z = lerp(-a, 1.55);
+    m.kaki[0].sendi.rotation.z = lerp(-Math.max(0, cf) * 0.75 * ayun, -1.55);
+    m.kaki[1].sendi.rotation.z = lerp(-Math.max(0, -cf) * 0.75 * ayun, -1.55);
+    m.tangan[0].bahu.rotation.z = lerp(-a * 0.7, 0.7);            // duduk: lengan di depan, bertumpu di meja
+    m.tangan[1].bahu.rotation.z = lerp(a * 0.7, 0.7);
+    m.tangan[0].sendi.rotation.z = lerp(0.2 + Math.max(0, -sf) * 0.35 * ayun, 0.6);
+    m.tangan[1].sendi.rotation.z = lerp(0.2 + Math.max(0, sf) * 0.35 * ayun, 0.6);
+    const lantai = o.lantai === undefined ? 0.08 : o.lantai;
+    const naik = 0.045 * (1 - Math.abs(sf)) * ayun;               // badan naik turun tipis saat berjalan
+    p.root.position.y = lerp(lantai + naik, 0.575 - 0.82 * m.sk);  // duduk: pangkal paha setinggi dudukan kursi
+  };
+  p.pose(0, {});
+  return p;
 }
 function updateDunia(dt) { updateLaluLintas(dt); updateNpc(dt); }
 
@@ -785,6 +830,37 @@ function restoranKecil(g) {
   box(L(0x1B2B2D), 2.6, 1.0, 0.05, -4.6, 1.4, Z0 + 0.18); box(krem, 2.1, 0.05, 0.02, -4.6, 2.0, Z0 + 0.22); box(krem, 1.7, 0.04, 0.02, -4.6, 1.7, Z0 + 0.22); box(krem, 1.9, 0.04, 0.02, -4.6, 1.5, Z0 + 0.22);   // papan menu
   for (const sx of [-1, 1]) { cyl(rust, 0.28, 0.4, sx * 8.2, 0.06, Z1 - 0.9); sph(M.daunC, 0.38, sx * 8.2, 0.85, Z1 - 0.9, 1.3); colC(sx * 8.2, Z1 - 0.9, 0.35, 1.5); }   // tanaman pot
 
+  // dapur: sudut kiri belakang. Meja kerja di dinding belakang (kompor, meja siap, bak cuci, kulkas),
+  // dan pembatas yang menghadap ruang makan. Ada jalan masuk di sisi kanan dan celah sempit di sisi kiri.
+  const baja = L(0x8D938F), bajaGelap = L(0x2B3034), kulkasM = L(0xD6DAD6);
+  const bz = Z0 + 0.62, kitX = -8.05;                    // pusat meja kerja (kedalaman 0.7) dan posisi kompor
+  box(bajaGelap, 1.4, 0.94, 0.7, kitX, 0, bz); box(baja, 1.44, 0.04, 0.74, kitX, 0.94, bz);                      // kompor
+  for (const [dx, dz] of [[-0.3, -0.15], [0.3, -0.15], [-0.3, 0.15], [0.3, 0.15]]) cyl(M.ban, 0.11, 0.02, kitX + dx, 0.98, bz + dz);
+  box(baja, 1.1, 0.5, 0.03, kitX, 0.18, bz + 0.365); box(baja, 0.6, 0.03, 0.04, kitX, 0.62, bz + 0.39);          // pintu oven dan gagang
+  cyl(baja, 0.17, 0.2, kitX - 0.3, 1.0, bz + 0.15); cyl(bajaGelap, 0.05, 0.03, kitX - 0.3, 1.2, bz + 0.15);      // panci dan kenop tutup
+  cyl(bajaGelap, 0.2, 0.05, kitX + 0.3, 1.0, bz + 0.15); box(bajaGelap, 0.28, 0.03, 0.05, kitX + 0.58, 1.03, bz + 0.15);   // wajan dan gagang
+  box(baja, 1.4, 0.22, 0.62, kitX, 1.95, bz - 0.04); box(baja, 0.34, 0.95, 0.3, kitX, 2.4, bz - 0.1);            // tudung asap dan cerobong
+  colB(kitX, bz, 0.72, 0.37, 0, 1.2);
+  box(teal, 1.4, 0.9, 0.7, -6.65, 0, bz); box(M.kayu, 1.44, 0.06, 0.74, -6.65, 0.9, bz);                         // meja siap
+  box(kayuTerang, 0.6, 0.04, 0.4, -6.6, 0.96, bz + 0.05); cyl(krem, 0.14, 0.09, -7.05, 0.96, bz - 0.05); cyl(ochre, 0.1, 0.07, -6.25, 0.96, bz - 0.1);   // talenan, mangkuk
+  colB(-6.65, bz, 0.72, 0.37, 0, 1.2);
+  box(teal, 2.65, 0.9, 0.7, -4.625, 0, bz); box(M.kayu, 2.69, 0.06, 0.74, -4.625, 0.9, bz);                      // bak cuci (di bawah papan menu)
+  box(M.kacaGelap, 0.8, 0.02, 0.46, -4.75, 0.955, bz + 0.02); cyl(baja, 0.025, 0.3, -4.75, 0.96, bz - 0.2); box(baja, 0.04, 0.04, 0.2, -4.75, 1.24, bz - 0.12);
+  for (let i = 0; i < 3; i++) cyl(krem, 0.12, 0.03, -3.9, 0.96 + i * 0.03, bz);                                   // tumpukan piring
+  colB(-4.625, bz, 1.34, 0.37, 0, 1.2);
+  box(kulkasM, 0.9, 1.9, 0.7, -2.85, 0, bz); box(bajaGelap, 0.9, 0.02, 0.02, -2.85, 1.25, bz + 0.36); box(baja, 0.04, 0.5, 0.04, -2.52, 1.3, bz + 0.37);   // kulkas
+  colB(-2.85, bz, 0.47, 0.37, 0, 99);
+  box(teal, 4.5, 0.95, 0.6, -5.75, 0, Z0 + 3); box(M.kayu, 4.7, 0.07, 0.8, -5.75, 0.95, Z0 + 3);                 // pembatas menghadap ruang makan
+  for (let i = 0; i < 3; i++) cyl(krem, 0.13, 0.03, -7.0, 1.02 + i * 0.03, Z0 + 3);
+  cyl(baja, 0.07, 0.05, -4.2, 1.02, Z0 + 3.1); sph(baja, 0.07, -4.2, 1.1, Z0 + 3.1, 0.7);                        // lonceng saji
+  colB(-5.75, Z0 + 3, 2.35, 0.4, 0, 1.2);
+  RES.dapur = {
+    kompor: { x: kitX, z: bz, y: 1.0 },
+    berdiri: { x: kitX, z: Z0 + 1.83 },
+    saji: { x: -5.75, z: Z0 + 3, y: 1.02 },
+    area: { minX: X0 + 0.17, maxX: -2.4, minZ: Z0 + 0.35, maxZ: Z0 + 3.4 },
+  };
+
   // atap limas (tidak digabung agar bisa dibuat transparan saat dilihat dari atas)
   RES.matAtap = new THREE.MeshLambertMaterial({ color: 0x2E5D61, transparent: true, opacity: 1, side: THREE.DoubleSide });
   const atap = new THREE.Mesh(hipGeo(w + 1.4, d + 1.4, 2.3), RES.matAtap);
@@ -910,9 +986,11 @@ window.RestoranMap = {
   vehicles: VEH,                       // kendaraan bergerak: { x, z, tx, tz, speed, hx, hz }
   restoran: {                          // restoran kecil: meja dan kursi, pintu, atap
     get meja() { return RES.meja; }, pintu: RES.pintu,
+    get dapur() { return RES.dapur; },   // lihat kontrak di atas
     setAtapTransparan(t) { if (RES.matAtap) { RES.matAtap.opacity = t ? 0.12 : 1; RES.matAtap.depthWrite = !t; } },
   },
   npcs: NPC,                           // pejalan kaki: { x, z }
+  buatPelanggan,                       // orang untuk restoran (lihat kontrak di atas)
   update: updateDunia,                 // panggil tiap frame: RestoranMap.update(dt) (kendaraan + NPC)
   groundAt(x, z) {
     for (const s of SIDEWALKS) if (x >= s.x0 && x <= s.x1 && z >= s.z0 && z <= s.z1) return 0.1;
