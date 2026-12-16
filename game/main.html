@@ -10,6 +10,7 @@
     ./gui.html      -> RestoranGUI (joystick, tombol jump)
     ./karakter.html -> RestoranKarakter (model manager)
     ./map.html      -> RestoranMap (lingkungan, restoran, lalu lintas, NPC)
+    ./sistem.html   -> RestoranSistem (pelanggan, pesanan, dapur, kas)
   Tiap file dijalankan tanpa bagian pratinjaunya (window.RESTORAN_EMBED = true).
   Isi file ini: kontrol player, tabrakan, kamera third person, interaksi, loop utama.
 
@@ -22,6 +23,8 @@
       aktif: fungsi opsional; titik diabaikan selama mengembalikan false
   - window.RestoranInteraksi.hapus(id)
   - window.RestoranInteraksi.aktif -> titik yang sedang ditawarkan, atau null
+  Setelah semua dimuat dan game berjalan: window.RestoranGame = { player, kamera, scene, camera, model }
+  dan event "restoran:game-siap" (window), detail = window.RestoranGame.
 
   Opsional: window.RESTORAN_FILES = { 'map.html': '...' } untuk mode satu file (tanpa fetch).
 -->
@@ -76,7 +79,8 @@ async function ambil(nama) {
 function jalankanModul(kode) {
   // bagian PRATINJAU tiap file dilewati saat dipakai di game. Dijalankan sebagai <script type="module"> inline
   // (bukan import dari blob: URL, karena sebagian penampil memblokir blob:)
-  const patched = kode.replace('/* ================= PRATINJAU ================= */', 'if (!window.RESTORAN_EMBED) {') + '\n}\nwindow.__modulSelesai && window.__modulSelesai();';
+  const tanda = '/* ================= PRATINJAU ================= */';   // file tanpa pratinjau (sistem.html) dijalankan utuh
+  const patched = (kode.includes(tanda) ? kode.replace(tanda, 'if (!window.RESTORAN_EMBED) {') + '\n}' : kode) + '\nwindow.__modulSelesai && window.__modulSelesai();';
   return new Promise((ok, gagal) => {
     const onErr = (e) => { removeEventListener('error', onErr); gagal(new Error(e.message || 'Gagal menjalankan modul')); };
     addEventListener('error', onErr);
@@ -100,6 +104,7 @@ async function muatModulDariHtml(nama) {
 await muatGui();
 await muatModulDariHtml('karakter.html');
 await muatModulDariHtml('map.html');
+await muatModulDariHtml('sistem.html');
 
 const MAP = window.RestoranMap, KAR = window.RestoranKarakter, GUI = window.RestoranGUI;
 
@@ -297,7 +302,8 @@ function loop(now) {
 }
 document.getElementById('muat').classList.add('selesai');
 requestAnimationFrame(loop);
-window.RestoranGame = { player: P, kamera: K, scene, camera: cam };
+window.RestoranGame = { player: P, kamera: K, scene, camera: cam, model: pemain };
+window.dispatchEvent(new CustomEvent('restoran:game-siap', { detail: window.RestoranGame }));
 </script>
 </body>
 </html>

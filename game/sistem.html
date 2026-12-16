@@ -1,0 +1,268 @@
+<!--
+  sistem.html: Modul sistem restoran (putaran pertama yang paling sederhana).
+
+  Putaran: pelanggan datang otomatis -> duduk di meja kosong -> player ambil pesanan di meja ->
+  masak di dapur -> ambil hidangan -> antar ke meja -> pelanggan makan -> membayar dan pulang.
+
+  Dipakai tanpa tampilan sendiri. Dimuat oleh main.html setelah map.html, lalu mulai berjalan
+  saat event "restoran:game-siap" diterima.
+
+  KONTRAK (dipakai file lain):
+  - window.RestoranSistem.menu    -> { nama, harga, waktuMasak, waktuMakan }   satu menu untuk sekarang
+  - window.RestoranSistem.kas     -> number (rupiah)
+  - window.RestoranSistem.bawa    -> null | { jenis: 'tiket' | 'hidangan', meja }   yang sedang dibawa player
+  - window.RestoranSistem.meja    -> Array { status }
+      status: 'kosong' | 'masuk' | 'menunggu_pesan' | 'menunggu_hidangan' | 'makan'
+  - window.RestoranSistem.dapur   -> { status: 'kosong' | 'memasak' | 'siap', sisa, meja }
+  - Event "restoran:kas" (window) saat kas berubah, detail: { kas, tambah }
+
+  Memakai: RestoranGame (scene, model, player), RestoranMap.restoran (meja, pintu, dapur) dan
+  RestoranMap.buatPelanggan, RestoranInteraksi.daftar, RestoranGUI.pesan.
+  Yang belum ada: kesabaran pelanggan, banyak menu, stok bahan, rombongan lebih dari satu orang.
+-->
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Sistem Restoran</title>
+<style>
+  html, body { margin: 0; background: #1B2B2D; color: #E8E2D4; font-family: system-ui, sans-serif; }
+  p { margin: 24px; font-size: 14px; }
+</style>
+</head>
+<body>
+<p>Modul sistem restoran. Halaman ini tidak punya tampilan sendiri, buka game lewat main.html.</p>
+
+<script type="module">
+import * as THREE from 'three';
+
+/* ================= PENGATURAN ================= */
+const MENU = { nama: 'Nasi goreng', harga: 15000, waktuMasak: 5, waktuMakan: 7 };   // detik untuk masak dan makan
+const KEC = 1.4;                   // kecepatan jalan pelanggan (m/detik)
+const JEDA_PERTAMA = 1;            // detik sebelum pelanggan pertama
+const JEDA_DATANG = [7, 13];       // jeda antar pelanggan (detik), acak di antara dua nilai
+const rp = (n) => 'Rp' + n.toLocaleString('id-ID');
+
+/* ================= KEADAAN ================= */
+const S = {
+  kas: 0,
+  bawa: null,                      // { jenis: 'tiket' | 'hidangan', meja }
+  dapur: { status: 'kosong', sisa: 0, meja: -1 },
+  meja: [],                        // { status, pelanggan, hidangan }
+  pelanggan: [],
+  timerDatang: JEDA_PERTAMA,
+};
+window.RestoranSistem = {
+  menu: MENU,
+  get kas() { return S.kas; },
+  get bawa() { return S.bawa; },
+  meja: S.meja,
+  dapur: S.dapur,
+};
+
+let game = null, berjalan = false;
+window.addEventListener('restoran:game-siap', (e) => { game = e.detail; mulai(); });
+if (window.RestoranGame) { game = window.RestoranGame; mulai(); }
+
+/* ================= MULAI ================= */
+function mulai() {
+  const MAP = window.RestoranMap, GUI = window.RestoranGUI, INT = window.RestoranInteraksi;
+  if (berjalan) return;
+  berjalan = true;
+  const scene = game.scene;
+  const res = MAP.restoran, meja = res.meja, dapur = res.dapur, pintu = res.pintu;
+  for (let i = 0; i < meja.length; i++) S.meja.push({ status: 'kosong', pelanggan: null, hidangan: null });
+
+  /* ---- bahan visual ---- */
+  const bahan = (c) => new THREE.MeshLambertMaterial({ color: c });
+  const MK = { piring: bahan(0xE8E2D4), nasi: bahan(0xD9A441), tomat: bahan(0xB5532F), kertas: bahan(0xE8E2D4), garis: bahan(0xD9A441) };
+  const MB = { pesan: new THREE.MeshBasicMaterial({ color: 0xD9A441 }), hidangan: new THREE.MeshBasicMaterial({ color: 0x5FB3A8 }) };
+  const asap = new THREE.MeshBasicMaterial({ color: 0xF4F1EA, transparent: true, opacity: 0.4, depthWrite: false });
+  const GEO = {
+    piring: new THREE.CylinderGeometry(0.2, 0.18, 0.03, 16),
+    nasi: new THREE.SphereGeometry(0.13, 10, 8, 0, Math.PI * 2, 0, Math.PI / 2),
+    tomat: new THREE.SphereGeometry(0.035, 8, 6),
+    tiket: new THREE.BoxGeometry(0.16, 0.22, 0.01),
+    penanda: new THREE.OctahedronGeometry(0.11),
+    asap: new THREE.SphereGeometry(0.06, 8, 6),
+  };
+  function hidanganMesh(denganPiring) {
+    const g = new THREE.Group();
+    if (denganPiring) g.add(new THREE.Mesh(GEO.piring, MK.piring));
+    const nasi = new THREE.Mesh(GEO.nasi, MK.nasi); nasi.position.y = denganPiring ? 0.015 : 0; g.add(nasi);
+    const t = new THREE.Mesh(GEO.tomat, MK.tomat); t.position.set(0.05, (denganPiring ? 0.015 : 0) + 0.11, 0.02); g.add(t);
+    return g;
+  }
+
+  /* ---- yang dibawa player: piring di depan badan, tiket di samping ---- */
+  const nampan = hidanganMesh(true); nampan.position.set(0, 1.0, 0.42); nampan.visible = false; game.model.add(nampan);
+  const tiket = new THREE.Mesh(GEO.tiket, MK.kertas); tiket.position.set(0.24, 1.1, 0.3); tiket.rotation.y = 0.3; tiket.visible = false;
+  const garis = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.03, 0.012), MK.garis); garis.position.y = 0.06; tiket.add(garis);
+  game.model.add(tiket);
+  function tampilkanBawaan() {
+    nampan.visible = !!S.bawa && S.bawa.jenis === 'hidangan';
+    tiket.visible = !!S.bawa && S.bawa.jenis === 'tiket';
+  }
+
+  /* ---- dapur: hidangan siap di atas kompor, asap saat memasak ---- */
+  const siapMesh = hidanganMesh(true); siapMesh.position.set(dapur.kompor.x, dapur.kompor.y + 0.015, dapur.kompor.z + 0.28); siapMesh.visible = false; scene.add(siapMesh);
+  const kepul = [0, 1, 2].map((i) => {
+    const m = new THREE.Mesh(GEO.asap, asap.clone()); m.visible = false; scene.add(m); return { m, fase: i / 3 };
+  });
+
+  /* ---- pelanggan ---- */
+  const dalamRestoran = (x, z) => x > -9.2 && x < 9.2 && z > -26.7 && z < -15.3;
+  function buatJalur(mi, ki) {
+    const m = meja[mi], k = m.kursi[ki], sisi = Math.random() < 0.5 ? -7 : 7;
+    const J = [{ x: sisi, z: -6.5 }, { x: pintu.x, z: -6.5 }, { x: pintu.x, z: pintu.z + 1.2 }, { x: pintu.x, z: pintu.z - 0.9 }];
+    if (k.hadap < 0) {                              // kursi sisi selatan (dekat pintu)
+      J.push({ x: k.x, z: -17.8 }, { x: k.x, z: k.z + 1.0 });
+    } else {                                        // kursi sisi utara: lewat lorong di samping meja
+      const ax = m.x < 0 ? -2.4 : 2.4;
+      J.push({ x: ax, z: -17.8 }, { x: ax, z: k.z - 1.0 }, { x: k.x, z: k.z - 1.0 });
+    }
+    J.push({ x: k.x, z: k.z - k.hadap * 0.12 });   // titik duduk
+    return J;
+  }
+  function datang() {
+    const bebas = S.meja.map((m, i) => i).filter((i) => S.meja[i].status === 'kosong');
+    if (!bebas.length) return false;
+    const mi = bebas[Math.floor(Math.random() * bebas.length)], ki = Math.floor(Math.random() * meja[mi].kursi.length);
+    const p = MAP.buatPelanggan();
+    const jalur = buatJalur(mi, ki);
+    const c = { p, mi, ki, jalur, i: 1, x: jalur[0].x, z: jalur[0].z, yaw: 0, state: 'masuk', tmr: 0, fase: Math.random() * 6, penanda: null };
+    c.yaw = Math.atan2(-(jalur[1].z - c.z), jalur[1].x - c.x);
+    c.penanda = new THREE.Mesh(GEO.penanda, MB.pesan); c.penanda.visible = false; scene.add(c.penanda);
+    scene.add(p.root);
+    S.meja[mi].status = 'masuk'; S.meja[mi].pelanggan = c;
+    S.pelanggan.push(c);
+    return true;
+  }
+  function ikuti(c, dt) {                           // true bila jalur selesai
+    const t = c.jalur[c.i];
+    if (!t) return true;
+    const dx = t.x - c.x, dz = t.z - c.z, d = Math.hypot(dx, dz), langkah = KEC * dt;
+    if (d <= langkah) { c.x = t.x; c.z = t.z; c.i++; return c.i >= c.jalur.length; }
+    c.x += dx / d * langkah; c.z += dz / d * langkah;
+    let dy = Math.atan2(-dz, dx) - c.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
+    c.yaw += dy * Math.min(1, dt * 8);
+    return false;
+  }
+  function selesaiMakan(c) {
+    const m = S.meja[c.mi];
+    if (m.hidangan) { scene.remove(m.hidangan); m.hidangan = null; }
+    S.kas += MENU.harga;
+    window.dispatchEvent(new CustomEvent('restoran:kas', { detail: { kas: S.kas, tambah: MENU.harga } }));
+    GUI.pesan('Meja ' + (c.mi + 1) + ' membayar ' + rp(MENU.harga) + '. Kas: ' + rp(S.kas));
+    c.state = 'berdiri'; c.tmr = 0.5;
+    m.status = 'kosong'; m.pelanggan = null;
+    c.jalur = c.jalur.slice().reverse(); c.i = 0;
+  }
+  function perbaruiPelanggan(dt, waktu) {
+    for (let n = S.pelanggan.length - 1; n >= 0; n--) {
+      const c = S.pelanggan[n], m = S.meja[c.mi], k = meja[c.mi].kursi[c.ki];
+      let jalan = false, duduk = false;
+      if (c.state === 'masuk') {
+        jalan = true;
+        if (ikuti(c, dt)) { c.state = 'duduk'; m.status = 'menunggu_pesan'; }
+      } else if (c.state === 'duduk') {
+        duduk = true;
+        let dy = Math.atan2(-k.hadap, 0) - c.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); c.yaw += dy * Math.min(1, dt * 6);   // menghadap meja
+        if (m.status === 'makan') { c.tmr -= dt; if (c.tmr <= 0) selesaiMakan(c); }
+      } else if (c.state === 'berdiri') {
+        c.tmr -= dt;
+        if (c.tmr <= 0) c.state = 'pergi';
+      } else if (c.state === 'pergi') {
+        jalan = true;
+        if (ikuti(c, dt)) { scene.remove(c.p.root); scene.remove(c.penanda); S.pelanggan.splice(n, 1); continue; }
+      }
+      c.p.root.position.x = c.x; c.p.root.position.z = c.z; c.p.root.rotation.y = c.yaw;
+      const lantai = dalamRestoran(c.x, c.z) ? 0.08 : MAP.groundAt(c.x, c.z);
+      c.p.pose(dt, { jalan, duduk, kecepatan: KEC, lantai });
+      // penanda di atas kepala: kuning = menunggu diambil pesanannya, hijau kebiruan = menunggu hidangan
+      const tampil = c.state === 'duduk' && (m.status === 'menunggu_pesan' || m.status === 'menunggu_hidangan');
+      c.penanda.visible = tampil;
+      if (tampil) {
+        c.penanda.material = m.status === 'menunggu_pesan' ? MB.pesan : MB.hidangan;
+        c.penanda.position.set(c.x, 1.95 + Math.sin(waktu * 3 + c.fase) * 0.05, c.z);
+        c.penanda.rotation.y = waktu * 1.5;
+      }
+    }
+  }
+
+  /* ---- titik interaksi: meja dan kompor ---- */
+  meja.forEach((m, i) => {
+    INT.daftar({
+      id: 'meja' + i, x: m.x, z: m.z, radius: 2.3,
+      label: () => S.meja[i].status === 'menunggu_pesan' ? 'Ambil pesanan' : 'Antar hidangan',
+      aktif: () => {
+        const st = S.meja[i].status;
+        return (st === 'menunggu_pesan' && !S.bawa) || (st === 'menunggu_hidangan' && !!S.bawa && S.bawa.jenis === 'hidangan' && S.bawa.meja === i);
+      },
+      aksi: () => {
+        const ms = S.meja[i];
+        if (ms.status === 'menunggu_pesan' && !S.bawa) {
+          S.bawa = { jenis: 'tiket', meja: i }; ms.status = 'menunggu_hidangan';
+          GUI.pesan('Pesanan meja ' + (i + 1) + ': ' + MENU.nama + '. Bawa ke dapur.');
+        } else if (ms.status === 'menunggu_hidangan' && S.bawa && S.bawa.jenis === 'hidangan' && S.bawa.meja === i) {
+          const c = ms.pelanggan, k = m.kursi[c.ki];
+          S.bawa = null; ms.status = 'makan'; c.tmr = MENU.waktuMakan;
+          ms.hidangan = hidanganMesh(false); ms.hidangan.position.set(k.x, 0.83, m.z - k.hadap * 0.27); scene.add(ms.hidangan);   // di piring meja
+          GUI.pesan('Selamat menikmati.');
+        }
+        tampilkanBawaan();
+      },
+    });
+  });
+  INT.daftar({
+    id: 'kompor', x: dapur.berdiri.x, z: dapur.berdiri.z, radius: 1.7,
+    label: () => S.dapur.status === 'memasak' ? 'Memasak... ' + Math.ceil(S.dapur.sisa) + ' dtk' : S.dapur.status === 'siap' ? 'Ambil hidangan' : 'Masak pesanan',
+    aktif: () => S.dapur.status === 'memasak'
+      || (S.dapur.status === 'kosong' && !!S.bawa && S.bawa.jenis === 'tiket')
+      || (S.dapur.status === 'siap' && !S.bawa),
+    aksi: () => {
+      const d = S.dapur;
+      if (d.status === 'kosong' && S.bawa && S.bawa.jenis === 'tiket') {
+        d.status = 'memasak'; d.sisa = MENU.waktuMasak; d.meja = S.bawa.meja; S.bawa = null;
+        GUI.pesan('Memasak ' + MENU.nama + '...');
+      } else if (d.status === 'siap' && !S.bawa) {
+        S.bawa = { jenis: 'hidangan', meja: d.meja }; d.status = 'kosong'; d.meja = -1;
+        GUI.pesan('Antar hidangan ke meja ' + (S.bawa.meja + 1) + '.');
+      }
+      tampilkanBawaan();
+    },
+  });
+
+  /* ---- loop ---- */
+  let akhir = performance.now(), waktu = 0;
+  function loop(now) {
+    const dt = Math.min(0.05, (now - akhir) / 1000); akhir = now; waktu += dt;
+    // pelanggan datang otomatis selama ada meja kosong
+    if (S.meja.some((m) => m.status === 'kosong')) {
+      S.timerDatang -= dt;
+      if (S.timerDatang <= 0) { datang(); S.timerDatang = JEDA_DATANG[0] + Math.random() * (JEDA_DATANG[1] - JEDA_DATANG[0]); }
+    }
+    perbaruiPelanggan(dt, waktu);
+    // dapur
+    const d = S.dapur;
+    if (d.status === 'memasak') {
+      d.sisa -= dt;
+      if (d.sisa <= 0) { d.sisa = 0; d.status = 'siap'; GUI.pesan('Hidangan siap. Ambil di kompor.'); }
+    }
+    siapMesh.visible = d.status === 'siap';
+    for (const u of kepul) {
+      u.m.visible = d.status === 'memasak';
+      if (!u.m.visible) continue;
+      u.fase = (u.fase + dt * 0.5) % 1;
+      u.m.position.set(dapur.kompor.x - 0.3 + Math.sin(u.fase * 9 + u.m.id) * 0.04, dapur.kompor.y + 0.3 + u.fase * 0.8, dapur.kompor.z + 0.15);
+      u.m.material.opacity = 0.4 * (1 - u.fase);
+      u.m.scale.setScalar(0.7 + u.fase * 0.9);
+    }
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
