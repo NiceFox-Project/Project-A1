@@ -24,6 +24,15 @@
 
   - window.RestoranGUI.pesan(teks, ms)      pesan singkat di tengah atas layar (default 2400 ms)
 
+  - window.RestoranGUI.hud.set({ kas, hari, level, rating })
+      HUD di kiri atas. Isi hanya yang berubah; yang tidak disebut tidak diubah.
+      kas: rupiah (angka naik atau turun dengan animasi, selisihnya muncul sebentar)
+      hari, level: bilangan bulat; null menyembunyikan bagiannya
+      rating: 0..5 (boleh desimal); null menyembunyikan bagiannya
+      Nilai awal: kas 0, hari 1, level 1, rating null (tersembunyi sampai ada yang mengisi).
+  - window.RestoranGUI.hud.get() -> { kas, hari, level, rating }
+  - window.RestoranGUI.hud.setVisible(bool)
+
   Catatan: tidak memakai three.js. Hanya DOM + CSS + JS biasa.
   Ikon memakai SVG inline, tidak ada emoji.
 -->
@@ -165,7 +174,7 @@
   #pesan {
     position: fixed;
     left: 50%;
-    top: 56px;
+    top: 84px;
     transform: translateX(-50%);
     max-width: min(80vw, 420px);
     padding: 9px 16px;
@@ -182,8 +191,45 @@
   }
   #pesan.tampil { opacity: 1; }
 
+  /* ---------- HUD (kiri atas): kas, hari, level, rating ---------- */
+  #hud {
+    position: fixed;
+    left: 14px;
+    top: 12px;
+    min-width: 138px;
+    padding: 8px 14px 8px 11px;
+    border-radius: 16px;
+    border: 1px solid rgba(217,164,65,0.32);
+    background: rgba(27,43,45,0.78);
+    backdrop-filter: blur(4px);
+    color: #E8E2D4;
+    font: 13px/1.2 system-ui, sans-serif;
+    z-index: 1000;
+    pointer-events: none;
+  }
+  #hud.hidden { display: none; }
+  #hud svg { flex: none; width: 17px; height: 17px; color: #D9A441; }
+  #hud-kas { display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 700; letter-spacing: 0.01em; font-variant-numeric: tabular-nums; }
+  #hud-kas svg { width: 20px; height: 20px; }
+  #hud-delta { position: absolute; left: 12px; top: calc(100% + 4px); padding: 2px 9px; border-radius: 10px; background: rgba(27,43,45,0.84); font-size: 13px; font-weight: 700; color: #7FD3A0; opacity: 0; pointer-events: none; }
+  #hud-delta.turun { color: #E08A70; }
+  #hud-delta.muncul { animation: hud-naik 1.4s ease-out forwards; }
+  @keyframes hud-naik {
+    0%   { opacity: 0; transform: translateY(-6px); }
+    15%  { opacity: 1; transform: translateY(0); }
+    75%  { opacity: 1; transform: translateY(0); }
+    100% { opacity: 0; transform: translateY(4px); }
+  }
+  #hud-info { display: flex; align-items: center; margin-top: 6px; font-size: 12.5px; color: rgba(232,226,212,0.82); }
+  #hud-info span { display: inline-flex; align-items: center; gap: 4px; }
+  #hud-info span.hidden { display: none; }
+  #hud-info span + span:not(.hidden)::before { content: ""; width: 3px; height: 3px; margin: 0 8px; border-radius: 50%; background: rgba(232,226,212,0.4); }
+  #hud-info b { font-weight: 700; color: #E8E2D4; font-variant-numeric: tabular-nums; }
+  #hud-info svg { width: 14px; height: 14px; }
+
   @media (prefers-reduced-motion: reduce) {
     #jump-btn, #aksi-btn, #pesan { transition: none; }
+    #hud-delta.muncul { animation: none; opacity: 1; }
   }
 </style>
 </head>
@@ -210,6 +256,28 @@
 </button>
 
 <div id="pesan" role="status" aria-live="polite"></div>
+
+<div id="hud" role="status" aria-label="Status restoran">
+  <div id="hud-kas">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v10" />
+      <path d="M9.5 9.5c0-1 1-1.6 2.5-1.6s2.5.6 2.5 1.6-1 1.4-2.5 1.8-2.5.8-2.5 1.8 1 1.6 2.5 1.6 2.5-.6 2.5-1.6" />
+    </svg>
+    <span id="hud-kas-nilai">Rp0</span>
+    <span id="hud-delta"></span>
+  </div>
+  <div id="hud-info">
+    <span id="hud-hari">Hari <b>1</b></span>
+    <span id="hud-level">Lv <b>1</b></span>
+    <span id="hud-rating" class="hidden">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9l-5.2 2.8 1-5.9L3.5 9.7l5.9-.8z" />
+      </svg>
+      <b>0</b>
+    </span>
+  </div>
+</div>
 
 <script>
 (function () {
@@ -341,6 +409,70 @@
   var pesanEl = document.getElementById("pesan");
   var pesanTimer = null;
 
+  // ---------- HUD ----------
+  var hudEl = document.getElementById("hud");
+  var kasEl = document.getElementById("hud-kas-nilai");
+  var deltaEl = document.getElementById("hud-delta");
+  var hariEl = document.getElementById("hud-hari");
+  var levelEl = document.getElementById("hud-level");
+  var ratingEl = document.getElementById("hud-rating");
+  var hud = { kas: 0, hari: 1, level: 1, rating: null };
+  var kasTampil = 0;
+  var kasRaf = null;
+  var kurangGerak = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function rupiah(n) { return "Rp" + Math.round(n).toLocaleString("id-ID"); }
+
+  function animasiKas(dari, ke) {
+    if (kasRaf) cancelAnimationFrame(kasRaf);
+    var t0 = performance.now(), dur = kurangGerak ? 0 : 500;
+    function langkah(now) {
+      var u = dur ? Math.min(1, (now - t0) / dur) : 1;
+      var e = 1 - Math.pow(1 - u, 3);
+      kasTampil = dari + (ke - dari) * e;
+      kasEl.textContent = rupiah(kasTampil);
+      kasRaf = u < 1 ? requestAnimationFrame(langkah) : null;
+    }
+    kasRaf = requestAnimationFrame(langkah);
+  }
+
+  function tampilkanDelta(selisih) {
+    deltaEl.textContent = (selisih > 0 ? "+" : "-") + rupiah(Math.abs(selisih));
+    deltaEl.classList.toggle("turun", selisih < 0);
+    deltaEl.classList.remove("muncul");
+    void deltaEl.offsetWidth;                  // mulai ulang animasi
+    deltaEl.classList.add("muncul");
+  }
+
+  function angkaBulat(v) { return v === null || v === undefined ? null : Math.max(0, Math.floor(Number(v) || 0)); }
+
+  function setHud(v) {
+    if (!v) return;
+    if ("kas" in v && v.kas !== null && v.kas !== undefined) {
+      var baru = Math.max(0, Math.round(Number(v.kas) || 0));
+      if (baru !== hud.kas) {
+        tampilkanDelta(baru - hud.kas);
+        animasiKas(kasTampil, baru);
+        hud.kas = baru;
+      }
+    }
+    if ("hari" in v) {
+      hud.hari = angkaBulat(v.hari);
+      hariEl.classList.toggle("hidden", hud.hari === null);
+      if (hud.hari !== null) hariEl.querySelector("b").textContent = hud.hari;
+    }
+    if ("level" in v) {
+      hud.level = angkaBulat(v.level);
+      levelEl.classList.toggle("hidden", hud.level === null);
+      if (hud.level !== null) levelEl.querySelector("b").textContent = hud.level;
+    }
+    if ("rating" in v) {
+      hud.rating = v.rating === null || v.rating === undefined ? null : Math.max(0, Math.min(5, Number(v.rating) || 0));
+      ratingEl.classList.toggle("hidden", hud.rating === null);
+      if (hud.rating !== null) ratingEl.querySelector("b").textContent = hud.rating.toFixed(1).replace(".", ",");
+    }
+  }
+
   // ---------- API publik ----------
   window.RestoranGUI = window.RestoranGUI || {};
   window.RestoranGUI.joystick = {
@@ -362,6 +494,11 @@
       aksiBtn.classList.add("hidden");
     },
     isPressed: function () { return aksiDitekan; }
+  };
+  window.RestoranGUI.hud = {
+    set: setHud,
+    get: function () { return { kas: hud.kas, hari: hud.hari, level: hud.level, rating: hud.rating }; },
+    setVisible: function (tampil) { hudEl.classList.toggle("hidden", !tampil); }
   };
   window.RestoranGUI.pesan = function (teks, ms) {
     pesanEl.textContent = teks;

@@ -10,14 +10,17 @@
   KONTRAK (dipakai file lain):
   - window.RestoranSistem.menu    -> { nama, harga, waktuMasak, waktuMakan }   satu menu untuk sekarang
   - window.RestoranSistem.kas     -> number (rupiah)
-  - window.RestoranSistem.bawa    -> null | { jenis: 'tiket' | 'hidangan', meja }   yang sedang dibawa player
+  - window.RestoranSistem.bawa    -> { tiket: [meja...], hidangan: [meja...] }   yang sedang dibawa player (bisa menumpuk)
+      tiket: pesanan yang sudah diambil dan belum dimasak. hidangan: masakan yang sudah diambil, belum diantar.
+      Batas bawaan: 4 tiket dan 4 hidangan (MAKS_BAWA).
   - window.RestoranSistem.meja    -> Array { status }
       status: 'kosong' | 'masuk' | 'menunggu_pesan' | 'menunggu_hidangan' | 'makan'
-  - window.RestoranSistem.dapur   -> { status: 'kosong' | 'memasak' | 'siap', sisa, meja }
+  - window.RestoranSistem.dapur   -> { jobs: [{ meja, sisa, siap }] }   pesanan yang sedang dimasak atau siap diambil
+      Kompor punya 4 tungku, jadi sampai 4 pesanan dimasak bersamaan. Hidangan siap diletakkan di pembatas dapur.
   - Event "restoran:kas" (window) saat kas berubah, detail: { kas, tambah }
 
   Memakai: RestoranGame (scene, model, player), RestoranMap.restoran (meja, pintu, dapur) dan
-  RestoranMap.buatPelanggan, RestoranInteraksi.daftar, RestoranGUI.pesan.
+  RestoranMap.buatPelanggan, RestoranInteraksi.daftar, RestoranGUI.pesan, RestoranGUI.hud (kas).
   Yang belum ada: kesabaran pelanggan, banyak menu, stok bahan, rombongan lebih dari satu orang.
 -->
 <!DOCTYPE html>
@@ -42,13 +45,16 @@ const MENU = { nama: 'Nasi goreng', harga: 15000, waktuMasak: 5, waktuMakan: 7 }
 const KEC = 1.4;                   // kecepatan jalan pelanggan (m/detik)
 const JEDA_PERTAMA = 1;            // detik sebelum pelanggan pertama
 const JEDA_DATANG = [7, 13];       // jeda antar pelanggan (detik), acak di antara dua nilai
+const MAKS_BAWA = 4;               // tiket dan hidangan yang bisa dibawa sekaligus (masing-masing)
+const TUNGKU = [[-0.3, 0.15, 0.3], [0.3, 0.15, 0.15], [-0.3, -0.15, 0.12], [0.3, -0.15, 0.12]];   // [dx, dz, tinggi asap] terhadap kompor
+const PIRING_X = [-0.65, -0.05, 0.55, 1.15];   // tempat hidangan siap di pembatas dapur (dx dari titik saji)
 const rp = (n) => 'Rp' + n.toLocaleString('id-ID');
 
 /* ================= KEADAAN ================= */
 const S = {
   kas: 0,
-  bawa: null,                      // { jenis: 'tiket' | 'hidangan', meja }
-  dapur: { status: 'kosong', sisa: 0, meja: -1 },
+  bawa: { tiket: [], hidangan: [] },   // nomor meja
+  dapur: { jobs: [] },             // { meja, sisa, siap, tungku, piring }
   meja: [],                        // { status, pelanggan, hidangan }
   pelanggan: [],
   timerDatang: JEDA_PERTAMA,
@@ -95,21 +101,26 @@ function mulai() {
     return g;
   }
 
-  /* ---- yang dibawa player: piring di depan badan, tiket di samping ---- */
-  const nampan = hidanganMesh(true); nampan.position.set(0, 1.0, 0.42); nampan.visible = false; game.model.add(nampan);
-  const tiket = new THREE.Mesh(GEO.tiket, MK.kertas); tiket.position.set(0.24, 1.1, 0.3); tiket.rotation.y = 0.3; tiket.visible = false;
-  const garis = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.03, 0.012), MK.garis); garis.position.y = 0.06; tiket.add(garis);
-  game.model.add(tiket);
+  /* ---- yang dibawa player: piring bertumpuk di depan badan, tiket bertumpuk di samping ---- */
+  const tumpukPiring = [], tumpukTiket = [];
+  for (let i = 0; i < MAKS_BAWA; i++) {
+    const p = hidanganMesh(true); p.position.set(i % 2 ? 0.02 : -0.02, 0.95 + i * 0.15, 0.42); p.visible = false; game.model.add(p); tumpukPiring.push(p);
+    const t = new THREE.Mesh(GEO.tiket, MK.kertas); t.position.set(0.24 + i * 0.03, 1.1, 0.3 - i * 0.012); t.rotation.y = 0.3 + i * 0.1; t.visible = false;
+    const garis = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.03, 0.012), MK.garis); garis.position.y = 0.06; t.add(garis);
+    game.model.add(t); tumpukTiket.push(t);
+  }
   function tampilkanBawaan() {
-    nampan.visible = !!S.bawa && S.bawa.jenis === 'hidangan';
-    tiket.visible = !!S.bawa && S.bawa.jenis === 'tiket';
+    tumpukPiring.forEach((p, i) => { p.visible = i < S.bawa.hidangan.length; });
+    tumpukTiket.forEach((t, i) => { t.visible = i < S.bawa.tiket.length; });
   }
 
-  /* ---- dapur: hidangan siap di atas kompor, asap saat memasak ---- */
-  const siapMesh = hidanganMesh(true); siapMesh.position.set(dapur.kompor.x, dapur.kompor.y + 0.015, dapur.kompor.z + 0.28); siapMesh.visible = false; scene.add(siapMesh);
-  const kepul = [0, 1, 2].map((i) => {
-    const m = new THREE.Mesh(GEO.asap, asap.clone()); m.visible = false; scene.add(m); return { m, fase: i / 3 };
+  /* ---- dapur: asap di atas tungku saat memasak, hidangan siap di pembatas ---- */
+  const piringSiap = PIRING_X.map((dx) => {
+    const m = hidanganMesh(true); m.scale.setScalar(0.9); m.position.set(dapur.saji.x + dx, dapur.saji.y + 0.015, dapur.saji.z); m.visible = false; scene.add(m); return m;
   });
+  const kepul = TUNGKU.map(() => [0, 1].map((i) => {
+    const m = new THREE.Mesh(GEO.asap, asap.clone()); m.visible = false; scene.add(m); return { m, fase: i / 2 };
+  }));
 
   /* ---- pelanggan ---- */
   const dalamRestoran = (x, z) => x > -9.2 && x < 9.2 && z > -26.7 && z < -15.3;
@@ -153,6 +164,7 @@ function mulai() {
     const m = S.meja[c.mi];
     if (m.hidangan) { scene.remove(m.hidangan); m.hidangan = null; }
     S.kas += MENU.harga;
+    GUI.hud.set({ kas: S.kas });
     window.dispatchEvent(new CustomEvent('restoran:kas', { detail: { kas: S.kas, tambah: MENU.harga } }));
     GUI.pesan('Meja ' + (c.mi + 1) + ' membayar ' + rp(MENU.harga) + '. Kas: ' + rp(S.kas));
     c.state = 'berdiri'; c.tmr = 0.5;
@@ -191,44 +203,62 @@ function mulai() {
     }
   }
 
-  /* ---- titik interaksi: meja dan kompor ---- */
+  /* ---- titik interaksi: meja dan dapur ---- */
+  const daftarNama = (arr) => arr.map((i) => i + 1).join(' dan ');
   meja.forEach((m, i) => {
     INT.daftar({
       id: 'meja' + i, x: m.x, z: m.z, radius: 2.3,
       label: () => S.meja[i].status === 'menunggu_pesan' ? 'Ambil pesanan' : 'Antar hidangan',
       aktif: () => {
         const st = S.meja[i].status;
-        return (st === 'menunggu_pesan' && !S.bawa) || (st === 'menunggu_hidangan' && !!S.bawa && S.bawa.jenis === 'hidangan' && S.bawa.meja === i);
+        return (st === 'menunggu_pesan' && S.bawa.tiket.length < MAKS_BAWA) || (st === 'menunggu_hidangan' && S.bawa.hidangan.includes(i));
       },
       aksi: () => {
         const ms = S.meja[i];
-        if (ms.status === 'menunggu_pesan' && !S.bawa) {
-          S.bawa = { jenis: 'tiket', meja: i }; ms.status = 'menunggu_hidangan';
-          GUI.pesan('Pesanan meja ' + (i + 1) + ': ' + MENU.nama + '. Bawa ke dapur.');
-        } else if (ms.status === 'menunggu_hidangan' && S.bawa && S.bawa.jenis === 'hidangan' && S.bawa.meja === i) {
+        if (ms.status === 'menunggu_pesan' && S.bawa.tiket.length < MAKS_BAWA) {
+          S.bawa.tiket.push(i); ms.status = 'menunggu_hidangan';
+          const n = S.bawa.tiket.length;
+          GUI.pesan('Pesanan meja ' + (i + 1) + ': ' + MENU.nama + '.' + (n > 1 ? ' Membawa ' + n + ' pesanan.' : ' Bawa ke dapur.'));
+        } else if (ms.status === 'menunggu_hidangan' && S.bawa.hidangan.includes(i)) {
           const c = ms.pelanggan, k = m.kursi[c.ki];
-          S.bawa = null; ms.status = 'makan'; c.tmr = MENU.waktuMakan;
+          S.bawa.hidangan.splice(S.bawa.hidangan.indexOf(i), 1); ms.status = 'makan'; c.tmr = MENU.waktuMakan;
           ms.hidangan = hidanganMesh(false); ms.hidangan.position.set(k.x, 0.83, m.z - k.hadap * 0.27); scene.add(ms.hidangan);   // di piring meja
-          GUI.pesan('Selamat menikmati.');
+          const sisa = S.bawa.hidangan.length;
+          GUI.pesan(sisa ? 'Selamat menikmati. Masih membawa ' + sisa + ' hidangan.' : 'Selamat menikmati.');
         }
         tampilkanBawaan();
       },
     });
   });
+  // dapur: satu titik di tengah lorong dapur, mencakup kompor dan pembatas tempat hidangan siap
+  const jobs = () => S.dapur.jobs;
+  const sedangMasak = () => jobs().filter((j) => !j.siap);
+  const sudahSiap = () => jobs().filter((j) => j.siap);
+  const tungkuBebas = () => TUNGKU.length - sedangMasak().length;
+  const bisaMulai = () => S.bawa.tiket.length > 0 && tungkuBebas() > 0;
+  const bisaAmbil = () => sudahSiap().length > 0 && S.bawa.hidangan.length < MAKS_BAWA;
   INT.daftar({
-    id: 'kompor', x: dapur.berdiri.x, z: dapur.berdiri.z, radius: 1.7,
-    label: () => S.dapur.status === 'memasak' ? 'Memasak... ' + Math.ceil(S.dapur.sisa) + ' dtk' : S.dapur.status === 'siap' ? 'Ambil hidangan' : 'Masak pesanan',
-    aktif: () => S.dapur.status === 'memasak'
-      || (S.dapur.status === 'kosong' && !!S.bawa && S.bawa.jenis === 'tiket')
-      || (S.dapur.status === 'siap' && !S.bawa),
+    id: 'dapur', x: (dapur.kompor.x + dapur.saji.x) / 2, z: dapur.berdiri.z, radius: 2.3,
+    label: () => {
+      if (bisaMulai()) { const n = Math.min(S.bawa.tiket.length, tungkuBebas()); return n > 1 ? 'Masak ' + n + ' pesanan' : 'Masak pesanan'; }
+      if (bisaAmbil()) { const n = Math.min(sudahSiap().length, MAKS_BAWA - S.bawa.hidangan.length); return n > 1 ? 'Ambil ' + n + ' hidangan' : 'Ambil hidangan'; }
+      return 'Memasak... ' + Math.ceil(Math.min(...sedangMasak().map((j) => j.sisa))) + ' dtk';
+    },
+    aktif: () => bisaMulai() || bisaAmbil() || sedangMasak().length > 0,
     aksi: () => {
-      const d = S.dapur;
-      if (d.status === 'kosong' && S.bawa && S.bawa.jenis === 'tiket') {
-        d.status = 'memasak'; d.sisa = MENU.waktuMasak; d.meja = S.bawa.meja; S.bawa = null;
-        GUI.pesan('Memasak ' + MENU.nama + '...');
-      } else if (d.status === 'siap' && !S.bawa) {
-        S.bawa = { jenis: 'hidangan', meja: d.meja }; d.status = 'kosong'; d.meja = -1;
-        GUI.pesan('Antar hidangan ke meja ' + (S.bawa.meja + 1) + '.');
+      if (bisaMulai()) {
+        const n = Math.min(S.bawa.tiket.length, tungkuBebas());
+        const dipakai = new Set(sedangMasak().map((j) => j.tungku));
+        for (let k = 0; k < n; k++) {
+          let tg = 0; while (dipakai.has(tg)) tg++;
+          dipakai.add(tg);
+          jobs().push({ meja: S.bawa.tiket.shift(), sisa: MENU.waktuMasak, siap: false, tungku: tg, piring: -1 });
+        }
+        GUI.pesan(n > 1 ? 'Memasak ' + n + ' pesanan...' : 'Memasak ' + MENU.nama + '...');
+      } else if (bisaAmbil()) {
+        const n = Math.min(sudahSiap().length, MAKS_BAWA - S.bawa.hidangan.length), ambil = sudahSiap().slice(0, n);
+        for (const j of ambil) { S.bawa.hidangan.push(j.meja); jobs().splice(jobs().indexOf(j), 1); }
+        GUI.pesan('Antar hidangan ke meja ' + daftarNama(ambil.map((j) => j.meja)) + '.');
       }
       tampilkanBawaan();
     },
@@ -244,21 +274,29 @@ function mulai() {
       if (S.timerDatang <= 0) { datang(); S.timerDatang = JEDA_DATANG[0] + Math.random() * (JEDA_DATANG[1] - JEDA_DATANG[0]); }
     }
     perbaruiPelanggan(dt, waktu);
-    // dapur
-    const d = S.dapur;
-    if (d.status === 'memasak') {
-      d.sisa -= dt;
-      if (d.sisa <= 0) { d.sisa = 0; d.status = 'siap'; GUI.pesan('Hidangan siap. Ambil di kompor.'); }
+    // dapur: tiap pesanan dimasak sendiri-sendiri di tungkunya
+    for (const j of sedangMasak()) {
+      j.sisa -= dt;
+      if (j.sisa <= 0) {
+        j.sisa = 0; j.siap = true;
+        const terpakai = new Set(sudahSiap().map((x) => x.piring));
+        let pr = 0; while (terpakai.has(pr)) pr++;
+        j.piring = pr;
+        GUI.pesan('Hidangan meja ' + (j.meja + 1) + ' siap. Ambil di pembatas dapur.');
+      }
     }
-    siapMesh.visible = d.status === 'siap';
-    for (const u of kepul) {
-      u.m.visible = d.status === 'memasak';
-      if (!u.m.visible) continue;
-      u.fase = (u.fase + dt * 0.5) % 1;
-      u.m.position.set(dapur.kompor.x - 0.3 + Math.sin(u.fase * 9 + u.m.id) * 0.04, dapur.kompor.y + 0.3 + u.fase * 0.8, dapur.kompor.z + 0.15);
-      u.m.material.opacity = 0.4 * (1 - u.fase);
-      u.m.scale.setScalar(0.7 + u.fase * 0.9);
-    }
+    piringSiap.forEach((m, i) => { m.visible = sudahSiap().some((j) => j.piring === i); });
+    TUNGKU.forEach(([dx, dz, tinggi], tg) => {
+      const memasak = sedangMasak().some((j) => j.tungku === tg);
+      for (const u of kepul[tg]) {
+        u.m.visible = memasak;
+        if (!memasak) continue;
+        u.fase = (u.fase + dt * 0.5) % 1;
+        u.m.position.set(dapur.kompor.x + dx + Math.sin(u.fase * 9 + u.m.id) * 0.04, dapur.kompor.y + tinggi + u.fase * 0.8, dapur.kompor.z + dz);
+        u.m.material.opacity = 0.4 * (1 - u.fase);
+        u.m.scale.setScalar(0.7 + u.fase * 0.9);
+      }
+    });
     requestAnimationFrame(loop);
   }
   requestAnimationFrame(loop);
