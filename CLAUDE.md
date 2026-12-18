@@ -45,6 +45,14 @@ File ini wajib dibaca dan dipatuhi setiap kali mengerjakan game di repo ini.
 - Berlaku juga untuk perubahan kecil dan update file yang sudah ada.
 - **Pengecualian**: file catatan (`notes/arah-game-manajemen-restoran.md` dan `CLAUDE.md`) langsung di-commit tanpa menunggu acc. Setiap perintah user disimpulkan menjadi peraturan (masuk `CLAUDE.md`) atau arah game (masuk note), lalu dicatat.
 
+## 6b. Tanda tangan developer (WAJIB)
+- **Setiap commit wajib mencantumkan nama developer yang memberi prompt**, supaya user tahu siapa yang meminta perubahan tersebut.
+- Cara menulisnya: tambahkan baris `Developer: <nama>` di akhir pesan commit, dan di komentar header setiap file game yang di-commit (`Developer: <nama>`).
+- **Jika Claude belum tahu nama developer, JANGAN PERNAH commit atau push ke GitHub.** Tanyakan dulu nama developer ke user sebagai pertanyaan wajib, lalu tunggu jawabannya.
+- Jangan menebak atau mengisi nama dari sumber lain (misalnya nama akun GitHub, nama di memori, atau nama dari file lain). Nama harus datang langsung dari user di percakapan ini.
+- Berlaku untuk semua commit, termasuk file catatan dan perubahan kecil.
+- Jika nama developer berganti di tengah pengerjaan, Claude tanya ulang sebelum commit berikutnya.
+
 ## 7. Cara kerja
 - Sebelum menambah bagian baru, cek dulu file yang sudah ada dan ikuti pola yang sudah dipakai.
 - Jika perubahan satu file memengaruhi file lain, update file yang terdampak juga.
