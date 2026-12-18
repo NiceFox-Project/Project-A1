@@ -29,6 +29,10 @@ Status: draft, belum final (perlu dikonfirmasi)
   - Putaran pertama (`sistem.html`): pelanggan datang, duduk di meja kosong, player ambil pesanan di meja, masak di dapur, ambil hidangan, antar ke meja, pelanggan makan, lalu membayar dan pulang. Satu menu (nasi goreng) dan satu pelanggan per kedatangan untuk sementara.
   - Pelanggan memakai model NPC yang bisa berjalan dan duduk (`RestoranMap.buatPelanggan`).
   - Sudah diuji di browser tanpa tampilan: seluruh putaran lewat tombol aksi, tanpa galat.
+- **HUD** (perintah user, 2026-12-16): panel kecil di kiri atas layar yang menampilkan kas, hari ke-, level, dan rating. Kas naik atau turun dengan animasi dan selisihnya muncul sebentar. Sudah di-acc dan di-commit. Baru kas yang tersambung ke sistem. Hari, level, dan rating menunggu `alur.html` (nilai awal hari 1 dan level 1, rating tersembunyi sampai ada yang mengisi), diisi lewat `RestoranGUI.hud.set({ hari, level, rating })`.
+- **Pesanan bisa ditumpuk** (perintah user, 2026-12-16): player bisa mengambil pesanan dari beberapa meja sekaligus (tiket bertumpuk), memasaknya bersamaan, mengambil beberapa hidangan sekaligus (piring bertumpuk), lalu mengantar ke meja masing-masing dalam satu kali jalan. Sudah di-acc dan di-commit.
+  - Kompor punya 4 tungku, sampai 4 pesanan dimasak bersamaan. Hidangan siap diletakkan di pembatas dapur.
+  - Batas bawaan 4 tiket dan 4 hidangan (satu angka di `sistem.html`).
 - **Map**: dimulai dari map kosong, lalu dikembangkan menjadi lingkungan perumahan: jalan, rumah, dan detail lainnya. Lahan restoran dibiarkan kosong dulu, isinya (meja, dapur, dst) ditambah bertahap.
 - **Pohon**: harus jauh lebih banyak dan dinamis (beragam jenis, ukuran, dan warna), bukan satu jenis berulang.
 - **Kendaraan**: harus bisa bergerak, bukan hanya parkir. Tidak boleh ada mobil yang diam. Belokan harus halus.
@@ -100,9 +104,9 @@ Status: draft, belum final (perlu dikonfirmasi)
 - Setiap meja harus terhubung ke jalur pelayan; perluasan area lewat upgrade.
 
 ## GUI
-- HUD: kas, hari ke-, level, rating. Belum dikerjakan (kas baru tampil sebagai pesan singkat saat pelanggan membayar).
+- HUD (kiri atas): kas, hari ke-, level, rating. Sudah jalan di `gui.html`. Baru kas yang tersambung ke sistem, sisanya menunggu `alur.html`.
 - Joystick virtual (kiri bawah) dan tombol jump (kanan bawah).
-- Tombol aksi kontekstual (kanan bawah, di atas tombol jump) dan pesan singkat di tengah atas layar.
+- Tombol aksi kontekstual (kanan bawah, di atas tombol jump) dan pesan singkat di tengah atas layar (di bawah HUD).
 - Panel: menu dan resep, stok bahan, karyawan, upgrade (meja, dapur, peralatan).
 - Popup: rekap akhir hari, notifikasi tantangan dan level baru, layar kalah.
 
@@ -112,9 +116,9 @@ Setiap bagian punya file sendiri. Aturan lengkap ada di `CLAUDE.md`.
 - `gui.html`: joystick, tombol jump, tombol aksi, pesan singkat, HUD, panel, popup
 - `map.html`: lingkungan, lahan restoran, dan logika perluasan area
 - `karakter.html`: model manager, animasi, dan sistem tema baju
-- `sistem.html`: pelanggan otomatis, pesanan, dapur, kas (putaran pertama, sudah di-acc dan di-commit). Menu dan resep, stok bahan menyusul.
+- `sistem.html`: pelanggan otomatis, pesanan bertumpuk, dapur dengan beberapa tungku, kas (sudah di-acc dan di-commit). Menu dan resep, stok bahan menyusul.
 - `main.html`: penyatu game (kontrol player, tabrakan, kamera, interaksi, loop). Memuat gui, karakter, map, dan sistem lewat path relatif.
-- `alur.html`: state permainan (awal, loop harian, progres level, kalah)
+- `alur.html`: state permainan (awal, loop harian, progres level, kalah). Belum ada.
 - Nama dan format file bisa berubah sesuai keputusan.
 
 ## Pertanyaan terbuka
@@ -132,5 +136,5 @@ Setiap bagian punya file sendiri. Aturan lengkap ada di `CLAUDE.md`.
 
 ## Catatan
 - Dibuat: 2026-12-13
-- Diperbarui: 2026-12-16 (dapur dan pelanggan otomatis di-acc dan di-commit; sebelumnya: tombol aksi di-acc, animasi lompat, awal dari restoran kecil dengan manager sendirian, perekrutan karyawan koki dan pelayan)
+- Diperbarui: 2026-12-16 (HUD dan pesanan bertumpuk di-acc dan di-commit; sebelumnya: dapur dan pelanggan otomatis, tombol aksi, animasi lompat, awal dari restoran kecil dengan manager sendirian, perekrutan karyawan koki dan pelayan)
 - Alur dan sistem di atas adalah draft, akan direvisi bersama.
