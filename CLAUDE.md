@@ -46,12 +46,12 @@ File ini wajib dibaca dan dipatuhi setiap kali mengerjakan game di repo ini.
 - **Pengecualian**: file catatan (`notes/arah-game-manajemen-restoran.md` dan `CLAUDE.md`) langsung di-commit tanpa menunggu acc. Setiap perintah user disimpulkan menjadi peraturan (masuk `CLAUDE.md`) atau arah game (masuk note), lalu dicatat.
 
 ## 6b. Tanda tangan developer (WAJIB)
-- **Setiap commit wajib mencantumkan nama developer yang memberi prompt**, supaya user tahu siapa yang meminta perubahan tersebut.
-- Cara menulisnya: tambahkan baris `Developer: <nama>` di akhir pesan commit, dan di komentar header setiap file game yang di-commit (`Developer: <nama>`).
-- **Jika Claude belum tahu nama developer, JANGAN PERNAH commit atau push ke GitHub.** Tanyakan dulu nama developer ke user sebagai pertanyaan wajib, lalu tunggu jawabannya.
+- **Setiap commit wajib mencantumkan nama developer yang memberi prompt**, lewat baris `Developer: <nama>` di akhir pesan commit. Juga di komentar header setiap file game yang di-commit.
+- **Nama ditanyakan hanya sekali**, yaitu saat pertama kali bekerja dengan user baru. Setelah itu tidak perlu bertanya lagi setiap commit atau push.
+- **Identifikasi lewat IP perangkat**: saat nama developer dicatat, catat juga IP perangkat yang memberi prompt. Jika IP perangkat yang memberi prompt sama dengan yang tercatat, berarti developer yang sama, dan Claude boleh langsung commit atau push tanpa bertanya.
+- **Jika IP berbeda atau belum tercatat**, Claude wajib bertanya dulu nama developer sebagai pertanyaan wajib dan tidak boleh commit atau push sebelum dijawab. Setelah dijawab, nama dan IP baru dicatat.
 - Jangan menebak atau mengisi nama dari sumber lain (misalnya nama akun GitHub, nama di memori, atau nama dari file lain). Nama harus datang langsung dari user di percakapan ini.
 - Berlaku untuk semua commit, termasuk file catatan dan perubahan kecil.
-- Jika nama developer berganti di tengah pengerjaan, Claude tanya ulang sebelum commit berikutnya.
 
 ## 7. Cara kerja
 - Sebelum menambah bagian baru, cek dulu file yang sudah ada dan ikuti pola yang sudah dipakai.
