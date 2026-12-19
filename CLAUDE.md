@@ -28,6 +28,13 @@ File ini wajib dibaca dan dipatuhi setiap kali mengerjakan game di repo ini.
 - Jangan menaruh semua kode dalam satu file, kecuali diminta.
 - Jika ada bagian baru, buat file baru dengan nama yang jelas sesuai fungsinya.
 
+## 3b. Penyatu game: index.html (bukan main.html)
+- **Gabungan semua sistem game ada di `game/index.html`.** File inilah yang dijalankan sebagai game.
+- **`main.html` tidak dipakai lagi.** Jangan memakainya, jangan memuatnya, dan jangan menambah fitur ke sana.
+- `index.html` berisi seluruh kode (GUI, karakter, map, sistem, kontrol, kamera, interaksi, loop utama) dalam satu file, tanpa memuat file lain lewat fetch.
+- Setiap perubahan atau fitur baru wajib ikut masuk ke `index.html`, supaya isinya selalu sama dengan game yang dijalankan.
+- Aturan lain tetap berlaku untuk `index.html`: persetujuan user sebelum commit (bagian 6), dan tanda tangan developer (bagian 6b).
+
 ## 4. File harus saling terhubung
 - Semua file wajib bisa berjalan bersama dalam satu folder game.
 - Setiap file wajib bisa membaca file lain yang dibutuhkan, lewat path relatif di dalam folder `game/` (misalnya `./map.html`) atau cara impor yang sudah disepakati.
