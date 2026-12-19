@@ -2183,6 +2183,27 @@ function kamera(dt) {
   cam.lookAt(tx, ty + 0.1, tz);
 }
 
+/* ---- atap restoran: tetap terlihat utuh, hanya memudar bila benar-benar menghalangi pandangan kamera ke player ---- */
+function tinggiAtap(x, z) {                              // tinggi permukaan atap di atas dinding (0 di luar atap)
+  const hx = 9.7, hz = 6.2, k = 3.5, tinggi = 4.6;       // setengah lebar atap, setengah dalam atap, setengah panjang bubungan, tinggi puncak
+  const ax = Math.abs(x), az = Math.abs(z + 21);
+  if (ax >= hx || az >= hz) return 0;
+  const sisiZ = tinggi * (1 - az / hz);
+  if (ax <= k) return sisiZ;
+  return Math.min(sisiZ, tinggi * (1 - (ax - k) / (hx - k)));
+}
+function atapMenghalangi() {                             // true bila garis dari kamera ke player menembus atap
+  const sx = cam.position.x, sy = cam.position.y, sz = cam.position.z;
+  const tx = P.x, ty = P.y + 1.2, tz = P.z;
+  let atas = false, bawah = false;
+  for (let i = 0; i <= 12; i++) {
+    const t = i / 12, x = sx + (tx - sx) * t, y = sy + (ty - sy) * t, z = sz + (tz - sz) * t;
+    if (Math.abs(x) >= 9.7 || Math.abs(z + 21) >= 6.2) continue;    // hanya titik di atas bangunan
+    if (y - (3.4 + tinggiAtap(x, z)) > 0) atas = true; else bawah = true;
+  }
+  return atas && bawah;
+}
+
 let akhir = performance.now(), petunjukSisa = 7;
 function loop(now) {
   const dt = Math.min(0.05, (now - akhir) / 1000); akhir = now;
@@ -2190,7 +2211,7 @@ function loop(now) {
   langkah(dt);
   perbaruiAksi();
   kamera(dt);
-  MAP.restoran.setAtapTransparan(dalamRestoran(P.x, P.z));
+  MAP.restoran.setAtapTransparan(atapMenghalangi());
   if (petunjukSisa > 0) { petunjukSisa -= dt; if (petunjukSisa <= 0) document.getElementById('petunjuk').style.opacity = 0; }
   renderer.render(scene, cam);
   requestAnimationFrame(loop);
