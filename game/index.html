@@ -22,7 +22,7 @@
   - RestoranGUI.joystick.getVector() -> { x, y, active }  (x kanan positif, y bawah positif, sudah ada deadzone)
   - RestoranGUI.joystick.setVisible(bool)
   - RestoranGUI.jump.isPressed() -> bool, RestoranGUI.jump.setVisible(bool)
-  - RestoranGUI.aksi.tampil(label), .sembunyi(), .isPressed()
+  - RestoranGUI.aksi.tampil(label, posisi), .sembunyi(), .isPressed()   (posisi 'tengah' = tengah bawah layar, kosong = kanan bawah)
   - RestoranGUI.pesan(teks, ms)  pesan singkat di tengah atas layar (default 2400 ms)
   - RestoranGUI.hud.set({ kas, hari, level, rating }), .get(), .setVisible(bool)
   - Event window: "restoran:joystick", "restoran:jump", "restoran:aksi"
@@ -43,11 +43,18 @@
   SISTEM
   - RestoranSistem.menu, kas, bawa, meja, dapur. Event window: "restoran:kas"
 
+  NAVIGASI
+  - RestoranNavigasi.tujuan({ id, x, z, r })  menggambar jalur panah di lantai dari player ke tujuan
+      (A* pada grid yang menghindari dinding, pohon, dan perabot). tujuan(null) menghapus jalur.
+      Jalur hilang saat player sudah berada dalam radius r dari tujuan.
+
   INTERAKSI
-  - RestoranInteraksi.daftar({ id, x, z, radius, label, aksi, aktif })
+  - RestoranInteraksi.daftar({ id, x, z, radius, label, aksi, aktif, posisi })   (posisi 'tengah' = tombol di tengah bawah layar)
       Titik interaksi di dunia. Bila player berada dalam radius (default 1,8 m), tombol aksi muncul dengan teks label.
       Bila ada beberapa titik, yang terdekat dipakai. Keyboard: E atau Enter.
   - RestoranInteraksi.hapus(id), RestoranInteraksi.aktif
+  - RestoranInteraksi.daftarSentuh({ id, objek: () => [Object3D], aktif, aksi }), .hapusSentuh(id)
+      Objek 3D yang bisa diketuk langsung di dunia (float card atau karakter). Ketukan = tap singkat tanpa menggeser jari.
   - Setelah semua dimuat: window.RestoranGame = { player, kamera, scene, camera, model }
     dan event "restoran:game-siap" (window).
 -->
@@ -78,8 +85,8 @@
     position: fixed;
     left: 24px;
     bottom: 24px;
-    width: 150px;
-    height: 150px;
+    width: 126px;
+    height: 126px;
     z-index: 1000;
   }
   #joystick-wrap.hidden { display: none; }
@@ -103,9 +110,9 @@
     position: absolute;
     left: 50%;
     top: 50%;
-    width: 60px;
-    height: 60px;
-    margin: -30px 0 0 -30px;
+    width: 50px;
+    height: 50px;
+    margin: -25px 0 0 -25px;
     border-radius: 50%;
     background: rgba(170,170,170,0.35);
     backdrop-filter: blur(3px);
@@ -122,8 +129,8 @@
     position: fixed;
     right: 24px;
     bottom: 24px;
-    width: 84px;
-    height: 84px;
+    width: 72px;
+    height: 72px;
     border-radius: 50%;
     border: 1px solid var(--abu-garis);
     background: var(--abu-tipis);
@@ -140,7 +147,7 @@
     transition: transform 0.08s ease, box-shadow 0.12s ease;
   }
   #jump-btn.hidden { display: none; }
-  #jump-btn svg { width: 34px; height: 34px; }
+  #jump-btn svg { width: 29px; height: 29px; }
   #jump-btn.ditekan {
     transform: scale(0.94);
     box-shadow: 0 0 30px 10px rgba(200,200,200,0.32);
@@ -154,7 +161,7 @@
   #aksi-btn {
     position: fixed;
     right: 24px;
-    bottom: 126px;               /* tepat di atas tombol jump */
+    bottom: 114px;               /* tepat di atas tombol jump */
     max-width: 230px;
     min-height: 48px;
     padding: 0 20px 0 14px;
@@ -174,6 +181,7 @@
     transition: transform 0.08s ease, box-shadow 0.12s ease;
   }
   #aksi-btn.hidden { display: none; }
+  #aksi-btn.tengah { left: 0; right: 0; bottom: 24px; width: fit-content; margin: 0 auto; max-width: 280px; }   /* varian di tengah bawah (alat dapur) */
   #aksi-btn svg { flex: none; width: 22px; height: 22px; }
   #aksi-btn.ditekan {
     transform: scale(0.95);
@@ -324,7 +332,7 @@ aturLayar();
   "use strict";
 
   // ---------- Joystick ----------
-  var RADIUS_MAKS = 45;
+  var RADIUS_MAKS = 38;
   var DEADZONE = 0.12;
   var KUNCI_PRIMER = null;
 
@@ -524,9 +532,10 @@ aturLayar();
     setVisible: function (tampil) { jumpBtn.classList.toggle("hidden", !tampil); }
   };
   window.RestoranGUI.aksi = {
-    tampil: function (label) {
+    tampil: function (label, posisi) {
       aksiLabel.textContent = label;
       aksiBtn.setAttribute("aria-label", label);
+      aksiBtn.classList.toggle("tengah", posisi === "tengah");
       aksiBtn.classList.remove("hidden");
     },
     sembunyi: function () {
@@ -1730,8 +1739,9 @@ window.RestoranMap = {
 
 /* ============================================================================
    5. SISTEM: pelanggan otomatis, pesanan, dapur, kas
-   Putaran: pelanggan datang -> duduk di meja kosong -> player ambil pesanan di meja ->
-   masak di dapur -> ambil hidangan -> antar ke meja -> pelanggan makan -> membayar dan pulang.
+   Putaran: pelanggan datang -> duduk di meja kosong -> player mengetuk float card pelanggan (atau pelanggannya) untuk ambil pesanan ->
+   mengetuk float card di atas kompor untuk masak -> ambil hidangan di meja saji -> mengetuk float card pelanggan untuk antar hidangan -> pelanggan makan -> membayar dan pulang.
+   Jalur panah di lantai (RestoranNavigasi) hanya muncul saat membawa hidangan, menuju meja pelanggan yang tepat.
    Mulai berjalan saat event "restoran:game-siap" diterima.
    ============================================================================ */
 {
@@ -1778,14 +1788,47 @@ function mulai() {
   /* ---- bahan visual ---- */
   const bahan = (c) => new THREE.MeshLambertMaterial({ color: c });
   const MK = { piring: bahan(0xE8E2D4), nasi: bahan(0xD9A441), tomat: bahan(0xB5532F), kertas: bahan(0xE8E2D4), garis: bahan(0xD9A441) };
-  const MB = { pesan: new THREE.MeshBasicMaterial({ color: 0xD9A441 }), hidangan: new THREE.MeshBasicMaterial({ color: 0x5FB3A8 }) };
+  /* ---- float card di atas kepala pelanggan: dilukis di canvas, selalu menghadap kamera ---- */
+  const KARTU_W = 1.5, KARTU_H = 1.5 * 144 / 384;
+  function lukisKartu(cv, judul, aksen, ikon) {
+    const c = cv.getContext('2d');
+    c.clearRect(0, 0, 384, 144);
+    c.beginPath();
+    c.moveTo(32, 6); c.lineTo(352, 6); c.arcTo(378, 6, 378, 32, 26); c.lineTo(378, 88); c.arcTo(378, 114, 352, 114, 26);
+    c.lineTo(32, 114); c.arcTo(6, 114, 6, 88, 26); c.lineTo(6, 32); c.arcTo(6, 6, 32, 6, 26); c.closePath();
+    c.fillStyle = 'rgba(27,43,45,0.94)'; c.fill();
+    c.lineWidth = 5; c.strokeStyle = aksen; c.stroke();
+    c.beginPath(); c.moveTo(166, 112); c.lineTo(218, 112); c.lineTo(192, 138); c.closePath(); c.fill();   // ekor kartu menunjuk ke kepala
+    c.lineJoin = 'round'; c.beginPath(); c.moveTo(166, 114); c.lineTo(192, 138); c.lineTo(218, 114); c.stroke();
+    c.lineWidth = 4; c.lineCap = 'round';
+    if (ikon === 'tiket') {
+      c.strokeRect(34, 30, 42, 54);
+      c.beginPath(); c.moveTo(43, 46); c.lineTo(67, 46); c.moveTo(43, 58); c.lineTo(67, 58); c.moveTo(43, 70); c.lineTo(57, 70); c.stroke();
+    } else if (ikon === 'piring') {
+      c.beginPath(); c.arc(55, 60, 25, 0, Math.PI * 2); c.stroke();
+      c.beginPath(); c.arc(55, 60, 13, 0, Math.PI * 2); c.stroke();
+    } else {
+      c.beginPath(); c.arc(55, 60, 25, 0, Math.PI * 2); c.stroke();
+      c.beginPath(); c.moveTo(55, 44); c.lineTo(55, 60); c.lineTo(67, 67); c.stroke();
+    }
+    c.fillStyle = '#E8E2D4'; c.textAlign = 'left'; c.textBaseline = 'middle';
+    let ukuran = 34;
+    do { c.font = '700 ' + ukuran + 'px system-ui, sans-serif'; ukuran -= 2; } while (c.measureText(judul).width > 262 && ukuran > 16);
+    c.fillText(judul, 100, 62);
+  }
+  function buatKartu(judul, aksen, ikon) {
+    const cv = document.createElement('canvas'); cv.width = 384; cv.height = 144;
+    lukisKartu(cv, judul, aksen, ikon);
+    const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 4;
+    return tx;
+  }
+  const KARTU = { pesan: buatKartu('Ambil pesanan', '#D9A441', 'tiket'), antar: buatKartu('Antar hidangan', '#D9A441', 'piring'), tunggu: buatKartu('Menunggu hidangan', '#5FB3A8', 'jam') };
   const asap = new THREE.MeshBasicMaterial({ color: 0xF4F1EA, transparent: true, opacity: 0.4, depthWrite: false });
   const GEO = {
     piring: new THREE.CylinderGeometry(0.2, 0.18, 0.03, 16),
     nasi: new THREE.SphereGeometry(0.13, 10, 8, 0, Math.PI * 2, 0, Math.PI / 2),
     tomat: new THREE.SphereGeometry(0.035, 8, 6),
     tiket: new THREE.BoxGeometry(0.16, 0.22, 0.01),
-    penanda: new THREE.OctahedronGeometry(0.11),
     asap: new THREE.SphereGeometry(0.06, 8, 6),
   };
   function hidanganMesh(denganPiring) {
@@ -1819,6 +1862,7 @@ function mulai() {
 
   /* ---- pelanggan ---- */
   const dalamRestoran = (x, z) => x > -9.2 && x < 9.2 && z > -26.7 && z < -15.3;
+  let idPelanggan = 0;
   function buatJalur(mi, ki) {
     const m = meja[mi], k = m.kursi[ki], sisi = Math.random() < 0.5 ? -7 : 7;
     const J = [{ x: sisi, z: -6.5 }, { x: pintu.x, z: -6.5 }, { x: pintu.x, z: pintu.z + 1.2 }, { x: pintu.x, z: pintu.z - 0.9 }];
@@ -1839,8 +1883,15 @@ function mulai() {
     const jalur = buatJalur(mi, ki);
     const c = { p, mi, ki, jalur, i: 1, x: jalur[0].x, z: jalur[0].z, yaw: 0, state: 'masuk', tmr: 0, fase: Math.random() * 6, penanda: null };
     c.yaw = Math.atan2(-(jalur[1].z - c.z), jalur[1].x - c.x);
-    c.penanda = new THREE.Mesh(GEO.penanda, MB.pesan); c.penanda.visible = false; scene.add(c.penanda);
+    c.penanda = new THREE.Sprite(new THREE.SpriteMaterial({ map: KARTU.pesan, transparent: true, depthWrite: false })); c.penanda.scale.set(KARTU_W, KARTU_H, 1); c.penanda.visible = false; scene.add(c.penanda);
+    c.hit = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, opacity: 0, depthWrite: false })); c.hit.scale.set(KARTU_W * 1.5, KARTU_H * 2.2, 1); scene.add(c.hit);   // area sentuh lebih besar dari kartu
     scene.add(p.root);
+    c.id = 'plg' + (++idPelanggan);
+    INT.daftarSentuh({
+      id: c.id, objek: () => [c.p.root, c.hit],
+      aktif: () => c.state === 'duduk' && (S.meja[c.mi].status === 'menunggu_pesan' || (S.meja[c.mi].status === 'menunggu_hidangan' && S.bawa.hidangan.includes(c.mi))),
+      aksi: () => { if (S.meja[c.mi].status === 'menunggu_pesan') ambilPesanan(c.mi); else antarHidangan(c.mi); },
+    });
     S.meja[mi].status = 'masuk'; S.meja[mi].pelanggan = c;
     S.pelanggan.push(c);
     return true;
@@ -1882,49 +1933,49 @@ function mulai() {
         if (c.tmr <= 0) c.state = 'pergi';
       } else if (c.state === 'pergi') {
         jalan = true;
-        if (ikuti(c, dt)) { scene.remove(c.p.root); scene.remove(c.penanda); S.pelanggan.splice(n, 1); continue; }
+        if (ikuti(c, dt)) { scene.remove(c.p.root); scene.remove(c.penanda); scene.remove(c.hit); c.penanda.material.dispose(); c.hit.material.dispose(); INT.hapusSentuh(c.id); S.pelanggan.splice(n, 1); continue; }
       }
       c.p.root.position.x = c.x; c.p.root.position.z = c.z; c.p.root.rotation.y = c.yaw;
       const lantai = dalamRestoran(c.x, c.z) ? 0.08 : MAP.groundAt(c.x, c.z);
       c.p.pose(dt, { jalan, duduk, kecepatan: KEC, lantai });
-      // penanda di atas kepala: kuning = menunggu diambil pesanannya, hijau kebiruan = menunggu hidangan
+      // float card di atas kepala: "Ambil pesanan" atau "Antar hidangan" (bisa diketuk), atau "Menunggu hidangan" (hanya penanda)
       const tampil = c.state === 'duduk' && (m.status === 'menunggu_pesan' || m.status === 'menunggu_hidangan');
       c.penanda.visible = tampil;
       if (tampil) {
-        c.penanda.material = m.status === 'menunggu_pesan' ? MB.pesan : MB.hidangan;
-        c.penanda.position.set(c.x, 1.95 + Math.sin(waktu * 3 + c.fase) * 0.05, c.z);
-        c.penanda.rotation.y = waktu * 1.5;
+        const pesan = m.status === 'menunggu_pesan', antar = m.status === 'menunggu_hidangan' && S.bawa.hidangan.includes(c.mi), minta = pesan || antar, dekat = Math.hypot(game.player.x - meja[c.mi].x, game.player.z - meja[c.mi].z) <= 2.6;
+        const y = 2.2 + Math.sin(waktu * 2.5 + c.fase) * 0.04, denyut = minta && dekat ? 1 + Math.sin(waktu * 6) * 0.05 : 1;
+        c.penanda.material.map = pesan ? KARTU.pesan : antar ? KARTU.antar : KARTU.tunggu;
+        c.penanda.material.opacity = minta && !dekat ? 0.82 : 1;
+        c.penanda.scale.set(KARTU_W * denyut, KARTU_H * denyut, 1);
+        c.penanda.position.set(c.x, y, c.z);
+        c.hit.position.set(c.x, y, c.z);
       }
     }
   }
 
   /* ---- titik interaksi: meja dan dapur ---- */
+  function ambilPesanan(i) {                        // dipanggil saat float card atau pelanggan diketuk
+    const ms = S.meja[i];
+    if (ms.status !== 'menunggu_pesan') return;
+    if (Math.hypot(game.player.x - meja[i].x, game.player.z - meja[i].z) > 2.6) { GUI.pesan('Dekati meja ' + (i + 1) + ' dulu.'); return; }
+    if (S.bawa.tiket.length >= MAKS_BAWA) { GUI.pesan('Tiket penuh. Bawa ke dapur dulu.'); return; }
+    S.bawa.tiket.push(i); ms.status = 'menunggu_hidangan';
+    const n = S.bawa.tiket.length;
+    GUI.pesan('Pesanan meja ' + (i + 1) + ': ' + MENU.nama + '.' + (n > 1 ? ' Membawa ' + n + ' pesanan.' : ' Bawa ke dapur.'));
+    tampilkanBawaan();
+  }
   const daftarNama = (arr) => arr.map((i) => i + 1).join(' dan ');
-  meja.forEach((m, i) => {
-    INT.daftar({
-      id: 'meja' + i, x: m.x, z: m.z, radius: 2.3,
-      label: () => S.meja[i].status === 'menunggu_pesan' ? 'Ambil pesanan' : 'Antar hidangan',
-      aktif: () => {
-        const st = S.meja[i].status;
-        return (st === 'menunggu_pesan' && S.bawa.tiket.length < MAKS_BAWA) || (st === 'menunggu_hidangan' && S.bawa.hidangan.includes(i));
-      },
-      aksi: () => {
-        const ms = S.meja[i];
-        if (ms.status === 'menunggu_pesan' && S.bawa.tiket.length < MAKS_BAWA) {
-          S.bawa.tiket.push(i); ms.status = 'menunggu_hidangan';
-          const n = S.bawa.tiket.length;
-          GUI.pesan('Pesanan meja ' + (i + 1) + ': ' + MENU.nama + '.' + (n > 1 ? ' Membawa ' + n + ' pesanan.' : ' Bawa ke dapur.'));
-        } else if (ms.status === 'menunggu_hidangan' && S.bawa.hidangan.includes(i)) {
-          const c = ms.pelanggan, k = m.kursi[c.ki];
-          S.bawa.hidangan.splice(S.bawa.hidangan.indexOf(i), 1); ms.status = 'makan'; c.tmr = MENU.waktuMakan;
-          ms.hidangan = hidanganMesh(false); ms.hidangan.position.set(k.x, 0.83, m.z - k.hadap * 0.27); scene.add(ms.hidangan);   // di piring meja
-          const sisa = S.bawa.hidangan.length;
-          GUI.pesan(sisa ? 'Selamat menikmati. Masih membawa ' + sisa + ' hidangan.' : 'Selamat menikmati.');
-        }
-        tampilkanBawaan();
-      },
-    });
-  });
+  function antarHidangan(i) {                       // dipanggil saat float card "Antar hidangan" atau pelanggannya diketuk
+    const ms = S.meja[i];
+    if (ms.status !== 'menunggu_hidangan' || !S.bawa.hidangan.includes(i)) return;
+    if (Math.hypot(game.player.x - meja[i].x, game.player.z - meja[i].z) > 2.6) { GUI.pesan('Dekati meja ' + (i + 1) + ' dulu.'); return; }
+    const c = ms.pelanggan, k = meja[i].kursi[c.ki];
+    S.bawa.hidangan.splice(S.bawa.hidangan.indexOf(i), 1); ms.status = 'makan'; c.tmr = MENU.waktuMakan;
+    ms.hidangan = hidanganMesh(false); ms.hidangan.position.set(k.x, 0.83, meja[i].z - k.hadap * 0.27); scene.add(ms.hidangan);   // di piring meja
+    const sisa = S.bawa.hidangan.length;
+    GUI.pesan(sisa ? 'Selamat menikmati. Masih membawa ' + sisa + ' hidangan.' : 'Selamat menikmati.');
+    tampilkanBawaan();
+  }
   // dapur: satu titik di tengah lorong dapur, mencakup kompor dan pembatas tempat hidangan siap
   const jobs = () => S.dapur.jobs;
   const sedangMasak = () => jobs().filter((j) => !j.siap);
@@ -1932,37 +1983,85 @@ function mulai() {
   const tungkuBebas = () => TUNGKU.length - sedangMasak().length;
   const bisaMulai = () => S.bawa.tiket.length > 0 && tungkuBebas() > 0;
   const bisaAmbil = () => sudahSiap().length > 0 && S.bawa.hidangan.length < MAKS_BAWA;
+  function mulaiMasak() {                           // dipanggil dari float card di atas kompor atau tombol tengah bawah
+    if (!bisaMulai()) return;
+    if (Math.hypot(game.player.x - dapur.kompor.x, game.player.z - dapur.berdiri.z) > 2.8) { GUI.pesan('Dekati kompor dulu.'); return; }
+    const n = Math.min(S.bawa.tiket.length, tungkuBebas());
+    const dipakai = new Set(sedangMasak().map((j) => j.tungku));
+    for (let k = 0; k < n; k++) {
+      let tg = 0; while (dipakai.has(tg)) tg++;
+      dipakai.add(tg);
+      jobs().push({ meja: S.bawa.tiket.shift(), sisa: MENU.waktuMasak, siap: false, tungku: tg, piring: -1 });
+    }
+    GUI.pesan(n > 1 ? 'Memasak ' + n + ' pesanan...' : 'Memasak ' + MENU.nama + '...');
+    tampilkanBawaan();
+  }
+  function ambilHidangan() {                        // dipanggil dari float card di atas meja saji atau tombol tengah bawah
+    if (!bisaAmbil()) return;
+    if (Math.hypot(game.player.x - dapur.saji.x, game.player.z - dapur.saji.z) > 3.0) { GUI.pesan('Dekati meja saji dulu.'); return; }
+    const n = Math.min(sudahSiap().length, MAKS_BAWA - S.bawa.hidangan.length), ambil = sudahSiap().slice(0, n);
+    for (const j of ambil) { S.bawa.hidangan.push(j.meja); jobs().splice(jobs().indexOf(j), 1); }
+    GUI.pesan('Antar hidangan ke meja ' + daftarNama(ambil.map((j) => j.meja)) + '.');
+    tampilkanBawaan();
+  }
+  // tombol di tengah bawah layar, muncul bila dekat alat dapur yang sesuai
   INT.daftar({
-    id: 'dapur', x: (dapur.kompor.x + dapur.saji.x) / 2, z: dapur.berdiri.z, radius: 2.3,
-    label: () => {
-      if (bisaMulai()) { const n = Math.min(S.bawa.tiket.length, tungkuBebas()); return n > 1 ? 'Masak ' + n + ' pesanan' : 'Masak pesanan'; }
-      if (bisaAmbil()) { const n = Math.min(sudahSiap().length, MAKS_BAWA - S.bawa.hidangan.length); return n > 1 ? 'Ambil ' + n + ' hidangan' : 'Ambil hidangan'; }
-      return 'Memasak... ' + Math.ceil(Math.min(...sedangMasak().map((j) => j.sisa))) + ' dtk';
-    },
-    aktif: () => bisaMulai() || bisaAmbil() || sedangMasak().length > 0,
-    aksi: () => {
-      if (bisaMulai()) {
-        const n = Math.min(S.bawa.tiket.length, tungkuBebas());
-        const dipakai = new Set(sedangMasak().map((j) => j.tungku));
-        for (let k = 0; k < n; k++) {
-          let tg = 0; while (dipakai.has(tg)) tg++;
-          dipakai.add(tg);
-          jobs().push({ meja: S.bawa.tiket.shift(), sisa: MENU.waktuMasak, siap: false, tungku: tg, piring: -1 });
-        }
-        GUI.pesan(n > 1 ? 'Memasak ' + n + ' pesanan...' : 'Memasak ' + MENU.nama + '...');
-      } else if (bisaAmbil()) {
-        const n = Math.min(sudahSiap().length, MAKS_BAWA - S.bawa.hidangan.length), ambil = sudahSiap().slice(0, n);
-        for (const j of ambil) { S.bawa.hidangan.push(j.meja); jobs().splice(jobs().indexOf(j), 1); }
-        GUI.pesan('Antar hidangan ke meja ' + daftarNama(ambil.map((j) => j.meja)) + '.');
-      }
-      tampilkanBawaan();
-    },
+    id: 'masak', x: dapur.kompor.x, z: dapur.berdiri.z, radius: 2.4, posisi: 'tengah',
+    label: () => { const n = Math.min(S.bawa.tiket.length, tungkuBebas()); return n > 1 ? 'Masak ' + n + ' pesanan' : 'Masak pesanan'; },
+    aktif: () => bisaMulai(),
+    aksi: mulaiMasak,
   });
+  INT.daftar({
+    id: 'hidangan', x: dapur.saji.x, z: dapur.saji.z, radius: 2.6, posisi: 'tengah',
+    label: () => { const n = Math.min(sudahSiap().length, MAKS_BAWA - S.bawa.hidangan.length); return n > 1 ? 'Ambil ' + n + ' hidangan' : 'Ambil hidangan'; },
+    aktif: () => bisaAmbil(),
+    aksi: ambilHidangan,
+  });
+
+  /* ---- float card di atas alat dapur (kompor dan meja saji), plus kotak tak terlihat di atas alatnya agar bisa diketuk ---- */
+  function buatKartuAlat(x, z, tinggi, kotak) {
+    const kartu = new THREE.Sprite(new THREE.SpriteMaterial({ map: buatKartu('Masak pesanan', '#D9A441', 'tiket'), transparent: true, depthWrite: false }));
+    kartu.scale.set(KARTU_W, KARTU_H, 1); kartu.position.set(x, tinggi, z); kartu.visible = false; scene.add(kartu);
+    const hit = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, opacity: 0, depthWrite: false }));
+    hit.scale.set(KARTU_W * 1.5, KARTU_H * 2.2, 1); hit.position.copy(kartu.position); scene.add(hit);   // area sentuh lebih besar dari kartu
+    const proxy = new THREE.Mesh(new THREE.BoxGeometry(kotak.w, kotak.h, kotak.d), new THREE.MeshBasicMaterial({ visible: false }));
+    proxy.position.set(kotak.x, kotak.y, kotak.z); scene.add(proxy);
+    let kunci = '';
+    return {
+      objek: () => [hit, proxy],
+      perbarui(judul, aksen, ikon, minta, dekat, waktu) {      // judul null = sembunyikan kartu
+        kartu.visible = judul !== null;
+        if (judul === null) return;
+        if (judul !== kunci) { kunci = judul; lukisKartu(kartu.material.map.image, judul, aksen, ikon); kartu.material.map.needsUpdate = true; }
+        const denyut = minta && dekat ? 1 + Math.sin(waktu * 6) * 0.05 : 1, y = tinggi + Math.sin(waktu * 2.5) * 0.04;
+        kartu.material.opacity = minta && !dekat ? 0.82 : 1;
+        kartu.scale.set(KARTU_W * denyut, KARTU_H * denyut, 1);
+        kartu.position.y = y; hit.position.y = y;
+      },
+    };
+  }
+  const kartuKompor = buatKartuAlat(dapur.kompor.x, dapur.kompor.z + 0.45, 2.75, { w: 1.5, h: 2.3, d: 0.8, x: dapur.kompor.x, y: 1.15, z: dapur.kompor.z });
+  const kartuSaji = buatKartuAlat(dapur.saji.x + 0.25, dapur.saji.z + 0.1, 1.95, { w: 2.4, h: 0.6, d: 0.9, x: dapur.saji.x + 0.25, y: 1.25, z: dapur.saji.z });
+  INT.daftarSentuh({ id: 'kompor', objek: kartuKompor.objek, aktif: () => bisaMulai(), aksi: mulaiMasak });
+  INT.daftarSentuh({ id: 'saji', objek: kartuSaji.objek, aktif: () => bisaAmbil(), aksi: ambilHidangan });
+
+  /* ---- tujuan jalur panah di lantai: hanya saat membawa hidangan yang siap diantar ---- */
+  let mejaTujuan = -1;                              // meja tujuan antar hidangan, dipertahankan sampai hidangannya diantar
+  function tujuanNavigasi() {
+    if (!S.bawa.hidangan.length) return null;       // tidak membawa hidangan: tidak ada jalur
+    const p = game.player;
+    if (!S.bawa.hidangan.includes(mejaTujuan)) {    // pilih meja pelanggan yang tepat (yang terdekat bila membawa lebih dari satu)
+      let jm = Infinity;
+      for (const i of S.bawa.hidangan) { const d = Math.hypot(p.x - meja[i].x, p.z - meja[i].z); if (d < jm) { jm = d; mejaTujuan = i; } }
+    }
+    return { id: 'antar' + mejaTujuan, x: meja[mejaTujuan].x, z: meja[mejaTujuan].z, r: 1.9 };
+  }
 
   /* ---- loop ---- */
   let akhir = performance.now(), waktu = 0;
   function loop(now) {
     const dt = Math.min(0.05, (now - akhir) / 1000); akhir = now; waktu += dt;
+    window.RestoranNavigasi.tujuan(tujuanNavigasi());
     // pelanggan datang otomatis selama ada meja kosong
     if (S.meja.some((m) => m.status === 'kosong')) {
       S.timerDatang -= dt;
@@ -1979,6 +2078,17 @@ function mulai() {
         j.piring = pr;
         GUI.pesan('Hidangan meja ' + (j.meja + 1) + ' siap. Ambil di pembatas dapur.');
       }
+    }
+    // kartu di atas alat dapur: ajakan memasak (kompor), hitung mundur memasak, dan ajakan mengambil hidangan (meja saji)
+    {
+      const memasak = sedangMasak(), pm = game.player;
+      const dekatKompor = Math.hypot(pm.x - dapur.kompor.x, pm.z - dapur.berdiri.z) <= 2.8, dekatSaji = Math.hypot(pm.x - dapur.saji.x, pm.z - dapur.saji.z) <= 3.0;
+      const nMasak = Math.min(S.bawa.tiket.length, tungkuBebas()), nAmbil = Math.min(sudahSiap().length, MAKS_BAWA - S.bawa.hidangan.length);
+      if (bisaMulai()) kartuKompor.perbarui(nMasak > 1 ? 'Masak ' + nMasak + ' pesanan' : 'Masak pesanan', '#D9A441', 'tiket', true, dekatKompor, waktu);
+      else if (memasak.length) kartuKompor.perbarui('Memasak... ' + Math.ceil(Math.min(...memasak.map((j) => j.sisa))) + ' dtk', '#5FB3A8', 'jam', false, dekatKompor, waktu);
+      else kartuKompor.perbarui(null);
+      if (bisaAmbil()) kartuSaji.perbarui(nAmbil > 1 ? 'Ambil ' + nAmbil + ' hidangan' : 'Ambil hidangan', '#D9A441', 'piring', true, dekatSaji, waktu);
+      else kartuSaji.perbarui(null);
     }
     piringSiap.forEach((m, i) => { m.visible = sudahSiap().some((j) => j.piring === i); });
     TUNGKU.forEach(([dx, dz, tinggi], tg) => {
@@ -2034,13 +2144,16 @@ addEventListener('keyup', (e) => tombol.delete(e.code));
 
 const K = { yaw: 0, pitch: 0.38, jarak: 5.6, jarakMin: 2.6, jarakMax: 12 };   // kamera mulai di selatan player, memandang ke restoran
 const ptr = new Map(); let pinch0 = 0, jarak0 = 0;
+let tapAwal = null;                                      // ketukan: tap singkat tanpa menggeser jari jauh
 canvas.addEventListener('pointerdown', (e) => {
   const q = GUI.konversi(e.clientX, e.clientY); ptr.set(e.pointerId, { x: q[0], y: q[1] }); canvas.setPointerCapture(e.pointerId);
+  tapAwal = ptr.size === 1 ? { id: e.pointerId, x: q[0], y: q[1], t: performance.now() } : null;
   if (ptr.size === 2) { const [a, b] = [...ptr.values()]; pinch0 = Math.hypot(a.x - b.x, a.y - b.y); jarak0 = K.jarak; }
 });
 canvas.addEventListener('pointermove', (e) => {
   const p = ptr.get(e.pointerId); if (!p) return;
   const q = GUI.konversi(e.clientX, e.clientY);
+  if (tapAwal && tapAwal.id === e.pointerId && Math.hypot(q[0] - tapAwal.x, q[1] - tapAwal.y) > 10) tapAwal = null;
   if (ptr.size === 1) {
     K.yaw -= (q[0] - p.x) * 0.0065;
     K.pitch = Math.max(0.05, Math.min(1.3, K.pitch + (q[1] - p.y) * 0.0045));
@@ -2048,8 +2161,11 @@ canvas.addEventListener('pointermove', (e) => {
   p.x = q[0]; p.y = q[1];
   if (ptr.size === 2) { const [a, b] = [...ptr.values()]; K.jarak = Math.max(K.jarakMin, Math.min(K.jarakMax, jarak0 * pinch0 / Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)))); }
 });
-const lepas = (e) => ptr.delete(e.pointerId);
-canvas.addEventListener('pointerup', lepas); canvas.addEventListener('pointercancel', lepas);
+canvas.addEventListener('pointerup', (e) => {
+  const t = tapAwal; tapAwal = null; ptr.delete(e.pointerId);
+  if (t && t.id === e.pointerId && performance.now() - t.t < 500) sentuhDunia(t.x, t.y);
+});
+canvas.addEventListener('pointercancel', (e) => { tapAwal = null; ptr.delete(e.pointerId); });
 canvas.addEventListener('wheel', (e) => { e.preventDefault(); K.jarak = Math.max(K.jarakMin, Math.min(K.jarakMax, K.jarak + e.deltaY * 0.005)); }, { passive: false });
 
 /* ================= TABRAKAN ================= */
@@ -2107,11 +2223,26 @@ function titikDiDinding(x, z) {                          // untuk kamera: apakah
 /* ================= INTERAKSI ================= */
 const titikAksi = new Map();
 let aksiAktif = null, labelAktif = null;
+const titikSentuh = new Map();                           // objek 3D yang bisa diketuk langsung (float card, pelanggan)
 window.RestoranInteraksi = {
   daftar(t) { titikAksi.set(t.id, Object.assign({ radius: 1.8 }, t)); },
   hapus(id) { titikAksi.delete(id); },
+  daftarSentuh(t) { titikSentuh.set(t.id, t); },
+  hapusSentuh(id) { titikSentuh.delete(id); },
   get aktif() { return aksiAktif; },
 };
+const raySentuh = new THREE.Raycaster();
+function sentuhDunia(qx, qy) {                           // qx, qy: posisi ketukan di ruang layar game
+  const lebar = putar ? innerHeight : innerWidth, tinggi = putar ? innerWidth : innerHeight;
+  raySentuh.setFromCamera(new THREE.Vector2(qx / lebar * 2 - 1, -(qy / tinggi) * 2 + 1), cam);
+  let terdekat = null, jmin = Infinity;
+  for (const t of titikSentuh.values()) {
+    if (t.aktif && !t.aktif()) continue;
+    const kena = raySentuh.intersectObjects(t.objek(), true)[0];
+    if (kena && kena.distance < jmin) { terdekat = t; jmin = kena.distance; }
+  }
+  if (terdekat && terdekat.aksi) terdekat.aksi();
+}
 function perbaruiAksi() {
   let terdekat = null, jmin = Infinity;
   for (const t of titikAksi.values()) {
@@ -2122,7 +2253,7 @@ function perbaruiAksi() {
   const label = terdekat ? (typeof terdekat.label === 'function' ? terdekat.label() : terdekat.label) : null;
   if (terdekat !== aksiAktif || label !== labelAktif) {
     aksiAktif = terdekat; labelAktif = label;
-    if (terdekat) GUI.aksi.tampil(label); else GUI.aksi.sembunyi();
+    if (terdekat) GUI.aksi.tampil(label, terdekat.posisi); else GUI.aksi.sembunyi();
   }
 }
 function jalankanAksi() { if (aksiAktif && aksiAktif.aksi) aksiAktif.aksi(); }
@@ -2204,12 +2335,171 @@ function atapMenghalangi() {                             // true bila garis dari
   return atas && bawah;
 }
 
+/* ================= NAVIGASI: jalur panah di lantai menuju tujuan ================= */
+function buatPencari(b, colliders) {                    // pencari jalur A* pada grid yang menghindari bangunan, pohon, dan perabot
+  const CELL = 0.25, BOBOT = 1.8, GN = Math.ceil((b.maxX - b.minX) / CELL), GM = Math.ceil((b.maxZ - b.minZ) / CELL), N = GN * GM;
+  const ci = (x) => Math.min(GN - 1, Math.max(0, Math.floor((x - b.minX) / CELL)));
+  const cj = (z) => Math.min(GM - 1, Math.max(0, Math.floor((z - b.minZ) / CELL)));
+  const px = (i) => b.minX + (i + 0.5) * CELL, pz = (j) => b.minZ + (j + 0.5) * CELL;
+  function buatBlok(infl) {                             // sel yang tertutup benda, digembungkan sebesar infl agar jalur tidak menempel
+    const blok = new Uint8Array(N);
+    for (const c of colliders) {
+      const rad = (c.t === 'c' ? c.r : Math.hypot(c.hx, c.hz)) + infl;
+      for (let j = cj(c.z - rad); j <= cj(c.z + rad); j++) for (let i = ci(c.x - rad); i <= ci(c.x + rad); i++) {
+        const dx = px(i) - c.x, dz = pz(j) - c.z;
+        let d;
+        if (c.t === 'c') d = Math.hypot(dx, dz) - c.r;
+        else { const lx = dx * c.cs - dz * c.sn, lz = dx * c.sn + dz * c.cs; d = Math.hypot(Math.max(Math.abs(lx) - c.hx, 0), Math.max(Math.abs(lz) - c.hz, 0)); }
+        if (d < infl) blok[i + j * GN] = 1;
+      }
+    }
+    return blok;
+  }
+  const grid = [buatBlok(0.35), buatBlok(0.15)];        // lega dulu; rapat bila celahnya sempit (misalnya masuk ke dapur)
+  const g = new Float32Array(N), induk = new Int32Array(N), lihat = new Uint32Array(N), tutup = new Uint32Array(N);
+  let stamp = 0, hn = [], hf = [];
+  const dorong = (f, n) => {
+    let k = hn.length; hn.push(n); hf.push(f);
+    while (k > 0) { const pr = (k - 1) >> 1; if (hf[pr] <= f) break; hn[k] = hn[pr]; hf[k] = hf[pr]; k = pr; }
+    hn[k] = n; hf[k] = f;
+  };
+  const ambil = () => {
+    const n = hn[0], ln = hn.pop(), lf = hf.pop(), m = hn.length;
+    if (m) {
+      let k = 0;
+      for (;;) { let c = 2 * k + 1; if (c >= m) break; if (c + 1 < m && hf[c + 1] < hf[c]) c++; if (hf[c] >= lf) break; hn[k] = hn[c]; hf[k] = hf[c]; k = c; }
+      hn[k] = ln; hf[k] = lf;
+    }
+    return n;
+  };
+  const ARAH = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
+  function jelas(blok, x0, z0, x1, z1) {                // garis lurus bebas hambatan?
+    const n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, z1 - z0) / 0.1));
+    for (let k = 0; k <= n; k++) if (blok[ci(x0 + (x1 - x0) * k / n) + cj(z0 + (z1 - z0) * k / n) * GN]) return false;
+    return true;
+  }
+  function bebasDekat(blok, i0, j0) {                   // sel bebas terdekat bila player berdiri di area yang digembungkan
+    for (let r = 1; r <= 10; r++) for (let dj = -r; dj <= r; dj++) for (let di = -r; di <= r; di++) {
+      if (Math.max(Math.abs(di), Math.abs(dj)) !== r) continue;
+      const i = i0 + di, j = j0 + dj;
+      if (i >= 0 && j >= 0 && i < GN && j < GM && !blok[i + j * GN]) return i + j * GN;
+    }
+    return -1;
+  }
+  function jalankan(blok, sx, sz, t) {
+    const i0 = ci(sx), j0 = cj(sz);
+    let si = i0 + j0 * GN;
+    if (blok[si]) { si = bebasDekat(blok, i0, j0); if (si < 0) return null; }
+    stamp++; hn = []; hf = [];
+    const sisa = (n) => Math.max(0, Math.hypot(px(n % GN) - t.x, pz((n / GN) | 0) - t.z) - t.r);
+    g[si] = 0; induk[si] = -1; lihat[si] = stamp; dorong(sisa(si) * BOBOT, si);
+    let tujuan = -1, langkah = 0;
+    while (hn.length && langkah++ < 60000) {
+      const n = ambil();
+      if (tutup[n] === stamp) continue;
+      tutup[n] = stamp;
+      const i = n % GN, j = (n / GN) | 0;
+      if (Math.hypot(px(i) - t.x, pz(j) - t.z) <= t.r) { tujuan = n; break; }
+      for (const [di, dj] of ARAH) {
+        const ni = i + di, nj = j + dj;
+        if (ni < 0 || nj < 0 || ni >= GN || nj >= GM) continue;
+        const nn = ni + nj * GN;
+        if (blok[nn] || tutup[nn] === stamp) continue;
+        if (di && dj && (blok[ni + j * GN] || blok[i + nj * GN])) continue;     // jangan memotong sudut benda
+        const ng = g[n] + (di && dj ? 1.4142 : 1) * CELL;
+        if (lihat[nn] !== stamp || ng < g[nn]) { lihat[nn] = stamp; g[nn] = ng; induk[nn] = n; dorong(ng + sisa(nn) * BOBOT, nn); }
+      }
+    }
+    if (tujuan < 0) return null;
+    const sel = [];
+    for (let n = tujuan; n >= 0; n = induk[n]) sel.push([px(n % GN), pz((n / GN) | 0)]);
+    sel.reverse();
+    const out = [sel[0]];                               // luruskan jalur: lompati titik selama garis lurusnya bebas
+    let a = 0;
+    while (a < sel.length - 1) {
+      let c = sel.length - 1;
+      while (c > a + 1 && !jelas(blok, sel[a][0], sel[a][1], sel[c][0], sel[c][1])) c--;
+      out.push(sel[c]); a = c;
+    }
+    return [[sx, sz], ...out];
+  }
+  return {
+    cari(sx, sz, t, modeAwal) {                         // -> { pts: [[x, z], ...], mode } atau null
+      for (let m = modeAwal || 0; m < grid.length; m++) {
+        const pts = jalankan(grid[m], sx, sz, t);
+        if (pts) return { pts, mode: m };
+      }
+      return null;
+    },
+  };
+}
+/* akhir buatPencari */
+
+const NAV = (() => {
+  const pencari = buatPencari(MAP.bounds, MAP.colliders);
+  const JARAK = 0.9, MAKS = 80;                         // jarak antar panah dan jumlah panah maksimum
+  const geo = new THREE.ShapeGeometry(new THREE.Shape([new THREE.Vector2(0.3, 0), new THREE.Vector2(-0.14, 0.26), new THREE.Vector2(-0.02, 0), new THREE.Vector2(-0.14, -0.26)]));
+  geo.rotateX(-Math.PI / 2);                            // panah rebah di lantai, ujungnya ke arah +x
+  const bahan = (warna, opa) => new THREE.MeshBasicMaterial({ color: warna, transparent: true, opacity: opa, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  const gelap = new THREE.InstancedMesh(geo, bahan(0x1B2B2D, 0.6), MAKS), terang = new THREE.InstancedMesh(geo, bahan(0xD9A441, 0.95), MAKS);
+  for (const m of [gelap, terang]) { m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.frustumCulled = false; m.count = 0; scene.add(m); }
+  gelap.renderOrder = 5; terang.renderOrder = 6;
+  const ds = new THREE.Object3D();
+  let akt = null, ganti = false, poly = null, mode = 0, hx = 0, hz = 0, tunggu = 0;
+
+  function tujuan(t) {
+    if (!t) { akt = null; poly = null; return; }
+    if (!akt || akt.id !== t.id) { ganti = true; mode = 0; }
+    akt = t;
+  }
+  function hitung() {
+    ganti = false; tunggu = 0.8; hx = P.x; hz = P.z;
+    const hasil = pencari.cari(P.x, P.z, akt, mode);
+    if (!hasil) { poly = null; tunggu = 1; return; }
+    mode = hasil.mode;
+    const pts = hasil.pts, cum = [0];
+    for (let k = 1; k < pts.length; k++) cum.push(cum[k - 1] + Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]));
+    poly = { pts, cum, total: cum[cum.length - 1] };
+  }
+  function sembunyi() { gelap.count = 0; terang.count = 0; }
+  function update(dt) {
+    tunggu -= dt;
+    if (!akt || Math.hypot(P.x - akt.x, P.z - akt.z) <= akt.r) { sembunyi(); return; }
+    if (ganti || (tunggu <= 0 && (!poly || Math.hypot(P.x - hx, P.z - hz) > 2.2))) hitung();
+    if (!poly) { sembunyi(); return; }
+    let jm = Infinity, sp = 0;                          // seberapa jauh player sudah berjalan di sepanjang jalur
+    for (let k = 0; k < poly.pts.length - 1; k++) {
+      const ax = poly.pts[k][0], az = poly.pts[k][1], ex = poly.pts[k + 1][0] - ax, ez = poly.pts[k + 1][1] - az, l2 = ex * ex + ez * ez || 1e-6;
+      const u = Math.max(0, Math.min(1, ((P.x - ax) * ex + (P.z - az) * ez) / l2)), d = Math.hypot(P.x - (ax + ex * u), P.z - (az + ez * u));
+      if (d < jm) { jm = d; sp = poly.cum[k] + u * Math.sqrt(l2); }
+    }
+    const fase = (performance.now() / 1000 * 1.1) % JARAK;     // panah mengalir ke arah tujuan
+    let n = 0, seg = 0;
+    for (let sk = sp + fase; sk < poly.total && n < MAKS; sk += JARAK) {
+      while (seg < poly.pts.length - 2 && poly.cum[seg + 1] < sk) seg++;
+      const ax = poly.pts[seg][0], az = poly.pts[seg][1], ex = poly.pts[seg + 1][0] - ax, ez = poly.pts[seg + 1][1] - az, pj = Math.hypot(ex, ez) || 1e-6;
+      const u = Math.min(1, Math.max(0, (sk - poly.cum[seg]) / pj)), x = ax + ex * u, z = az + ez * u;
+      if (Math.hypot(x - akt.x, z - akt.z) <= akt.r) break;
+      const y = Math.max(dalamRestoran(x, z) ? 0.08 : MAP.groundAt(x, z), 0.09) + 0.05, f = Math.min(1, (sk - sp) / 1.2);
+      ds.position.set(x, y, z); ds.rotation.set(0, Math.atan2(-ez, ex), 0);
+      ds.scale.setScalar(f); ds.updateMatrix(); terang.setMatrixAt(n, ds.matrix);
+      ds.scale.setScalar(f * 1.35); ds.position.y = y - 0.01; ds.updateMatrix(); gelap.setMatrixAt(n, ds.matrix);
+      n++;
+    }
+    gelap.count = n; terang.count = n;
+    gelap.instanceMatrix.needsUpdate = true; terang.instanceMatrix.needsUpdate = true;
+  }
+  return { tujuan, update };
+})();
+window.RestoranNavigasi = { tujuan: NAV.tujuan };
+
 let akhir = performance.now(), petunjukSisa = 7;
 function loop(now) {
   const dt = Math.min(0.05, (now - akhir) / 1000); akhir = now;
   MAP.update(dt);
   langkah(dt);
   perbaruiAksi();
+  NAV.update(dt);
   kamera(dt);
   MAP.restoran.setAtapTransparan(atapMenghalangi());
   if (petunjukSisa > 0) { petunjukSisa -= dt; if (petunjukSisa <= 0) document.getElementById('petunjuk').style.opacity = 0; }
