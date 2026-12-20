@@ -29,7 +29,8 @@
 
   KARAKTER
   - RestoranKarakter.build() -> THREE.Group (tinggi ~1.75 unit, berisi tulang)
-  - RestoranKarakter.anim(dt, { moving, run, air, vy })  diam, jalan, lompat
+  - RestoranKarakter.anim(dt, { moving, run, air, vy, piring })  diam, jalan, lompat; piring = true: tangan kanan ditekuk dan diangkat dekat kepala (membawa satu piring)
+  - RestoranKarakter.pegangan  THREE.Group di telapak tangan kanan; objek yang ditambahkan ke sana (piring) ikut terangkat bersama tangan
   - RestoranKarakter.setTema(nama), temaList, getTema(), setWarnaBaju(bagian, hex), resetBaju(), getBaju(), itemDefault
   - Event window: "restoran:karakter-siap"
 
@@ -709,13 +710,21 @@ function setTema(nama) {
 
 /* ================= ANIMASI: diam, jalan, dan lompat ================= */
 const rig = build();
+// Pegangan di telapak tangan kanan (anatomis kanan: karakter menghadap +z, jadi tulang di x negatif).
+// Posisinya di ujung lengan bawah; rotasinya diatur agar benda di atasnya selalu tegak lurus meski lengan terangkat.
+const pegangan = new THREE.Group();
+pegangan.position.set(0, -0.345, 0);
+rig.elbows[0].add(pegangan);
+// Pose membawa piring: lengan atas ke depan, siku ditekuk hingga lengan bawah tegak lurus ke atas (telapak di sebelah kepala).
+const POSE_PIRING = { bahu: -1.45, bahuZ: -0.08, siku: -1.75 };
 const RK = {
   t: 0,
   udara: 0,        // 0..1, seberapa kuat pose udara
   lamaUdara: 0,    // detik berturut-turut di udara
   vyAkhir: 0,      // kecepatan vertikal terakhir saat di udara (untuk kuat jongkok saat mendarat)
   tekuk: 0,        // 1..0, jongkok singkat setelah mendarat
-  anim(dt, { moving = false, run = false, air = false, vy = 0 } = {}) {
+  piring: 0,       // 0..1, seberapa kuat pose membawa piring
+  anim(dt, { moving = false, run = false, air = false, vy = 0, piring = false } = {}) {
     this.t += dt;
     // status lompat: pose udara baru aktif setelah 0,08 detik supaya turun trotoar tidak terlihat melompat
     if (air) { this.lamaUdara += dt; this.vyAkhir = vy; }
@@ -783,6 +792,13 @@ const RK = {
       rig.hips.rotation.x = bl(rig.hips.rotation.x, 0.28 * s, w);
       rig.hips.position.y = bl(rig.hips.position.y, 0.88 * Math.cos(a), w);
     }
+    // ---- membawa 1 piring: hanya tangan kanan yang berubah, bagian tubuh lain tetap normal ----
+    this.piring += ((piring ? 1 : 0) - this.piring) * Math.min(1, dt * 10);
+    const wp = this.piring;
+    rig.shoulders[0].rotation.x = bl(rig.shoulders[0].rotation.x, POSE_PIRING.bahu, wp);
+    rig.shoulders[0].rotation.z = POSE_PIRING.bahuZ * wp;
+    rig.elbows[0].rotation.x = bl(rig.elbows[0].rotation.x, POSE_PIRING.siku, wp);
+    pegangan.rotation.x = -(POSE_PIRING.bahu + POSE_PIRING.siku) * wp;     // meluruskan kembali benda di telapak
     rig.head.rotation.y = Math.sin(this.t * 0.7) * 0.08;
   },
 };
@@ -799,6 +815,7 @@ window.RestoranKarakter = {
   resetBaju,                 // kembali ke warna default
   getBaju() { return { ...outfit }; },
   itemDefault: ITEM_DEFAULT, // daftar default item baju
+  pegangan,                  // telapak tangan kanan: tempat piring saat membawa satu hidangan
 };
 window.dispatchEvent(new CustomEvent('restoran:karakter-siap', { detail: { root: rig.root } }));
 }
@@ -1847,8 +1864,12 @@ function mulai() {
     const garis = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.03, 0.012), MK.garis); garis.position.y = 0.06; t.add(garis);
     game.model.add(t); tumpukTiket.push(t);
   }
+  const piringTangan = hidanganMesh(true); piringTangan.scale.setScalar(0.85); piringTangan.visible = false;
+  window.RestoranKarakter.pegangan.add(piringTangan);                // satu hidangan dibawa di telapak tangan kanan
   function tampilkanBawaan() {
-    tumpukPiring.forEach((p, i) => { p.visible = i < S.bawa.hidangan.length; });
+    const nh = S.bawa.hidangan.length;
+    piringTangan.visible = nh === 1;
+    tumpukPiring.forEach((p, i) => { p.visible = nh > 1 && i < nh; });   // dua atau lebih: ditumpuk di depan badan
     tumpukTiket.forEach((t, i) => { t.visible = i < S.bawa.tiket.length; });
   }
 
@@ -2264,6 +2285,7 @@ addEventListener('keydown', (e) => { if ((e.code === 'KeyE' || e.code === 'Enter
 const JALAN = 2.4, LARI = 5.5, GRAV = 20, LONCAT = 6.6;
 let jarakAktif = K.jarak, sebelumLompat = false;
 function dalamRestoran(x, z) { return x > -9.2 && x < 9.2 && z > -26.7 && z < -15.3; }
+function bawaSatuPiring() { const sis = window.RestoranSistem; return !!sis && sis.bawa.hidangan.length === 1; }   // membawa tepat satu hidangan
 
 function langkah(dt) {
   // arah masukan relatif kamera
@@ -2276,7 +2298,8 @@ function langkah(dt) {
   let mag = Math.hypot(mx, my); if (mag > 1) { mx /= mag; my /= mag; mag = 1; }
   const fx = -Math.sin(K.yaw), fz = -Math.cos(K.yaw), rx = Math.cos(K.yaw), rz = -Math.sin(K.yaw);
   const dx = fx * my + rx * mx, dz = fz * my + rz * mx;
-  const lari = mag > 0.88 || tombol.has('ShiftLeft') || tombol.has('ShiftRight');
+  const piring = bawaSatuPiring();                         // membawa satu piring: wajib berjalan, tidak boleh berlari
+  const lari = !piring && (mag > 0.88 || tombol.has('ShiftLeft') || tombol.has('ShiftRight'));
   const target = mag < 0.05 ? 0 : (lari ? LARI : JALAN) * Math.max(0.4, Math.min(1, mag));
   P.kecepatan += (target - P.kecepatan) * Math.min(1, dt * 12);
   if (mag > 0.05) {
@@ -2296,7 +2319,7 @@ function langkah(dt) {
   if (P.y <= dasar) { P.y = dasar; P.vy = 0; P.tanah = true; } else if (P.y > dasar + 0.02) P.tanah = false;
   pemain.position.set(P.x, P.y, P.z);
   pemain.rotation.y = P.hadap;
-  KAR.anim(dt, { moving: P.kecepatan > 0.4 && P.tanah, run: P.kecepatan > (JALAN + LARI) / 2, air: !P.tanah, vy: P.vy });
+  KAR.anim(dt, { moving: P.kecepatan > 0.4 && P.tanah, run: !piring && P.kecepatan > (JALAN + LARI) / 2, air: !P.tanah, vy: P.vy, piring });
 }
 
 function kamera(dt) {
