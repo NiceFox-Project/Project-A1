@@ -1,0 +1,156 @@
+<!--
+  alur.html: Modul alur permainan (hari, jam, EXP dan level, rekap akhir hari).
+
+  Satu hari berlangsung sekitar 6 menit nyata dan tampil di HUD sebagai jam 08:00 sampai 20:00.
+  Selama hari berjalan, restoran buka dan pelanggan datang. Pelanggan yang sudah membayar menambah EXP.
+  EXP penuh -> naik level. Di akhir hari restoran tutup, pelanggan yang tersisa diselesaikan (atau dipulangkan
+  bila terlalu lama), lalu muncul rekap. Setelah rekap, hari berikutnya dimulai.
+
+  Dipakai tanpa tampilan sendiri. Dimuat oleh main.html setelah sistem.html, lalu mulai berjalan
+  saat event "restoran:game-siap" diterima.
+
+  KONTRAK (dipakai file lain):
+  - window.RestoranAlur.pengaturan -> { durasiHari, jamBuka, jamTutup, toleransiTutup, expPerPelanggan }   boleh diubah
+  - window.RestoranAlur.hari, .level, .exp, .fase -> keadaan sekarang
+      fase: 'buka' | 'tutup' (menunggu pelanggan terakhir) | 'rekap'
+  - window.RestoranAlur.waktu -> detik nyata sejak hari dimulai
+  - window.RestoranAlur.expButuh(level) -> EXP yang dibutuhkan untuk naik dari level itu ke level berikutnya
+  - window.RestoranAlur.tambahExp(n)     menambah EXP (bisa dipakai hadiah di masa depan)
+  - window.RestoranAlur.setWaktu(detik)  melompat ke waktu tertentu dalam hari (untuk uji)
+  - Event "restoran:level-naik" (window), detail: { level }
+  - Event "restoran:hari-baru" (window), detail: { hari }
+  - Event "restoran:hari-selesai" (window), detail: { hari, pelanggan, pendapatan, exp, level }
+
+  Memakai: RestoranSistem (buka, pelangganAktif, bubarkan, event "restoran:kas"), RestoranGUI (hud, rekap, pesan).
+  Yang belum ada: isi tiap level (menu, area, atau peralatan baru), rating, menyimpan kemajuan.
+-->
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Alur Restoran</title>
+<style>
+  html, body { margin: 0; background: #1B2B2D; color: #E8E2D4; font-family: system-ui, sans-serif; }
+  p { margin: 24px; font-size: 14px; }
+</style>
+</head>
+<body>
+<p>Modul alur permainan. Halaman ini tidak punya tampilan sendiri, buka game lewat main.html.</p>
+
+<script type="module">
+/* ================= PENGATURAN ================= */
+const P = {
+  durasiHari: 6 * 60,         // detik nyata per hari (sekitar 5 sampai 7 menit)
+  jamBuka: 8, jamTutup: 20,   // jam yang tampil di HUD
+  toleransiTutup: 45,         // detik setelah tutup sebelum pelanggan yang tersisa dipulangkan
+  expPerPelanggan: 10,        // EXP untuk tiap pelanggan yang sudah membayar
+};
+const expButuh = (lv) => 50 * lv;   // level 1 -> 2: 50 EXP, level 2 -> 3: 100 EXP, dst.
+const rp = (n) => 'Rp' + Math.round(n).toLocaleString('id-ID');
+
+/* ================= KEADAAN ================= */
+const hariBaru = () => ({ pelanggan: 0, pendapatan: 0, exp: 0, naik: 0 });
+const A = { hari: 1, level: 1, exp: 0, fase: 'buka', waktu: 0, tutupSejak: 0, dibubarkan: false, jam: '', harian: hariBaru() };
+
+window.RestoranAlur = {
+  pengaturan: P,
+  get hari() { return A.hari; },
+  get level() { return A.level; },
+  get exp() { return A.exp; },
+  get fase() { return A.fase; },
+  get waktu() { return A.waktu; },
+  expButuh,
+  tambahExp,
+  setWaktu(detik) { A.waktu = Math.max(0, Math.min(P.durasiHari, detik)); },
+};
+
+let GUI = null, SIS = null, berjalan = false;
+
+function jamTeks() {
+  const menit = Math.floor((P.jamBuka + Math.min(1, A.waktu / P.durasiHari) * (P.jamTutup - P.jamBuka)) * 60);
+  return String(Math.floor(menit / 60)).padStart(2, '0') + ':' + String(menit % 60).padStart(2, '0');
+}
+function perbaruiHud() {
+  GUI.hud.set({ hari: A.hari, level: A.level, jam: A.jam, exp: { sekarang: A.exp, butuh: expButuh(A.level) } });
+}
+
+/* ================= EXP DAN LEVEL ================= */
+function tambahExp(n) {
+  A.exp += n; A.harian.exp += n;
+  while (A.exp >= expButuh(A.level)) {
+    A.exp -= expButuh(A.level); A.level++; A.harian.naik++;
+    const lv = A.level;
+    window.dispatchEvent(new CustomEvent('restoran:level-naik', { detail: { level: lv } }));
+    // ditunda agar tidak langsung tertimpa pesan "membayar" dari sistem.html
+    setTimeout(() => { if (GUI) GUI.pesan('Naik level! Sekarang level ' + lv + '.', 3200); }, 2600);
+  }
+  if (GUI) perbaruiHud();
+}
+// tiap pelanggan yang membayar: catat untuk rekap dan tambah EXP
+window.addEventListener('restoran:kas', (e) => {
+  A.harian.pelanggan++; A.harian.pendapatan += e.detail.tambah;
+  tambahExp(P.expPerPelanggan);
+});
+
+/* ================= HARI ================= */
+function tutup() {
+  A.fase = 'tutup'; A.tutupSejak = 0; A.dibubarkan = false;
+  SIS.buka = false;
+  A.jam = jamTeks(); perbaruiHud();
+  GUI.pesan('Restoran tutup. Layani pelanggan yang tersisa.', 3200);
+}
+function rekap() {
+  A.fase = 'rekap';
+  const h = A.harian;
+  window.dispatchEvent(new CustomEvent('restoran:hari-selesai', { detail: { hari: A.hari, pelanggan: h.pelanggan, pendapatan: h.pendapatan, exp: h.exp, level: A.level } }));
+  GUI.rekap.tampil({
+    judul: 'Hari ' + A.hari + ' selesai',
+    baris: [
+      { label: 'Pelanggan dilayani', nilai: String(h.pelanggan) },
+      { label: 'Pendapatan', nilai: rp(h.pendapatan) },
+      { label: 'EXP didapat', nilai: '+' + h.exp },
+    ],
+    level: { nomor: A.level, sekarang: A.exp, butuh: expButuh(A.level), naik: h.naik > 0 },
+    tombol: 'Mulai hari ' + (A.hari + 1),
+  }, mulaiHariBaru);
+}
+function mulaiHariBaru() {
+  A.hari++; A.waktu = 0; A.fase = 'buka'; A.tutupSejak = 0; A.dibubarkan = false; A.harian = hariBaru();
+  SIS.buka = true;
+  A.jam = jamTeks(); perbaruiHud();
+  window.dispatchEvent(new CustomEvent('restoran:hari-baru', { detail: { hari: A.hari } }));
+  GUI.pesan('Hari ' + A.hari + ' dimulai. Restoran buka.', 3000);
+}
+
+/* ================= MULAI ================= */
+window.addEventListener('restoran:game-siap', () => mulai());
+if (window.RestoranGame) mulai();
+
+function mulai() {
+  if (berjalan) return;
+  berjalan = true;
+  GUI = window.RestoranGUI; SIS = window.RestoranSistem;
+  SIS.buka = true;
+  A.jam = jamTeks(); perbaruiHud();
+
+  let akhir = performance.now();
+  function loop(now) {
+    const dt = Math.max(0, Math.min(0.05, (now - akhir) / 1000)); akhir = now;   // bingkai pertama bisa lebih awal dari akhir: jangan negatif
+    if (A.fase === 'buka') {
+      A.waktu += dt;
+      const j = jamTeks();
+      if (j !== A.jam) { A.jam = j; GUI.hud.set({ jam: j }); }
+      if (A.waktu >= P.durasiHari) tutup();
+    } else if (A.fase === 'tutup') {
+      A.tutupSejak += dt;
+      if (SIS.pelangganAktif === 0) rekap();
+      else if (!A.dibubarkan && A.tutupSejak > P.toleransiTutup) { A.dibubarkan = true; SIS.bubarkan(); }
+    }
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
