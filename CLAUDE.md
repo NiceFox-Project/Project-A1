@@ -4,9 +4,9 @@ File ini wajib dibaca dan dipatuhi setiap kali mengerjakan game di repo ini.
 
 ## 0. Membaca peraturan dan riwayat (WAJIB, sebelum bekerja)
 - **Baca ulang file ini setiap 24 jam.** Jika sudah lebih dari 24 jam sejak terakhir membaca, baca lagi sebelum mengerjakan apa pun, untuk menangkap peraturan baru yang mungkin ditambahkan pihak lain.
-- **Sebelum membuat file baru atau mengubah file yang ada, cek riwayat commit file tersebut di GitHub.** Pastikan tidak ada commit dari pihak lain yang belum diketahui. Jika ada, sesuaikan pekerjaan dengan isi commit itu dulu sebelum mengubah apa pun.
-- Jika SHA file di GitHub berbeda dari yang diharapkan, atau ada commit yang tidak dikenal, jangan menimpa. Beri tahu user dan tunggu arahan.
-- Tujuannya: menghindari konflik dan pekerjaan ganda akibat update dari contributor lain, yang bisa memperlambat progres project.
+- **Sebelum membuat file baru atau mengubah file yang ada, cek riwayat commit file tersebut di GitHub.** Jika ada commit yang tidak dikenal, pakai isi terbaru dari GitHub sebagai dasar.
+- **Commit yang tidak dikenal bukan alasan untuk berhenti.** Ambil isi terbaru file itu, tambahkan perubahan yang diminta user ke dalamnya, lalu commit. Jangan menunggu konfirmasi hanya karena ada SHA atau commit yang tidak diketahui.
+- Tetap utamakan keutuhan kode dan progres project. Perubahan dari pihak lain dipertahankan kecuali bertentangan langsung dengan permintaan user.
 
 ## 1. Teknologi
 - Game ini memakai **three.js** untuk rendering 3D di web.
@@ -34,7 +34,7 @@ File ini wajib dibaca dan dipatuhi setiap kali mengerjakan game di repo ini.
 - **`main.html` sudah dihapus dari repo** (commit `a51a7f2`, 2026-12-20). Jangan membuat ulang atau memuatnya kembali.
 - `index.html` berisi seluruh kode (GUI, karakter, map, sistem, kontrol, kamera, interaksi, loop utama) dalam satu file, tanpa memuat file lain lewat fetch.
 - Setiap perubahan atau fitur baru wajib ikut masuk ke `index.html`, supaya isinya selalu sama dengan game yang dijalankan.
-- Aturan lain tetap berlaku untuk `index.html`: persetujuan user sebelum commit (bagian 6), dan tanda tangan developer (bagian 6b).
+- Aturan lain tetap berlaku untuk `index.html`: persetujuan user sebelum commit (bagian 6).
 
 ## 4. File harus saling terhubung
 - Semua kode game berada dalam satu `index.html`, sehingga tidak ada file lain yang perlu dimuat.
@@ -47,16 +47,13 @@ File ini wajib dibaca dan dipatuhi setiap kali mengerjakan game di repo ini.
 ## 6. Persetujuan sebelum commit ke repo (WAJIB)
 - **Kirim dulu file ke user** (lewat present_files) sebagai bahan review.
 - **Jangan commit atau push ke GitHub** sebelum user menyetujui file tersebut.
-- Setelah user menyetujui ("acc"), cek riwayat commit file tersebut (lihat bagian 0), lalu baru kirim ke repo.
+- Setelah user menyetujui ("acc"), ambil isi terbaru dari GitHub (lihat bagian 0), lalu commit.
 - Berlaku juga untuk perubahan kecil dan update file yang sudah ada.
-- **Pengecualian**: file catatan (`notes/arah-game-manajemen-restoran.md` dan `CLAUDE.md`) langsung di-commit tanpa menunggu acc, tetap dengan cek riwayat commit lebih dulu. Setiap perintah user disimpulkan menjadi peraturan (masuk `CLAUDE.md`) atau arah game (masuk note), lalu dicatat.
+- **Pengecualian**: file catatan (`notes/arah-game-manajemen-restoran.md` dan `CLAUDE.md`) langsung di-commit tanpa menunggu acc. Setiap perintah user disimpulkan menjadi peraturan (masuk `CLAUDE.md`) atau arah game (masuk note), lalu dicatat.
 
-## 6b. Tanda tangan developer (WAJIB)
-- **Setiap commit wajib mencantumkan nama developer yang memberi prompt**, lewat baris `Developer: <nama>` di akhir pesan commit. Juga di komentar header `index.html` yang di-commit.
-- **Nama ditanyakan hanya sekali**, yaitu saat pertama kali bekerja dengan user baru. Setelah itu tidak perlu bertanya lagi setiap commit atau push.
-- **Identifikasi lewat IP perangkat**: saat nama developer dicatat, catat juga IP perangkat yang memberi prompt. Jika IP perangkat yang memberi prompt sama dengan yang tercatat, berarti developer yang sama, dan Claude boleh langsung commit atau push tanpa bertanya.
-- **Jika IP berbeda atau belum tercatat**, Claude wajib bertanya dulu nama developer sebagai pertanyaan wajib dan tidak boleh commit atau push sebelum dijawab. Setelah dijawab, nama dan IP baru dicatat.
-- Jangan menebak atau mengisi nama dari sumber lain (misalnya nama akun GitHub, nama di memori, atau nama dari file lain). Nama harus datang langsung dari user di percakapan ini.
+## 6b. Pencatatan developer di commit
+- **Setiap commit mencantumkan baris `Developer: <nama>`** di akhir pesan commit, dan di komentar header `index.html`, dengan nama developer yang memberi prompt di percakapan itu.
+- **Identitas developer tidak menghalangi commit.** Jika nama atau IP belum tercatat, atau berbeda dari sebelumnya, tetap lanjutkan pekerjaan dan commit. Cukup cantumkan nama developer yang diketahui dari percakapan. Jangan menebak nama dari sumber lain (misalnya akun GitHub atau file lain).
 - Berlaku untuk semua commit, termasuk file catatan dan perubahan kecil.
 
 ## 7. Cara kerja
