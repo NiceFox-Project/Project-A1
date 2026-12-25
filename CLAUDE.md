@@ -2,6 +2,12 @@
 
 File ini wajib dibaca dan dipatuhi setiap kali mengerjakan game di repo ini.
 
+## 0. Membaca peraturan dan riwayat (WAJIB, sebelum bekerja)
+- **Baca ulang file ini setiap 24 jam.** Jika sudah lebih dari 24 jam sejak terakhir membaca, baca lagi sebelum mengerjakan apa pun, untuk menangkap peraturan baru yang mungkin ditambahkan pihak lain.
+- **Sebelum membuat file baru atau mengubah file yang ada, cek riwayat commit file tersebut di GitHub.** Pastikan tidak ada commit dari pihak lain yang belum diketahui. Jika ada, sesuaikan pekerjaan dengan isi commit itu dulu sebelum mengubah apa pun.
+- Jika SHA file di GitHub berbeda dari yang diharapkan, atau ada commit yang tidak dikenal, jangan menimpa. Beri tahu user dan tunggu arahan.
+- Tujuannya: menghindari konflik dan pekerjaan ganda akibat update dari contributor lain, yang bisa memperlambat progres project.
+
 ## 1. Teknologi
 - Game ini memakai **three.js** untuk rendering 3D di web.
 - Semua kode harus berjalan di browser tanpa build step kecuali diminta lain.
@@ -20,7 +26,7 @@ File ini wajib dibaca dan dipatuhi setiap kali mengerjakan game di repo ini.
 
 ## 3. Struktur file game
 - **Semua file kode game wajib berada di satu folder: `game/`.** File catatan tetap di `notes/`, aturan di `CLAUDE.md` (root).
-- **Sejak 2026-12-20, seluruh kode game ada di `game/index.html`** (lihat bagian 3b). Pemisahan per file yang dulu diminta (map, gui, karakter, sistem, alur) sudah tidak dipakai untuk penyatuan. Jika ada bagian baru, tulis di dalam `index.html` pada blok yang sesuai.
+- **Sejak 2026-12-20, seluruh kode game ada di `game/index.html`** (lihat bagian 3b). Pemisahan per file yang dulu diminta sudah tidak dipakai. Jika ada bagian baru, tulis di dalam `index.html` pada blok yang sesuai.
 - Jangan membuat file kode baru di `game/` tanpa diminta.
 
 ## 3b. Penyatu game: index.html
@@ -41,9 +47,9 @@ File ini wajib dibaca dan dipatuhi setiap kali mengerjakan game di repo ini.
 ## 6. Persetujuan sebelum commit ke repo (WAJIB)
 - **Kirim dulu file ke user** (lewat present_files) sebagai bahan review.
 - **Jangan commit atau push ke GitHub** sebelum user menyetujui file tersebut.
-- Setelah user menyetujui ("acc"), baru file dikirim ke repo.
+- Setelah user menyetujui ("acc"), cek riwayat commit file tersebut (lihat bagian 0), lalu baru kirim ke repo.
 - Berlaku juga untuk perubahan kecil dan update file yang sudah ada.
-- **Pengecualian**: file catatan (`notes/arah-game-manajemen-restoran.md` dan `CLAUDE.md`) langsung di-commit tanpa menunggu acc. Setiap perintah user disimpulkan menjadi peraturan (masuk `CLAUDE.md`) atau arah game (masuk note), lalu dicatat.
+- **Pengecualian**: file catatan (`notes/arah-game-manajemen-restoran.md` dan `CLAUDE.md`) langsung di-commit tanpa menunggu acc, tetap dengan cek riwayat commit lebih dulu. Setiap perintah user disimpulkan menjadi peraturan (masuk `CLAUDE.md`) atau arah game (masuk note), lalu dicatat.
 
 ## 6b. Tanda tangan developer (WAJIB)
 - **Setiap commit wajib mencantumkan nama developer yang memberi prompt**, lewat baris `Developer: <nama>` di akhir pesan commit. Juga di komentar header `index.html` yang di-commit.
