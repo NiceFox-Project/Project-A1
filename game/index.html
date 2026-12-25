@@ -24,10 +24,12 @@
   - RestoranGUI.jump.isPressed() -> bool, RestoranGUI.jump.setVisible(bool)
   - RestoranGUI.aksi.tampil(label, posisi), .sembunyi(), .isPressed()   (posisi 'tengah' = tengah bawah layar, kosong = kanan bawah)
   - RestoranGUI.pesan(teks, ms)  pesan singkat di tengah atas layar (default 2400 ms)
+  - RestoranGUI.menu.buka(), .tutup(), .toggle(), .terbuka()  menu profil (tombol pojok kanan atas), panel setengah layar di kanan
+  - RestoranGUI.build.setVisible(bool)  opsi Build di menu profil. Memilihnya mengirim event "restoran:build".
   - RestoranGUI.hud.set({ kas, hari, level, rating }), .get(), .setVisible(bool)
   - RestoranGUI.inventori.buka(), .tutup(), .toggle(), .terbuka(), .set([{ id, nama, jumlah }]) (maks 12 slot), .get(), .setVisible(bool)
-      Tombol tas ada di kiri tombol jump (lebih kecil). Keyboard: I atau B membuka dan menutup, Esc menutup.
-  - Event window: "restoran:joystick", "restoran:jump", "restoran:aksi", "restoran:inventori" (detail: { terbuka })
+      Tas dibuka dari menu profil. Keyboard: I atau B membuka dan menutup, Esc menutup.
+  - Event window: "restoran:joystick", "restoran:jump", "restoran:aksi", "restoran:inventori" (detail: { terbuka }), "restoran:build"
 
   KARAKTER
   - RestoranKarakter.build() -> THREE.Group (tinggi ~1.75 unit, berisi tulang)
@@ -152,32 +154,61 @@
     outline-offset: 4px;
   }
 
-  /* ---------- Tombol tas (inventori), di kiri tombol jump dan lebih kecil ---------- */
-  #tas-btn {
-    position: fixed;
-    right: 108px;                /* 24 (tepi) + 72 (lebar jump) + 12 (celah) */
-    bottom: 37px;                /* sejajar tengah tombol jump */
-    width: 46px;
-    height: 46px;
-    border-radius: 50%;
-    border: 1px solid var(--abu-garis);
-    background: var(--abu-tipis);
-    backdrop-filter: blur(4px);
+  /* ---------- Tombol profil (pojok kanan atas) ---------- */
+  #profil-btn {
+    position: fixed; right: 12px; top: 12px; z-index: 1000;
+    width: 46px; height: 46px; padding: 0; border-radius: 50%;
+    border: 1px solid var(--abu-garis); background: var(--abu-tipis); backdrop-filter: blur(4px);
     color: rgba(245,245,245,0.9);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0;
-    cursor: pointer;
-    z-index: 1060;               /* di atas panel agar bisa dipakai untuk menutup */
-    -webkit-tap-highlight-color: transparent;
-    transition: transform 0.08s ease, color 0.12s ease, border-color 0.12s ease;
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+    -webkit-tap-highlight-color: transparent; transition: transform 0.08s ease;
   }
-  #tas-btn.hidden { display: none; }
-  #tas-btn svg { width: 22px; height: 22px; }
-  #tas-btn:active { transform: scale(0.94); }
-  #tas-btn.aktif { color: #D9A441; border-color: rgba(217,164,65,0.6); }
-  #tas-btn:focus-visible { outline: 2px solid rgba(230,230,230,0.7); outline-offset: 4px; }
+  #profil-btn svg { width: 24px; height: 24px; }
+  #profil-btn:active { transform: scale(0.94); }
+  #profil-btn:focus-visible { outline: 2px solid rgba(230,230,230,0.7); outline-offset: 4px; }
+
+  /* ---------- Menu profil: setengah lebar layar di kanan, penuh tinggi dengan jarak 10 px ---------- */
+  #menu-backdrop {
+    position: fixed; inset: 0; z-index: 1040;
+    background: rgba(10,18,19,0.4);
+    opacity: 0; visibility: hidden;
+    transition: opacity 0.2s ease, visibility 0.2s;
+  }
+  #menu-backdrop.terbuka { opacity: 1; visibility: visible; }
+  #menu-panel {
+    position: fixed; top: 10px; bottom: 10px; right: 10px; z-index: 1050;
+    width: 50%; box-sizing: border-box; overflow: auto;
+    padding: 12px 14px 14px;
+    border-radius: 18px;
+    border: 1px solid rgba(217,164,65,0.35);
+    background: rgba(27,43,45,0.94);
+    backdrop-filter: blur(6px);
+    color: #E8E2D4;
+    visibility: hidden;
+    transform: translateX(calc(100% + 10px));
+    transition: transform 0.22s ease, visibility 0.22s;
+  }
+  #menu-panel.terbuka { visibility: visible; transform: translateX(0); }
+  #menu-kepala { display: flex; align-items: center; justify-content: space-between; font-size: 16px; font-weight: 700; }
+  #menu-tutup {
+    width: 32px; height: 32px; padding: 0; border-radius: 50%;
+    border: 1px solid var(--abu-garis); background: var(--abu-tipis); color: #E8E2D4;
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #menu-tutup svg { width: 16px; height: 16px; }
+  #menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 10px; margin-top: 12px; }
+  .menu-opsi {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+    min-height: 84px; padding: 10px 6px; border-radius: 14px;
+    border: 1px solid rgba(200,200,200,0.25); background: rgba(140,140,140,0.14);
+    color: #E8E2D4; font: 600 13px/1.2 system-ui, sans-serif; cursor: pointer;
+    -webkit-tap-highlight-color: transparent; transition: transform 0.08s ease;
+  }
+  .menu-opsi.hidden { display: none; }
+  .menu-opsi svg { width: 28px; height: 28px; color: #D9A441; }
+  .menu-opsi:active { transform: scale(0.96); }
+  .menu-opsi:focus-visible, #menu-tutup:focus-visible { outline: 2px solid rgba(230,230,230,0.7); outline-offset: 3px; }
 
   /* ---------- Panel tas ---------- */
   #tas-backdrop {
@@ -316,7 +347,7 @@
   #hud-info svg { width: 14px; height: 14px; }
 
   @media (prefers-reduced-motion: reduce) {
-    #jump-btn, #aksi-btn, #pesan, #tas-btn, #tas-backdrop, #tas-panel { transition: none; }
+    #jump-btn, #aksi-btn, #pesan, #profil-btn, #menu-backdrop, #menu-panel, .menu-opsi, #tas-backdrop, #tas-panel { transition: none; }
     #hud-delta.muncul { animation: none; opacity: 1; }
   }
 </style>
@@ -338,14 +369,42 @@
   </svg>
 </button>
 
-<button id="tas-btn" type="button" aria-label="Tas" aria-expanded="false">
+<button id="profil-btn" type="button" aria-label="Profil" aria-expanded="false">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-    <path d="M9 6a3 3 0 0 1 6 0" />
-    <path d="M6 10a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v9a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z" />
-    <path d="M6 12.5h12" />
-    <path d="M9.5 15.5h5V19h-5z" />
+    <circle cx="12" cy="8" r="4" />
+    <path d="M4.5 20c1.2-3.8 4-5.5 7.5-5.5s6.3 1.7 7.5 5.5" />
   </svg>
 </button>
+
+<div id="menu-backdrop"></div>
+<div id="menu-panel" role="dialog" aria-label="Profil" aria-hidden="true">
+  <div id="menu-kepala">
+    <span>Profil</span>
+    <button id="menu-tutup" type="button" aria-label="Tutup menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <path d="M6 6l12 12M18 6L6 18" />
+      </svg>
+    </button>
+  </div>
+  <div id="menu-grid">
+    <button id="menu-tas" class="menu-opsi" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M9 6a3 3 0 0 1 6 0" />
+      <path d="M6 10a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v9a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z" />
+      <path d="M6 12.5h12" />
+      <path d="M9.5 15.5h5V19h-5z" />
+      </svg>
+      <span>Tas</span>
+    </button>
+    <button id="menu-build" class="menu-opsi" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M14.5 5.5a4 4 0 0 0 4.6 4.6l-7.9 7.9a2.1 2.1 0 1 1-3-3l7.9-7.9z" />
+      <path d="M14 6l4 4" />
+      </svg>
+      <span>Build</span>
+    </button>
+  </div>
+</div>
 
 <div id="tas-backdrop"></div>
 <div id="tas-panel" role="dialog" aria-label="Tas" aria-hidden="true">
@@ -618,9 +677,33 @@ aturLayar();
     }
   }
 
+  // ---------- Menu profil ----------
+  var profilBtn = document.getElementById("profil-btn");
+  var menuPanel = document.getElementById("menu-panel");
+  var menuBackdrop = document.getElementById("menu-backdrop");
+  var menuTas = document.getElementById("menu-tas");
+  var menuBuild = document.getElementById("menu-build");
+  var menuTerbuka = false;
+
+  function aturMenu(buka) {
+    if (buka === menuTerbuka) return;
+    menuTerbuka = buka;
+    menuPanel.classList.toggle("terbuka", buka);
+    menuBackdrop.classList.toggle("terbuka", buka);
+    menuPanel.setAttribute("aria-hidden", buka ? "false" : "true");
+    profilBtn.setAttribute("aria-expanded", buka ? "true" : "false");
+  }
+  profilBtn.addEventListener("click", function () { aturMenu(true); });
+  menuBackdrop.addEventListener("click", function () { aturMenu(false); });
+  document.getElementById("menu-tutup").addEventListener("click", function () { aturMenu(false); });
+  menuTas.addEventListener("click", function () { aturMenu(false); aturTas(true); });
+  menuBuild.addEventListener("click", function () {
+    aturMenu(false);
+    window.dispatchEvent(new CustomEvent("restoran:build"));
+  });
+
   // ---------- Tas (inventori) ----------
   var TAS_SLOT = 12;
-  var tasBtn = document.getElementById("tas-btn");
   var tasPanel = document.getElementById("tas-panel");
   var tasBackdrop = document.getElementById("tas-backdrop");
   var tasGrid = document.getElementById("tas-grid");
@@ -646,17 +729,14 @@ aturLayar();
     tasTerbuka = buka;
     tasPanel.classList.toggle("terbuka", buka);
     tasBackdrop.classList.toggle("terbuka", buka);
-    tasBtn.classList.toggle("aktif", buka);
     tasPanel.setAttribute("aria-hidden", buka ? "false" : "true");
-    tasBtn.setAttribute("aria-expanded", buka ? "true" : "false");
     window.dispatchEvent(new CustomEvent("restoran:inventori", { detail: { terbuka: buka } }));
   }
-  tasBtn.addEventListener("click", function () { aturTas(!tasTerbuka); });
   tasBackdrop.addEventListener("click", function () { aturTas(false); });
   document.getElementById("tas-tutup").addEventListener("click", function () { aturTas(false); });
   window.addEventListener("keydown", function (e) {
-    if (e.code === "KeyI" || e.code === "KeyB") { if (!e.repeat) aturTas(!tasTerbuka); }
-    else if (e.code === "Escape") aturTas(false);
+    if (e.code === "KeyI" || e.code === "KeyB") { if (!e.repeat) { aturMenu(false); aturTas(!tasTerbuka); } }
+    else if (e.code === "Escape") { aturTas(false); aturMenu(false); }
   });
   gambarTas();
 
@@ -665,6 +745,15 @@ aturLayar();
   window.RestoranGUI.joystick = {
     getVector: function () { return { x: joyState.x, y: joyState.y, active: joyState.active }; },
     setVisible: function (tampil) { wrap.classList.toggle("hidden", !tampil); }
+  };
+  window.RestoranGUI.menu = {
+    buka: function () { aturTas(false); aturMenu(true); },
+    tutup: function () { aturMenu(false); },
+    toggle: function () { aturTas(false); aturMenu(!menuTerbuka); },
+    terbuka: function () { return menuTerbuka; }
+  };
+  window.RestoranGUI.build = {
+    setVisible: function (tampil) { menuBuild.classList.toggle("hidden", !tampil); }
   };
   window.RestoranGUI.jump = {
     isPressed: function () { return jumpDitekan; },
@@ -677,7 +766,7 @@ aturLayar();
     terbuka: function () { return tasTerbuka; },
     set: function (daftar) { tasItem = (daftar || []).slice(0, TAS_SLOT); gambarTas(); },
     get: function () { return tasItem.slice(); },
-    setVisible: function (tampil) { tasBtn.classList.toggle("hidden", !tampil); if (!tampil) aturTas(false); }
+    setVisible: function (tampil) { menuTas.classList.toggle("hidden", !tampil); if (!tampil) aturTas(false); }
   };
   window.RestoranGUI.aksi = {
     tampil: function (label, posisi) {
