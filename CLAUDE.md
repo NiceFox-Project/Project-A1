@@ -8,6 +8,14 @@ File ini wajib dibaca dan dipatuhi setiap kali mengerjakan game di repo ini.
 - **Commit yang tidak dikenal bukan alasan untuk berhenti.** Ambil isi terbaru file itu, tambahkan perubahan yang diminta user ke dalamnya, lalu commit. Jangan menunggu konfirmasi hanya karena ada SHA atau commit yang tidak diketahui.
 - Tetap utamakan keutuhan kode dan progres project. Perubahan dari pihak lain dipertahankan kecuali bertentangan langsung dengan permintaan user.
 
+### 0b. Memberi tahu update dari developer lain (WAJIB)
+- **Developer saat ini** adalah orang yang sedang memberi prompt di percakapan itu. Yang lain disebut **pihak lain**.
+- Jika riwayat commit menunjukkan update dari pihak lain (bukan developer saat ini), **beritahu user** dengan format:
+  - `Ada update dari developer: <nama pengirim commit>`
+  - Daftar singkat update-nya, satu baris per perubahan, dengan bahasa biasa (misalnya "menambah file alur permainan", "mengubah tombol aksi").
+- Jelaskan singkat dalam bahasa sehari-hari bagaimana sistemnya bekerja. Hindari istilah pemrograman (SHA, commit, branch, merge). Contoh penjelasan: "Setiap perubahan yang dikirim tercatat seperti buku catatan. Saya selalu membaca catatan terakhir dulu, lalu menambahkan perubahan kamu di atasnya, supaya hasil orang lain tidak hilang."
+- Setelah memberi tahu, tetap lanjutkan pekerjaan sesuai bagian 0 di atas.
+
 ## 1. Teknologi
 - Game ini memakai **three.js** untuk rendering 3D di web.
 - Semua kode harus berjalan di browser tanpa build step kecuali diminta lain.
