@@ -143,5 +143,5 @@ Total 19 negara/wilayah, 222 menu. Catatan: kategori (makanan utama, camilan, mi
 - Animasi (perintah Alwi): saat diklik, tombol geser ke kiri satu per satu dengan jeda pendek, lalu isi masuk dari kanan ke kiri. Saat kembali, isi keluar ke kanan dan tombol muncul dari kiri ke kanan satu per satu.
 
 ## Isi halaman tombol (27 Des 2026)
-- Perintah Alwi: slot Tas memenuhi area panel (4 kolom x 3 baris).
+- Perintah Alwi: ukuran slot Tas tetap, jumlahnya ditambah dari 12 menjadi 30 (6 kolom x 5 baris).
 - Halaman tombol yang sudah punya isi tidak menampilkan teks "button click"; teks itu hanya untuk halaman yang masih kosong.
