@@ -106,3 +106,8 @@ Status: draft, belum final (perlu dikonfirmasi)
 ## Tombol "Menu" di panel Profil (26 Des 2026)
 - Perintah Alwi: tambah tombol baru bernama "Menu" di dalam panel Profil (di samping Tas dan Build). Untuk sekarang cukup tampilan saja, belum ada fungsi klik.
 - Alur game restoran akan dijelaskan Alwi menyusul; fungsi tombol Menu mengikuti penjelasan itu.
+
+## Tombol fitur di panel Profil (26 Des 2026)
+- Perintah Alwi: tambah tombol Pekerja, Restoran, dan Upgrade di panel Profil (selain Tas, Build, Menu). Sementara baru tampilan.
+- Tiap tombol dianggap satu slot pekerjaan: developer lain mengerjakan fitur masing-masing, jadi isi tiap tombol dikerjakan terpisah (pasang fungsi pada id tombolnya: menu-menu, menu-pekerja, menu-restoran, menu-upgrade).
+- Langkah berikutnya: tentukan apa saja yang bisa dikerjakan di tiap tombol.
