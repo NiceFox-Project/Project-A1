@@ -26,6 +26,8 @@
   - RestoranGUI.pesan(teks, ms)  pesan singkat di tengah atas layar (default 2400 ms)
   - RestoranGUI.menu.buka(), .tutup(), .toggle(), .terbuka()  menu profil (tombol pojok kanan atas), panel setengah layar di kanan
   - Tombol "Menu" di menu profil (id menu-menu): baru tampilan, belum ada fungsi klik.
+  - Tombol fitur di menu profil: menu-menu, menu-pekerja, menu-restoran, menu-upgrade. Tiap tombol = satu slot pekerjaan
+    yang dikerjakan developer masing-masing (pasang click handler pada id-nya di blok sendiri). Sekarang baru tampilan.
   - RestoranGUI.build.setVisible(bool)  opsi Build di menu profil. Memilihnya mengirim event "restoran:build".
   - RestoranGUI.hud.set({ kas, hari, level, rating }), .get(), .setVisible(bool)
   - RestoranGUI.inventori.buka(), .tutup(), .toggle(), .terbuka(), .set([{ id, nama, jumlah }]) (maks 12 slot), .get(), .setVisible(bool)
@@ -411,6 +413,32 @@
       <path d="M17 21V3c-2.2 1.2-3 4-3 7v3h3" />
       </svg>
       <span>Menu</span>
+    </button>
+    <button id="menu-pekerja" class="menu-opsi" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="9" cy="8" r="3.2" />
+      <path d="M3.5 20c.8-3.4 2.9-5 5.5-5s4.7 1.6 5.5 5" />
+      <circle cx="17.5" cy="9" r="2.4" />
+      <path d="M16.5 14.2c2.2 0 3.6 1.3 4.2 3.8" />
+      </svg>
+      <span>Pekerja</span>
+    </button>
+    <button id="menu-restoran" class="menu-opsi" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M3.5 10.5L5 5h14l1.5 5.5" />
+      <path d="M3.5 10.5a2.5 2.5 0 0 0 5 0 2.5 2.5 0 0 0 5 0 2.5 2.5 0 0 0 5 0 2.5 2.5 0 0 0 2 0" />
+      <path d="M5 12.5V20h14v-7.5" />
+      <path d="M10 20v-4.5h4V20" />
+      </svg>
+      <span>Restoran</span>
+    </button>
+    <button id="menu-upgrade" class="menu-opsi" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 20V5" />
+      <path d="M6 11l6-6 6 6" />
+      <path d="M7 20h10" />
+      </svg>
+      <span>Upgrade</span>
     </button>
   </div>
 </div>
