@@ -1850,16 +1850,12 @@ function restoranKecil(g) {
   function meja(x, z, warna) {
     const info = { x, z, kursi: [] };
     box(M.kayu, 1.6, 0.06, 0.9, x, 0.74, z);
-    box(teal, 1.6, 0.012, 0.28, x, 0.8, z);
     for (const [dx, dz] of [[-0.7, -0.35], [0.7, -0.35], [-0.7, 0.35], [0.7, 0.35]]) box(kayuGelap, 0.07, 0.74, 0.07, x + dx, 0.06, z + dz);
     for (const lat of [-1, 1]) for (const dx of [-0.42, 0.42]) {
       const kz = z + lat * 0.78, fz = -lat;                 // duduk di kedua sisi panjang, menghadap meja
       kursi(x + dx, kz, fz, warna);
       info.kursi.push({ x: x + dx, z: kz, hadap: fz });
-      cyl(krem, 0.14, 0.02, x + dx, 0.81, z + lat * 0.27);  // piring
-      cyl(ochre, 0.05, 0.08, x + dx + 0.2, 0.81, z + lat * 0.3);   // cangkir
     }
-    cyl(M.air, 0.05, 0.14, x, 0.81, z); sph(M.bungaB, 0.07, x, 1.0, z);                                    // vas dan bunga
     cyl(kayuGelap, 0.012, 1.2, x, 2.2, z); put(CONE, M.lampu, x, 2.15, z, 0.3, 0.22, 0.3);                  // lampu gantung
     colB(x, z, 0.8, 0.45, 0, 0.82);
     RES.meja.push(info);
@@ -2286,7 +2282,7 @@ function mulai() {
     if (Math.hypot(game.player.x - meja[i].x, game.player.z - meja[i].z) > 2.6) { GUI.pesan('Dekati meja ' + (i + 1) + ' dulu.'); return; }
     const c = ms.pelanggan, k = meja[i].kursi[c.ki];
     S.bawa.hidangan.splice(S.bawa.hidangan.indexOf(i), 1); ms.status = 'makan'; c.tmr = MENU.waktuMakan;
-    ms.hidangan = hidanganMesh(false); ms.hidangan.position.set(k.x, 0.83, meja[i].z - k.hadap * 0.27); scene.add(ms.hidangan);   // di piring meja
+    ms.hidangan = hidanganMesh(true); ms.hidangan.position.set(k.x, 0.815, meja[i].z - k.hadap * 0.27); scene.add(ms.hidangan);   // piring ikut dengan hidangan
     const sisa = S.bawa.hidangan.length;
     GUI.pesan(sisa ? 'Selamat menikmati. Masih membawa ' + sisa + ' hidangan.' : 'Selamat menikmati.');
     tampilkanBawaan();
