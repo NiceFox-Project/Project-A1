@@ -30,7 +30,7 @@
     isi di dalam halaman-nya, dengarkan event "restoran:halaman" (detail: { nama }, null = daftar tombol).
   - RestoranGUI.build.setVisible(bool)  opsi Build di menu profil. Memilihnya mengirim event "restoran:build".
   - RestoranGUI.hud.set({ kas, hari, level, rating }), .get(), .setVisible(bool)
-  - RestoranGUI.inventori.buka(), .tutup(), .toggle(), .terbuka(), .set([{ id, nama, jumlah }]) (maks 12 slot), .get(), .setVisible(bool)
+  - RestoranGUI.inventori.buka(), .tutup(), .toggle(), .terbuka(), .set([{ id, nama, jumlah }]) (maks 30 slot), .get(), .setVisible(bool)
       Tas tampil sebagai halaman di menu profil. Keyboard: I atau B membuka dan menutup, Esc menutup.
   - Event window: "restoran:joystick", "restoran:jump", "restoran:aksi", "restoran:inventori" (detail: { terbuka }), "restoran:build"
 
@@ -231,6 +231,7 @@
   #menu-grid { align-self: start; }
   .menu-halaman.keluar, #menu-grid.keluar { pointer-events: none; }
   .menu-halaman { display: flex; flex-direction: column; justify-content: center; }
+  #halaman-tas { justify-content: flex-start; }
   .menu-teks { margin: 12px 0 0; text-align: center; font-size: 14px; }
   #tas-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-top: 10px; }
   .tas-slot {
@@ -434,7 +435,6 @@
   </div>
   <div id="halaman-tas" class="menu-halaman hidden">
     <div id="tas-grid"></div>
-    <p class="menu-teks">button click tas</p>
   </div>
   <div id="halaman-build" class="menu-halaman hidden">
     <p class="menu-teks">button click build</p>
@@ -798,7 +798,7 @@ aturLayar();
   });
 
   // ---------- Tas (inventori) ----------
-  var TAS_SLOT = 12;
+  var TAS_SLOT = 30;
   var tasGrid = document.getElementById("tas-grid");
   var tasItem = [];                                   // [{ id, nama, jumlah }]
 
