@@ -141,3 +141,7 @@ Total 19 negara/wilayah, 222 menu. Catatan: kategori (makanan utama, camilan, mi
 - Saat tombol (Tas, Build, Menu, Pekerja, Restoran, Upgrade) diklik, area panel Profil menjadi milik tombol itu, dengan tombol kembali dan tutup.
 - Sementara tampil teks "button click <nama>" di tengah. Kartu Tas terpisah dihapus; 12 slot tas pindah ke halaman Tas.
 - Animasi (perintah Alwi): saat diklik, tombol geser ke kiri satu per satu dengan jeda pendek, lalu isi masuk dari kanan ke kiri. Saat kembali, isi keluar ke kanan dan tombol muncul dari kiri ke kanan satu per satu.
+
+## Isi halaman tombol (27 Des 2026)
+- Perintah Alwi: slot Tas memenuhi area panel (4 kolom x 3 baris).
+- Halaman tombol yang sudah punya isi tidak menampilkan teks "button click"; teks itu hanya untuk halaman yang masih kosong.
