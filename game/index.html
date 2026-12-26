@@ -25,13 +25,13 @@
   - RestoranGUI.aksi.tampil(label, posisi), .sembunyi(), .isPressed()   (posisi 'tengah' = tengah bawah layar, kosong = kanan bawah)
   - RestoranGUI.pesan(teks, ms)  pesan singkat di tengah atas layar (default 2400 ms)
   - RestoranGUI.menu.buka(), .tutup(), .toggle(), .terbuka()  menu profil (tombol pojok kanan atas), panel setengah layar di kanan
-  - Tombol "Menu" di menu profil (id menu-menu): baru tampilan, belum ada fungsi klik.
-  - Tombol fitur di menu profil: menu-menu, menu-pekerja, menu-restoran, menu-upgrade. Tiap tombol = satu slot pekerjaan
-    yang dikerjakan developer masing-masing (pasang click handler pada id-nya di blok sendiri). Sekarang baru tampilan.
+  - Tombol di menu profil (menu-tas, menu-build, menu-menu, menu-pekerja, menu-restoran, menu-upgrade): saat diklik,
+    area panel menjadi milik tombol itu (div id halaman-<nama>). Tiap halaman = satu slot pekerjaan developer masing-masing:
+    isi di dalam halaman-nya, dengarkan event "restoran:halaman" (detail: { nama }, null = daftar tombol).
   - RestoranGUI.build.setVisible(bool)  opsi Build di menu profil. Memilihnya mengirim event "restoran:build".
   - RestoranGUI.hud.set({ kas, hari, level, rating }), .get(), .setVisible(bool)
   - RestoranGUI.inventori.buka(), .tutup(), .toggle(), .terbuka(), .set([{ id, nama, jumlah }]) (maks 12 slot), .get(), .setVisible(bool)
-      Tas dibuka dari menu profil. Keyboard: I atau B membuka dan menutup, Esc menutup.
+      Tas tampil sebagai halaman di menu profil. Keyboard: I atau B membuka dan menutup, Esc menutup.
   - Event window: "restoran:joystick", "restoran:jump", "restoran:aksi", "restoran:inventori" (detail: { terbuka }), "restoran:build"
 
   KARAKTER
@@ -213,40 +213,25 @@
   .menu-opsi:active { transform: scale(0.96); }
   .menu-opsi:focus-visible, #menu-tutup:focus-visible { outline: 2px solid rgba(230,230,230,0.7); outline-offset: 3px; }
 
-  /* ---------- Panel tas ---------- */
-  #tas-backdrop {
-    position: fixed; inset: 0; z-index: 1040;
-    background: rgba(10,18,19,0.45);
-    opacity: 0; visibility: hidden;
-    transition: opacity 0.2s ease, visibility 0.2s;
-  }
-  #tas-backdrop.terbuka { opacity: 1; visibility: visible; }
-  #tas-panel {
-    position: fixed; left: 50%; top: 50%; z-index: 1050;
-    width: min(88vw, 520px); max-height: 86vh; overflow: auto; box-sizing: border-box;
-    padding: 12px 14px 14px;
-    border-radius: 18px;
-    border: 1px solid rgba(217,164,65,0.35);
-    background: rgba(27,43,45,0.94);
-    backdrop-filter: blur(6px);
-    color: #E8E2D4;
-    font: 14px/1.4 system-ui, sans-serif;
-    opacity: 0; visibility: hidden;
-    transform: translate(-50%, -50%) scale(0.96);
-    transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
-  }
-  #tas-panel.terbuka { opacity: 1; visibility: visible; transform: translate(-50%, -50%) scale(1); }
-  #tas-kepala { display: flex; align-items: center; justify-content: space-between; }
-  #tas-judul { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 700; }
-  #tas-judul svg { width: 20px; height: 20px; color: #D9A441; }
-  #tas-tutup {
+  /* ---------- Halaman tiap tombol: memakai area panel Profil ---------- */
+  #menu-panel { display: flex; flex-direction: column; }
+  #menu-kiri { display: flex; align-items: center; gap: 8px; }
+  #menu-kembali {
     width: 32px; height: 32px; padding: 0; border-radius: 50%;
     border: 1px solid var(--abu-garis); background: var(--abu-tipis); color: #E8E2D4;
     display: flex; align-items: center; justify-content: center; cursor: pointer;
     -webkit-tap-highlight-color: transparent;
   }
-  #tas-tutup svg { width: 16px; height: 16px; }
-  #tas-tutup:focus-visible { outline: 2px solid rgba(230,230,230,0.7); outline-offset: 3px; }
+  #menu-kembali svg { width: 16px; height: 16px; }
+  #menu-kembali:focus-visible { outline: 2px solid rgba(230,230,230,0.7); outline-offset: 3px; }
+  #menu-kembali.hidden, #menu-grid.hidden, .menu-halaman.hidden { display: none; }
+  #menu-panel { overflow-x: hidden; }
+  #menu-isi { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); }   /* daftar tombol dan halaman ditumpuk selama animasi */
+  #menu-isi > * { grid-area: 1 / 1; }
+  #menu-grid { align-self: start; }
+  .menu-halaman.keluar, #menu-grid.keluar { pointer-events: none; }
+  .menu-halaman { display: flex; flex-direction: column; justify-content: center; }
+  .menu-teks { margin: 12px 0 0; text-align: center; font-size: 14px; }
   #tas-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-top: 10px; }
   .tas-slot {
     position: relative; aspect-ratio: 1; box-sizing: border-box; overflow: hidden;
@@ -256,8 +241,6 @@
   }
   .tas-slot.isi { border-color: rgba(217,164,65,0.45); background: rgba(217,164,65,0.1); }
   .tas-slot .jml { position: absolute; right: 5px; bottom: 3px; font-size: 11px; font-weight: 700; color: #D9A441; font-variant-numeric: tabular-nums; }
-  #tas-kosong { margin: 10px 2px 0; font-size: 12.5px; color: rgba(232,226,212,0.65); text-align: center; }
-  #tas-kosong.hidden { display: none; }
 
   /* ---------- Tombol aksi (kontekstual) ---------- */
   #aksi-btn {
@@ -350,7 +333,7 @@
   #hud-info svg { width: 14px; height: 14px; }
 
   @media (prefers-reduced-motion: reduce) {
-    #jump-btn, #aksi-btn, #pesan, #profil-btn, #menu-backdrop, #menu-panel, .menu-opsi, #tas-backdrop, #tas-panel { transition: none; }
+    #jump-btn, #aksi-btn, #pesan, #profil-btn, #menu-backdrop, #menu-panel, .menu-opsi { transition: none; }
     #hud-delta.muncul { animation: none; opacity: 1; }
   }
 </style>
@@ -382,13 +365,21 @@
 <div id="menu-backdrop"></div>
 <div id="menu-panel" role="dialog" aria-label="Profil" aria-hidden="true">
   <div id="menu-kepala">
-    <span>Profil</span>
+    <div id="menu-kiri">
+      <button id="menu-kembali" class="hidden" type="button" aria-label="Kembali">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M15 5l-7 7 7 7" />
+        </svg>
+      </button>
+      <span id="menu-judul">Profil</span>
+    </div>
     <button id="menu-tutup" type="button" aria-label="Tutup menu">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
         <path d="M6 6l12 12M18 6L6 18" />
       </svg>
     </button>
   </div>
+  <div id="menu-isi">
   <div id="menu-grid">
     <button id="menu-tas" class="menu-opsi" type="button">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -441,28 +432,26 @@
       <span>Upgrade</span>
     </button>
   </div>
-</div>
-
-<div id="tas-backdrop"></div>
-<div id="tas-panel" role="dialog" aria-label="Tas" aria-hidden="true">
-  <div id="tas-kepala">
-    <div id="tas-judul">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M9 6a3 3 0 0 1 6 0" />
-    <path d="M6 10a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v9a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z" />
-    <path d="M6 12.5h12" />
-    <path d="M9.5 15.5h5V19h-5z" />
-      </svg>
-      <span>Tas</span>
-    </div>
-    <button id="tas-tutup" type="button" aria-label="Tutup tas">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-        <path d="M6 6l12 12M18 6L6 18" />
-      </svg>
-    </button>
+  <div id="halaman-tas" class="menu-halaman hidden">
+    <div id="tas-grid"></div>
+    <p class="menu-teks">button click tas</p>
   </div>
-  <div id="tas-grid"></div>
-  <p id="tas-kosong">Tas masih kosong.</p>
+  <div id="halaman-build" class="menu-halaman hidden">
+    <p class="menu-teks">button click build</p>
+  </div>
+  <div id="halaman-menu" class="menu-halaman hidden">
+    <p class="menu-teks">button click menu</p>
+  </div>
+  <div id="halaman-pekerja" class="menu-halaman hidden">
+    <p class="menu-teks">button click pekerja</p>
+  </div>
+  <div id="halaman-restoran" class="menu-halaman hidden">
+    <p class="menu-teks">button click restoran</p>
+  </div>
+  <div id="halaman-upgrade" class="menu-halaman hidden">
+    <p class="menu-teks">button click upgrade</p>
+  </div>
+  </div>
 </div>
 
 <button id="aksi-btn" class="hidden" type="button">
@@ -722,31 +711,96 @@ aturLayar();
   var menuBuild = document.getElementById("menu-build");
   var menuTerbuka = false;
 
+  // Halaman: null = daftar tombol; selain itu area panel menjadi milik tombol tersebut.
+  var JUDUL = { tas: "Tas", build: "Build", menu: "Menu", pekerja: "Pekerja", restoran: "Restoran", upgrade: "Upgrade" };
+  var menuGrid = document.getElementById("menu-grid");
+  var menuJudul = document.getElementById("menu-judul");
+  var menuKembali = document.getElementById("menu-kembali");
+  var halaman = null, resetTimer = null;
+
+  // ---------- Animasi geser antar tombol dan halaman ----------
+  var LAMA = 240, JEDA = 45;                      // ms: lama satu geseran dan jeda antar tombol
+  var animasi = [];
+  function hentikanAnimasi() {
+    animasi.forEach(function (a) { a.onfinish = null; a.cancel(); });
+    animasi = [];
+  }
+  function geser(el, dari, ke, tunda) {           // posisi dalam kelipatan lebar panel (-1 = kiri, 1 = kanan)
+    var w = menuPanel.clientWidth;
+    var a = el.animate(
+      [{ transform: "translateX(" + dari * w + "px)", opacity: dari ? 0 : 1 }, { transform: "translateX(" + ke * w + "px)", opacity: ke ? 0 : 1 }],
+      { duration: LAMA, delay: tunda, easing: ke ? "ease-in" : "ease-out", fill: "both" });
+    animasi.push(a);
+    return a;
+  }
+  function gantiTampilan(lama, baru) {
+    var tombol = Array.prototype.filter.call(menuGrid.children, function (b) { return !b.classList.contains("hidden"); });
+    var total = LAMA + JEDA * (tombol.length - 1);
+    var keluar = lama ? document.getElementById("halaman-" + lama) : menuGrid;
+    var masuk = baru ? document.getElementById("halaman-" + baru) : menuGrid;
+    keluar.classList.remove("hidden");
+    keluar.classList.add("keluar");
+    masuk.classList.remove("hidden");
+    if (!lama) {                                  // tombol pergi ke kiri satu per satu, isi masuk dari kanan
+      tombol.forEach(function (b, i) { geser(b, 0, -1, i * JEDA); });
+      geser(masuk, 1, 0, total - LAMA / 2);
+    } else {                                      // isi pergi ke kanan, tombol masuk dari kiri satu per satu
+      geser(keluar, 0, 1, 0);
+      tombol.forEach(function (b, i) { geser(b, -1, 0, LAMA / 2 + i * JEDA); });
+    }
+    var akhir = animasi.reduce(function (p, a) { return a.effect.getComputedTiming().endTime > p.effect.getComputedTiming().endTime ? a : p; });
+    akhir.onfinish = function () {
+      keluar.classList.add("hidden");
+      keluar.classList.remove("keluar");
+      hentikanAnimasi();
+    };
+  }
+  function aturHalaman(nama, langsung) {
+    if (nama === halaman) return;
+    var tasSebelum = halaman === "tas", lama = halaman;
+    halaman = nama;
+    hentikanAnimasi();
+    menuGrid.classList.toggle("hidden", nama !== null);
+    menuGrid.classList.remove("keluar");
+    menuKembali.classList.toggle("hidden", nama === null);
+    menuJudul.textContent = nama ? JUDUL[nama] : "Profil";
+    menuPanel.setAttribute("aria-label", menuJudul.textContent);
+    for (var k in JUDUL) {
+      var el = document.getElementById("halaman-" + k);
+      el.classList.toggle("hidden", k !== nama);
+      el.classList.remove("keluar");
+    }
+    menuPanel.scrollTop = 0;
+    var kurang = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!langsung && !kurang && menuTerbuka && menuGrid.animate) gantiTampilan(lama, nama);
+    if (tasSebelum !== (nama === "tas")) window.dispatchEvent(new CustomEvent("restoran:inventori", { detail: { terbuka: nama === "tas" } }));
+    window.dispatchEvent(new CustomEvent("restoran:halaman", { detail: { nama: nama } }));
+  }
   function aturMenu(buka) {
     if (buka === menuTerbuka) return;
+    clearTimeout(resetTimer);
+    if (!buka) resetTimer = setTimeout(function () { aturHalaman(null, true); }, 230);
     menuTerbuka = buka;
     menuPanel.classList.toggle("terbuka", buka);
     menuBackdrop.classList.toggle("terbuka", buka);
     menuPanel.setAttribute("aria-hidden", buka ? "false" : "true");
     profilBtn.setAttribute("aria-expanded", buka ? "true" : "false");
   }
-  profilBtn.addEventListener("click", function () { aturMenu(true); });
+  profilBtn.addEventListener("click", function () { aturHalaman(null, true); aturMenu(true); });
   menuBackdrop.addEventListener("click", function () { aturMenu(false); });
+  menuKembali.addEventListener("click", function () { aturHalaman(null); });
   document.getElementById("menu-tutup").addEventListener("click", function () { aturMenu(false); });
-  menuTas.addEventListener("click", function () { aturMenu(false); aturTas(true); });
-  menuBuild.addEventListener("click", function () {
-    aturMenu(false);
-    window.dispatchEvent(new CustomEvent("restoran:build"));
+  Object.keys(JUDUL).forEach(function (k) {
+    document.getElementById("menu-" + k).addEventListener("click", function () {
+      aturHalaman(k);
+      if (k === "build") window.dispatchEvent(new CustomEvent("restoran:build"));
+    });
   });
 
   // ---------- Tas (inventori) ----------
   var TAS_SLOT = 12;
-  var tasPanel = document.getElementById("tas-panel");
-  var tasBackdrop = document.getElementById("tas-backdrop");
   var tasGrid = document.getElementById("tas-grid");
-  var tasKosong = document.getElementById("tas-kosong");
   var tasItem = [];                                   // [{ id, nama, jumlah }]
-  var tasTerbuka = false;
 
   function gambarTas() {
     tasGrid.textContent = "";
@@ -759,21 +813,15 @@ aturLayar();
       }
       tasGrid.appendChild(slot);
     }
-    tasKosong.classList.toggle("hidden", tasItem.length > 0);
   }
+  function tasTerbuka() { return menuTerbuka && halaman === "tas"; }
   function aturTas(buka) {
-    if (buka === tasTerbuka) return;
-    tasTerbuka = buka;
-    tasPanel.classList.toggle("terbuka", buka);
-    tasBackdrop.classList.toggle("terbuka", buka);
-    tasPanel.setAttribute("aria-hidden", buka ? "false" : "true");
-    window.dispatchEvent(new CustomEvent("restoran:inventori", { detail: { terbuka: buka } }));
+    if (buka) { clearTimeout(resetTimer); aturHalaman("tas", !menuTerbuka); aturMenu(true); }
+    else if (tasTerbuka()) aturMenu(false);
   }
-  tasBackdrop.addEventListener("click", function () { aturTas(false); });
-  document.getElementById("tas-tutup").addEventListener("click", function () { aturTas(false); });
   window.addEventListener("keydown", function (e) {
-    if (e.code === "KeyI" || e.code === "KeyB") { if (!e.repeat) { aturMenu(false); aturTas(!tasTerbuka); } }
-    else if (e.code === "Escape") { aturTas(false); aturMenu(false); }
+    if (e.code === "KeyI" || e.code === "KeyB") { if (!e.repeat) aturTas(!tasTerbuka()); }
+    else if (e.code === "Escape") aturMenu(false);
   });
   gambarTas();
 
@@ -784,9 +832,9 @@ aturLayar();
     setVisible: function (tampil) { wrap.classList.toggle("hidden", !tampil); }
   };
   window.RestoranGUI.menu = {
-    buka: function () { aturTas(false); aturMenu(true); },
+    buka: function () { aturHalaman(null, true); aturMenu(true); },
     tutup: function () { aturMenu(false); },
-    toggle: function () { aturTas(false); aturMenu(!menuTerbuka); },
+    toggle: function () { if (!menuTerbuka) aturHalaman(null, true); aturMenu(!menuTerbuka); },
     terbuka: function () { return menuTerbuka; }
   };
   window.RestoranGUI.build = {
@@ -799,8 +847,8 @@ aturLayar();
   window.RestoranGUI.inventori = {
     buka: function () { aturTas(true); },
     tutup: function () { aturTas(false); },
-    toggle: function () { aturTas(!tasTerbuka); },
-    terbuka: function () { return tasTerbuka; },
+    toggle: function () { aturTas(!tasTerbuka()); },
+    terbuka: function () { return tasTerbuka(); },
     set: function (daftar) { tasItem = (daftar || []).slice(0, TAS_SLOT); gambarTas(); },
     get: function () { return tasItem.slice(); },
     setVisible: function (tampil) { menuTas.classList.toggle("hidden", !tampil); if (!tampil) aturTas(false); }

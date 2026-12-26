@@ -136,3 +136,8 @@ Perintah Alwi: buat daftar menu internasional dari menu-menu terkenal, minimal 1
 - Malaysia dan Singapura (11): nasi lemak, laksa, char kway teow, hainanese chicken rice, roti canai, satay malaysia, bak kut teh, chili crab, mee goreng mamak, cendol, kaya toast
 
 Total 19 negara/wilayah, 222 menu. Catatan: kategori (makanan utama, camilan, minuman, hidangan penutup), harga, dan bahan belum ditentukan.
+
+## Halaman tiap tombol di panel Profil (27 Des 2026)
+- Saat tombol (Tas, Build, Menu, Pekerja, Restoran, Upgrade) diklik, area panel Profil menjadi milik tombol itu, dengan tombol kembali dan tutup.
+- Sementara tampil teks "button click <nama>" di tengah. Kartu Tas terpisah dihapus; 12 slot tas pindah ke halaman Tas.
+- Animasi (perintah Alwi): saat diklik, tombol geser ke kiri satu per satu dengan jeda pendek, lalu isi masuk dari kanan ke kiri. Saat kembali, isi keluar ke kanan dan tombol muncul dari kiri ke kanan satu per satu.
