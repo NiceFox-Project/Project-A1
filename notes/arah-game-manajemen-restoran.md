@@ -151,3 +151,6 @@ Total 19 negara/wilayah, 222 menu. Catatan: kategori (makanan utama, camilan, mi
 
 ## Meja makan dikosongkan (27 Des 2026)
 - Perintah Alwi: tidak ada barang statis di atas meja makan (piring, cangkir, vas bunga, taplak). Piring hanya muncul bersama hidangan yang diantar.
+
+## Animasi makan pelanggan (27 Des 2026)
+- Perintah Alwi: pelanggan punya animasi makan selama hidangannya ada di meja.
