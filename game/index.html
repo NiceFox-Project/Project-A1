@@ -25,6 +25,7 @@
   - RestoranGUI.aksi.tampil(label, posisi), .sembunyi(), .isPressed()   (posisi 'tengah' = tengah bawah layar, kosong = kanan bawah)
   - RestoranGUI.pesan(teks, ms)  pesan singkat di tengah atas layar (default 2400 ms)
   - RestoranGUI.menu.buka(), .tutup(), .toggle(), .terbuka()  menu profil (tombol pojok kanan atas), panel setengah layar di kanan
+  - Tombol "Menu" di menu profil (id menu-menu): baru tampilan, belum ada fungsi klik.
   - RestoranGUI.build.setVisible(bool)  opsi Build di menu profil. Memilihnya mengirim event "restoran:build".
   - RestoranGUI.hud.set({ kas, hari, level, rating }), .get(), .setVisible(bool)
   - RestoranGUI.inventori.buka(), .tutup(), .toggle(), .terbuka(), .set([{ id, nama, jumlah }]) (maks 12 slot), .get(), .setVisible(bool)
@@ -402,6 +403,14 @@
       <path d="M14 6l4 4" />
       </svg>
       <span>Build</span>
+    </button>
+    <button id="menu-menu" class="menu-opsi" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M7 3v8M5 3v4a2 2 0 0 0 4 0V3" />
+      <path d="M7 11v10" />
+      <path d="M17 21V3c-2.2 1.2-3 4-3 7v3h3" />
+      </svg>
+      <span>Menu</span>
     </button>
   </div>
 </div>
