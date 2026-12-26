@@ -230,3 +230,6 @@ Total 35 kelompok untuk 646 menu. Gaya gambar menunggu persetujuan Alwi.
 ## Galeri gambar menu (27 Des 2026)
 Perintah Alwi: gaya gambar v2 disetujui; semua 35 gambar dasar dibuat dan ditampilkan di folder baru `gambar-menu/` (buka gambar-menu/index.html). Belum dipasang ke game.
 PNG transparan per kelompok ada di gambar-menu/aset/ (daftar.json memetakan file ke nama menu). Disetujui Alwi.
+
+## Halaman Menu (27 Des 2026)
+Perintah Alwi: daftar menu di tombol Menu; yang belum di-unlock tampil abu-abu (siluet). Sementara hanya Nasi goreng yang terbuka; cara unlock menu lain belum ditentukan.
