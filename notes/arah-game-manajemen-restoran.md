@@ -226,3 +226,6 @@ Perintah Alwi: gambar menu berupa art 2D (bukan 3D, tidak hanya ikon SVG web). M
 - Tumisan lauk / kentang dan sayur (26): ratatouille, escargot, fajitas, elote, pav bhaji, aloo gobi, kung pao chicken, sweet and sour pork, twice cooked pork, patatas bravas, bangers and mash, sauerkraut, farofa, tibs, sukuma wiki, stamppot, frites mayo, rosti, lomo saltado, causa, papa a la huancaina, callaloo, poutine, hangi, colcannon, fish-fragrant eggplant
 
 Total 35 kelompok untuk 646 menu. Gaya gambar menunggu persetujuan Alwi.
+
+## Galeri gambar menu (27 Des 2026)
+Perintah Alwi: gaya gambar v2 disetujui; semua 35 gambar dasar dibuat dan ditampilkan di folder baru `gambar-menu/` (buka gambar-menu/index.html). Belum dipasang ke game.
