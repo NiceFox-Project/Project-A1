@@ -113,18 +113,19 @@ Status: draft, belum final (perlu dikonfirmasi)
 - Langkah berikutnya: tentukan apa saja yang bisa dikerjakan di tiap tombol.
 
 ## Daftar menu makanan internasional (26 Des 2026)
-Perintah Alwi: buat daftar menu internasional dari menu-menu terkenal, minimal 10 menu per negara (lebih banyak lebih baik). Ini bahan awal untuk tombol Menu. Daftar boleh terus ditambah.
+Perintah Alwi: buat daftar menu internasional dari menu-menu terkenal, minimal 10 menu per negara (lebih banyak lebih baik); target total 600 menu atau lebih. Ini bahan awal untuk tombol Menu. Daftar boleh terus ditambah.
 
-- Indonesia (14): nasi goreng, sate ayam, rendang, soto ayam, gado-gado, bakso, mie goreng, ayam goreng, nasi uduk, rawon, pempek, gudeg, ikan bakar, es campur
-- Jepang (13): sushi, ramen, tempura, udon, takoyaki, okonomiyaki, yakitori, tonkatsu, onigiri, katsu curry, sashimi, gyoza, miso soup
-- Italia (13): pizza margherita, spageti carbonara, lasagna, risotto, tiramisu, gelato, bruschetta, fettuccine alfredo, ravioli, panna cotta, minestrone, ossobuco, calzone
+
+- Indonesia (28): nasi goreng, sate ayam, rendang, soto ayam, gado-gado, bakso, mie goreng, ayam goreng, nasi uduk, rawon, pempek, gudeg, ikan bakar, es campur, ayam geprek, mie aceh, coto makassar, papeda, sate padang, soto betawi, ketoprak, nasi kuning, lontong sayur, martabak manis, martabak telur, siomay, es teler, klepon
+- Jepang (25): sushi, ramen, tempura, udon, takoyaki, okonomiyaki, yakitori, tonkatsu, onigiri, katsu curry, sashimi, gyoza, miso soup, unagi don, oyakodon, soba, chawanmushi, karaage, taiyaki, dorayaki, matcha parfait, shabu-shabu, sukiyaki, kaiseki set, mochi ice cream
+- Italia (23): pizza margherita, spageti carbonara, lasagna, risotto, tiramisu, gelato, bruschetta, fettuccine alfredo, ravioli, panna cotta, minestrone, ossobuco, calzone, osso buco milanese, arancini, cannoli, focaccia, gnocchi, saltimbocca, cacio e pepe, pesto genovese, affogato, panettone
 - Prancis (12): croissant, ratatouille, escargot, coq au vin, crepe, quiche lorraine, French onion soup, bouillabaisse, macaron, creme brulee, steak frites, baguette
-- Meksiko (12): taco, burrito, quesadilla, nachos, guacamole, enchilada, tamale, churros, pozole, chilaquiles, fajitas, elote
-- India (13): butter chicken, biryani, naan, samosa, tandoori chicken, palak paneer, dosa, chole bhature, dal makhani, tikka masala, gulab jamun, pani puri, lassi
+- Meksiko (22): taco, burrito, quesadilla, nachos, guacamole, enchilada, tamale, churros, pozole, chilaquiles, fajitas, elote, mole poblano, cochinita pibil, birria, tacos al pastor, sopes, tlayuda, pico de gallo, horchata, tres leches meksiko, menudo
+- India (23): butter chicken, biryani, naan, samosa, tandoori chicken, palak paneer, dosa, chole bhature, dal makhani, tikka masala, gulab jamun, pani puri, lassi, rogan josh, vindaloo, pav bhaji, idli sambar, aloo gobi, paneer tikka, chicken 65, rasmalai, jalebi, masala chai
 - Thailand (12): pad thai, tom yum, green curry, som tam, mango sticky rice, tom kha gai, pad kra pao, massaman curry, satay, khao pad, thai milk tea, larb
 - Korea Selatan (12): kimchi, bibimbap, bulgogi, tteokbokki, korean fried chicken, japchae, samgyeopsal, kimbap, sundubu jjigae, ramyeon, naengmyeon, hotteok
-- Tiongkok (13): bebek peking, dim sum, mapo tofu, kung pao chicken, chow mein, hot pot, xiaolongbao, char siu, sweet and sour pork, mie lamian, bakpao, congee, wonton soup
-- Amerika Serikat (12): hamburger, hot dog, mac and cheese, BBQ ribs, fried chicken, buffalo wings, clam chowder, apple pie, pancake, philly cheesesteak, cornbread, brownies
+- Tiongkok (23): bebek peking, dim sum, mapo tofu, kung pao chicken, chow mein, hot pot, xiaolongbao, char siu, sweet and sour pork, mie lamian, bakpao, congee, wonton soup, zhajiangmian, dan dan noodles, twice cooked pork, fish-fragrant eggplant, zongzi, mooncake, tangyuan, hainan chicken, lanzhou noodles, sichuan hot chicken
+- Amerika Serikat (22): hamburger, hot dog, mac and cheese, BBQ ribs, fried chicken, buffalo wings, clam chowder, apple pie, pancake, philly cheesesteak, cornbread, brownies, gumbo, jambalaya, po' boy, key lime pie, chicago deep dish, new york pizza, cobb salad, s'mores, milkshake, biscuits and gravy
 - Turki (11): doner kebab, iskender kebab, baklava, pide, lahmacun, manti, menemen, kofte, simit, turkish delight, turkish tea
 - Spanyol (11): paella, tapas, gazpacho, tortilla espanola, patatas bravas, jamon iberico, churros con chocolate, croquetas, pulpo a la gallega, sangria, crema catalana
 - Vietnam (11): pho, banh mi, goi cuon, bun cha, bun bo hue, com tam, banh xeo, cha gio, ca phe sua da, che, mi quang
@@ -134,8 +135,38 @@ Perintah Alwi: buat daftar menu internasional dari menu-menu terkenal, minimal 1
 - Jerman (10): bratwurst, schnitzel, pretzel, sauerkraut, currywurst, sauerbraten, kartoffelsalat, spaetzle, black forest cake, apfelstrudel
 - Brasil (10): feijoada, pao de queijo, picanha, brigadeiro, coxinha, moqueca, acaraje, farofa, caipirinha tanpa alkohol, acai bowl
 - Malaysia dan Singapura (11): nasi lemak, laksa, char kway teow, hainanese chicken rice, roti canai, satay malaysia, bak kut teh, chili crab, mee goreng mamak, cendol, kaya toast
+- Filipina (12): adobo, sinigang, lechon, kare-kare, pancit, halo-halo, lumpia, sisig, tapsilog, bibingka, bulalo, leche flan
+- Taiwan (12): bubble tea, beef noodle soup, lu rou fan, ayam goreng taiwan, oyster omelette, stinky tofu, gua bao, scallion pancake, mochi, pineapple cake, danzai noodles, mango shaved ice
+- Hong Kong (12): wonton noodle, char siu bao, egg tart, roast goose, milk tea hong kong, pineapple bun, congee ikan, clay pot rice, egg waffle, turnip cake, siu mai, yuenyeung
+- Pakistan dan Bangladesh (12): nihari, haleem, seekh kebab, chapli kebab, karahi ayam, halwa puri, bhuna khichuri, hilsa curry, samosa chaat, kheer, falooda, paratha
+- Sri Lanka dan Nepal (12): kottu roti, hoppers, lamprais, dal bhat, momo, thukpa, sel roti, gorkhali lamb, kiribath, wattalapam, pol sambol, chatamari
+- Iran dan Persia (12): chelo kebab, ghormeh sabzi, fesenjan, tahdig, ash reshteh, zereshk polo, dizi, kuku sabzi, faloodeh, bastani, joojeh kebab, mirza ghasemi
+- Mesir (12): koshari, ful medames, ta'ameya, molokhia, mahshi, fattah, hawawshi, om ali, basbousa, feteer meshaltet, shakshuka mesir, sahlab
+- Ethiopia dan Afrika Timur (12): doro wat, injera, kitfo, tibs, shiro, ugali, nyama choma, sukuma wiki, mandazi, pilau, samaki wa kupaka, chai masala
+- Nigeria dan Afrika Barat (12): jollof rice, suya, egusi soup, pounded yam, akara, moin moin, puff puff, fufu, pepper soup, kelewele, banku, waakye
+- Afrika Selatan (12): braai, bobotie, biltong, bunny chow, boerewors, pap en vleis, malva pudding, koeksisters, chakalaka, sosatie, vetkoek, rooibos latte
+- Rusia dan Ukraina (12): borscht, pelmeni, blini, beef stroganoff, pirozhki, olivier salad, shashlik, solyanka, varenyky, chicken kiev, holubtsi, medovik
+- Polandia dan Eropa Timur (12): pierogi, bigos, zurek, kielbasa, golabki, placki ziemniaczane, goulash, langos, chimney cake, schnitzel ceko, svickova, paprikash
+- Skandinavia (12): swedish meatballs, gravlax, smorrebrod, lutefisk, janssons frestelse, kanelbulle, raggmunk, fiskbullar, frikadeller, rye bread, cloudberry jam, aebleskiver
+- Belanda dan Belgia (12): stroopwafel, poffertjes, bitterballen, stamppot, haring, belgian waffle, moules frites, carbonnade flamande, waterzooi, speculoos, frites mayo, chocolat belge
+- Swiss dan Austria (12): fondue keju, raclette, rosti, wiener schnitzel, sachertorte, kaiserschmarrn, tafelspitz, zürcher geschnetzeltes, birchermuesli, apfelstrudel austria, knodel, tarte flambee
+- Portugal (12): bacalhau, pastel de nata, francesinha, caldo verde, piri piri chicken, arroz de pato, sardinha assada, bifana, pao com chourico, polvo a lagareiro, ovos moles, arroz doce
+- Argentina dan Uruguay (12): asado, empanada, chimichurri steak, milanesa, locro, provoleta, dulce de leche, alfajores, choripan, medialunas, chivito, mate
+- Peru dan Chili (12): ceviche, lomo saltado, aji de gallina, causa, anticuchos, pachamanca, papa a la huancaina, chicha morada, empanada chilena, pastel de choclo, completo, cazuela
+- Kolombia dan Venezuela (12): bandeja paisa, arepa, empanada kolombia, ajiaco, sancocho, pabellon criollo, cachapa, tequenos, arroz con coco, buñuelos, hallaca, tres leches
+- Kuba dan Karibia (12): ropa vieja, cubano sandwich, jerk chicken, ackee and saltfish, roti trinidad, doubles, rice and peas, pernil, tostones, plantain goreng, callaloo, coconut bread
+- Kanada (12): poutine, butter tart, nanaimo bar, tourtiere, bannock, montreal bagel, smoked meat montreal, maple syrup pancake, beavertails, peameal bacon, ketchup chips, lobster roll
+- Australia dan Selandia Baru (12): meat pie, lamington, pavlova, vegemite toast, fish and chips aussie, barramundi, anzac biscuit, sausage sizzle, hangi, kumara chips, fairy bread, flat white
+- Hawaii dan Pasifik (12): poke bowl, loco moco, kalua pork, spam musubi, haupia, shave ice, laulau, lomi salmon, poi, malasada, plate lunch, coconut shrimp
+- Israel (12): sabich, jachnun, malawach, shakshuka israel, hummus masabacha, falafel pita, israeli salad, schnitzel israel, rugelach, babka, kubeh, halva
+- Lebanon dan Suriah (12): kibbeh, fattoush, manakish, mujaddara, labneh, warak enab, shish taouk, kafta, ful lebanon, maamoul, knafeh jibneh, jallab
+- Georgia dan Armenia (12): khachapuri, khinkali, lobio, satsivi, churchkhela, pkhali, dolma armenia, lahmajoun, khorovats, ghapama, gata, tan
+- Mongolia dan Asia Tengah (12): plov, manti uzbek, lagman, samsa, beshbarmak, buuz, khuushuur, tsuivan, shashlik asia tengah, norin, kurt, non uzbek
+- Kamboja, Laos, Myanmar (12): fish amok, lok lak, nom banh chok, khao soi, laap laos, tam mak hoong, mohinga, laphet thoke, shan noodles, nasi jagung khmer, kuy teav, sticky rice laos
+- Irlandia dan Skotlandia (12): irish stew, colcannon, soda bread, boxty, coddle, haggis, cullen skink, scotch egg, cranachan, shortbread, black pudding, full irish breakfast
 
-Total 19 negara/wilayah, 222 menu. Catatan: kategori (makanan utama, camilan, minuman, hidangan penutup), harga, dan bahan belum ditentukan.
+Total 48 negara/wilayah, 646 menu. Catatan: kategori (makanan utama, camilan, minuman, hidangan penutup), harga, dan bahan belum ditentukan.
+
 
 ## Halaman tiap tombol di panel Profil (27 Des 2026)
 - Saat tombol (Tas, Build, Menu, Pekerja, Restoran, Upgrade) diklik, area panel Profil menjadi milik tombol itu, dengan tombol kembali dan tutup.
