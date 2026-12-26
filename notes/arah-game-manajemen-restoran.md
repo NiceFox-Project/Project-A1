@@ -111,3 +111,28 @@ Status: draft, belum final (perlu dikonfirmasi)
 - Perintah Alwi: tambah tombol Pekerja, Restoran, dan Upgrade di panel Profil (selain Tas, Build, Menu). Sementara baru tampilan.
 - Tiap tombol dianggap satu slot pekerjaan: developer lain mengerjakan fitur masing-masing, jadi isi tiap tombol dikerjakan terpisah (pasang fungsi pada id tombolnya: menu-menu, menu-pekerja, menu-restoran, menu-upgrade).
 - Langkah berikutnya: tentukan apa saja yang bisa dikerjakan di tiap tombol.
+
+## Daftar menu makanan internasional (26 Des 2026)
+Perintah Alwi: buat daftar menu internasional dari menu-menu terkenal, minimal 10 menu per negara (lebih banyak lebih baik). Ini bahan awal untuk tombol Menu. Daftar boleh terus ditambah.
+
+- Indonesia (14): nasi goreng, sate ayam, rendang, soto ayam, gado-gado, bakso, mie goreng, ayam goreng, nasi uduk, rawon, pempek, gudeg, ikan bakar, es campur
+- Jepang (13): sushi, ramen, tempura, udon, takoyaki, okonomiyaki, yakitori, tonkatsu, onigiri, katsu curry, sashimi, gyoza, miso soup
+- Italia (13): pizza margherita, spageti carbonara, lasagna, risotto, tiramisu, gelato, bruschetta, fettuccine alfredo, ravioli, panna cotta, minestrone, ossobuco, calzone
+- Prancis (12): croissant, ratatouille, escargot, coq au vin, crepe, quiche lorraine, French onion soup, bouillabaisse, macaron, creme brulee, steak frites, baguette
+- Meksiko (12): taco, burrito, quesadilla, nachos, guacamole, enchilada, tamale, churros, pozole, chilaquiles, fajitas, elote
+- India (13): butter chicken, biryani, naan, samosa, tandoori chicken, palak paneer, dosa, chole bhature, dal makhani, tikka masala, gulab jamun, pani puri, lassi
+- Thailand (12): pad thai, tom yum, green curry, som tam, mango sticky rice, tom kha gai, pad kra pao, massaman curry, satay, khao pad, thai milk tea, larb
+- Korea Selatan (12): kimchi, bibimbap, bulgogi, tteokbokki, korean fried chicken, japchae, samgyeopsal, kimbap, sundubu jjigae, ramyeon, naengmyeon, hotteok
+- Tiongkok (13): bebek peking, dim sum, mapo tofu, kung pao chicken, chow mein, hot pot, xiaolongbao, char siu, sweet and sour pork, mie lamian, bakpao, congee, wonton soup
+- Amerika Serikat (12): hamburger, hot dog, mac and cheese, BBQ ribs, fried chicken, buffalo wings, clam chowder, apple pie, pancake, philly cheesesteak, cornbread, brownies
+- Turki (11): doner kebab, iskender kebab, baklava, pide, lahmacun, manti, menemen, kofte, simit, turkish delight, turkish tea
+- Spanyol (11): paella, tapas, gazpacho, tortilla espanola, patatas bravas, jamon iberico, churros con chocolate, croquetas, pulpo a la gallega, sangria, crema catalana
+- Vietnam (11): pho, banh mi, goi cuon, bun cha, bun bo hue, com tam, banh xeo, cha gio, ca phe sua da, che, mi quang
+- Yunani (10): gyros, souvlaki, moussaka, greek salad, spanakopita, tzatziki, dolmades, baklava yunani, pastitsio, loukoumades
+- Maroko dan Timur Tengah (12): tagine, couscous, hummus, falafel, shawarma, kebab kofta, tabbouleh, mansaf, kabsa, shakshuka, baba ganoush, kunafa
+- Inggris (10): fish and chips, sunday roast, shepherd's pie, full english breakfast, bangers and mash, scones, yorkshire pudding, beef wellington, cornish pasty, sticky toffee pudding
+- Jerman (10): bratwurst, schnitzel, pretzel, sauerkraut, currywurst, sauerbraten, kartoffelsalat, spaetzle, black forest cake, apfelstrudel
+- Brasil (10): feijoada, pao de queijo, picanha, brigadeiro, coxinha, moqueca, acaraje, farofa, caipirinha tanpa alkohol, acai bowl
+- Malaysia dan Singapura (11): nasi lemak, laksa, char kway teow, hainanese chicken rice, roti canai, satay malaysia, bak kut teh, chili crab, mee goreng mamak, cendol, kaya toast
+
+Total 19 negara/wilayah, 226 menu. Catatan: kategori (makanan utama, camilan, minuman, hidangan penutup), harga, dan bahan belum ditentukan.
