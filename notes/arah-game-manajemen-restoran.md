@@ -233,3 +233,6 @@ PNG transparan per kelompok ada di gambar-menu/aset/ (daftar.json memetakan file
 
 ## Halaman Menu (27 Des 2026)
 Perintah Alwi: daftar menu di tombol Menu; yang belum di-unlock tampil abu-abu (siluet). Sementara hanya Nasi goreng yang terbuka; cara unlock menu lain belum ditentukan.
+
+## Meja resepsionis (27 Des 2026)
+- Perintah Alwi: ada meja mirip meja resepsionis di dekat pintu, dari samping menghadap ke jalan masuk.
