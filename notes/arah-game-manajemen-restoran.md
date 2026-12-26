@@ -145,3 +145,6 @@ Total 19 negara/wilayah, 222 menu. Catatan: kategori (makanan utama, camilan, mi
 ## Isi halaman tombol (27 Des 2026)
 - Perintah Alwi: ukuran slot Tas tetap, jumlahnya ditambah dari 12 menjadi 30 (6 kolom x 5 baris).
 - Halaman tombol yang sudah punya isi tidak menampilkan teks "button click"; teks itu hanya untuk halaman yang masih kosong.
+
+## Notifikasi teks dihapus (27 Des 2026)
+- Perintah Alwi: semua notifikasi teks di tengah atas layar dihapus (petunjuk kamera dan pesan singkat). Menggantikan aturan "pesan singkat" sebelumnya.
