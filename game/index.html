@@ -45,7 +45,7 @@
   - RestoranMap.build(scene), bounds, spawn, lot, colliders, groundAt(x, z), clamp(pos), update(dt)
   - RestoranMap.vehicles, npcs
   - RestoranMap.restoran.meja / pintu / dapur / setAtapTransparan(bool)
-  - RestoranMap.buatPelanggan(tipe?) -> { root, tipe, pose(dt, { jalan, duduk, kecepatan, lantai }) }
+  - RestoranMap.buatPelanggan(tipe?) -> { root, tipe, pose(dt, { jalan, duduk, makan, kecepatan, lantai }) }
   - Satuan 1 unit = 1 meter. Arah: +x timur, -z utara. Event window: "restoran:map-siap"
 
   SISTEM
@@ -1661,10 +1661,10 @@ function rakitNpc(tipe) {
   if (tipe === 3) {                                                              // tongkat di tangan kanan
     const sj = tangan[1].siku; part(sj, nm(0x5A4333), 0.05, 0.95, 0.05, 0.06, -0.15, 0);
   }
-  if (tipe === 7) part(tangan[0].siku, nm(pick([0xE8E2D4, 0xD9A441])), 0.28, 0.32, 0.22, 0, -0.55, 0);   // kantong belanja
-  if (tipe === 1 || tipe === 6) part(tangan[0].siku, nm(0x5A4333), 0.2, 0.18, 0.1, 0, -0.5, 0);           // tas tangan
+  if (tipe === 7) part(tangan[0].siku, nm(pick([0xE8E2D4, 0xD9A441])), 0.28, 0.32, 0.22, 0, -0.55, 0).name = 'bawaan';   // kantong belanja
+  if (tipe === 1 || tipe === 6) part(tangan[0].siku, nm(0x5A4333), 0.2, 0.18, 0.1, 0, -0.5, 0).name = 'bawaan';           // tas tangan
   root.scale.setScalar(sk);
-  return { root, kaki, tangan, torso, sk };
+  return { root, kaki, tangan, torso, kepala, sk };
 }
 function buatNpc(g, rute, s0, tipe, ofs) {
   const J = jalurDari(rute, 0), rn = () => R();
@@ -1716,6 +1716,14 @@ function buatPelanggan(tipe) {
   const t = tipe === undefined ? TIPE_PELANGGAN[Math.floor(R() * TIPE_PELANGGAN.length)] : tipe;
   const m = rakitNpc(t), amp = 0.42;
   const p = { root: m.root, tipe: t, fase: R() * 6, duduk: 0 };
+  const sendok = new THREE.Group();                     // sendok di tangan kanan, pangkalnya di telapak
+  const logam = nm(0xC9CDCB), gagang = new THREE.Mesh(BOXU, logam), ujung = new THREE.Mesh(SPH, logam), isi = new THREE.Mesh(SPH, nm(0xD9A441));
+  gagang.scale.set(0.022, 0.13, 0.022); gagang.position.y = -0.055;
+  ujung.scale.set(0.034, 0.045, 0.018); ujung.position.y = -0.145;
+  isi.scale.set(0.028, 0.032, 0.026); isi.position.set(0, -0.145, 0.022);      // suapan nasi di atas sendok
+  sendok.add(gagang, ujung, isi); sendok.position.y = -0.34; sendok.visible = false; m.tangan[0].siku.add(sendok);
+  const bawaan = m.tangan[0].siku.getObjectByName('bawaan');
+  p.makan = makanNpc(m, t, sendok, isi, bawaan);
   p.pose = function (dt, opsi) {
     const o = opsi || {};
     dt = Math.min(dt || 0, 0.05);
@@ -1728,6 +1736,7 @@ function buatPelanggan(tipe) {
     m.kaki[1].pinggul.rotation.z = lerp(-a, 1.55);
     m.kaki[0].sendi.rotation.z = lerp(-Math.max(0, cf) * 0.75 * ayun, -1.55);
     m.kaki[1].sendi.rotation.z = lerp(-Math.max(0, -cf) * 0.75 * ayun, -1.55);
+    m.tangan[0].bahu.rotation.set(0, 0, 0); m.tangan[0].sendi.rotation.set(0, 0, 0); m.torso.rotation.z = 0; m.kepala.rotation.z = 0;
     m.tangan[0].bahu.rotation.z = lerp(-a * 0.7, 0.7);            // duduk: lengan di depan, bertumpu di meja
     m.tangan[1].bahu.rotation.z = lerp(a * 0.7, 0.7);
     m.tangan[0].sendi.rotation.z = lerp(0.2 + Math.max(0, -sf) * 0.35 * ayun, 0.6);
@@ -1735,9 +1744,57 @@ function buatPelanggan(tipe) {
     const lantai = o.lantai === undefined ? 0.08 : o.lantai;
     const naik = 0.045 * (1 - Math.abs(sf)) * ayun;               // badan naik turun tipis saat berjalan
     p.root.position.y = lerp(lantai + naik, 0.575 - 0.82 * m.sk);  // duduk: pangkal paha setinggi dudukan kursi
+    p.makan(dt, !!o.makan, p.root.position.y);
   };
   p.pose(0, {});
   return p;
+}
+/* ---- animasi makan: lengan kanan dihitung (IK dua ruas) supaya ujung sendok tepat di piring dan di wajah ----
+   Satu suapan: menyendok -> mengangkat -> menyuap -> menurunkan sambil mengunyah. */
+function makanNpc(m, tipe, sendok, isi, bawaan) {
+  const LAMA = 2.33, L1 = 0.3, L2 = 0.34, PANJANG = 0.145;
+  const bahu = m.tangan[0].bahu, siku = m.tangan[0].sendi;
+  const bawah = new THREE.Vector3(0, -1, 0), sumbuZ = new THREE.Vector3(0, 0, 1);
+  const T = new THREE.Vector3(), d = new THREE.Vector3(), H = new THREE.Vector3(), n = new THREE.Vector3(), tekuk = new THREE.Vector3(), E = new THREE.Vector3();
+  const P = new THREE.Vector3(), M = new THREE.Vector3(), dP = new THREE.Vector3(0.55, -0.8, -0.2).normalize(), dM = new THREE.Vector3(-0.45, 0.12, -0.88).normalize();
+  const qB = new THREE.Quaternion(), qS = new THREE.Quaternion();
+  const mulus = (a, b, x) => { const u = Math.max(0, Math.min(1, (x - a) / (b - a))); return u * u * (3 - 2 * u); };
+  let w = 0, waktu = 0;
+  return function (dt, aktif, akarY) {
+    w += ((aktif ? 1 : 0) - w) * Math.min(1, dt * 6);
+    waktu = aktif ? waktu + dt : waktu;
+    if (!aktif && w < 0.01) { w = 0; waktu = 0; }
+    sendok.visible = w > 0.5;
+    if (bawaan) bawaan.visible = w <= 0.5;
+    if (!w) return;
+    const f = (waktu % LAMA) / LAMA;                                   // 0..1 dalam satu suapan
+    const angkat = mulus(0.24, 0.46, f) * (1 - mulus(0.62, 0.86, f));  // 0 = di piring, 1 = di wajah
+    const sendokan = f < 0.24 ? Math.sin(f / 0.24 * Math.PI) : 0;
+    const kunyah = f > 0.56 ? Math.sin((f - 0.56) * LAMA * 14) * (1 - mulus(0.9, 1, f)) : 0;
+    const condong = (0.3 - 0.16 * angkat) * w;
+    m.torso.rotation.z = -condong;
+    m.kepala.rotation.z = -(0.16 * (1 - angkat) + 0.035 * kunyah) * w;  // melihat piring, lalu mengangguk kecil saat mengunyah
+    // titik piring (dari ruang badan NPC ke ruang torso) dan titik suap (mengikuti kepala)
+    P.set(0.57 / m.sk, (0.9 - akarY) / m.sk - 0.8, 0.07).applyAxisAngle(sumbuZ, condong);
+    P.x += 0.07 * sendokan - 0.035; P.y -= 0.025 * sendokan;
+    M.set((tipe === 6 ? 0.225 : tipe === 5 ? 0.22 : 0.165), -0.085, 0.012).applyAxisAngle(sumbuZ, m.kepala.rotation.z).add(m.kepala.position);
+    T.copy(P).lerp(M, angkat); T.y += Math.sin(angkat * Math.PI) * 0.06; T.x += Math.sin(angkat * Math.PI) * 0.05;
+    d.copy(dP).lerp(dM, angkat).normalize();
+    H.copy(T).addScaledVector(d, -PANJANG).sub(bahu.position);          // letak telapak tangan
+    const jarak = Math.max(0.12, Math.min(L1 + L2 - 0.005, H.length()));
+    n.copy(H).normalize();
+    const cosA = (L1 * L1 + jarak * jarak - L2 * L2) / (2 * L1 * jarak), sinA = Math.sqrt(Math.max(0, 1 - cosA * cosA));
+    tekuk.set(-0.1, -1, 0.7); tekuk.addScaledVector(n, -tekuk.dot(n)).normalize();   // siku ke bawah dan ke luar
+    E.copy(n).multiplyScalar(L1 * cosA).addScaledVector(tekuk, L1 * sinA);
+    qB.setFromUnitVectors(bawah, H.copy(E).normalize());
+    bahu.quaternion.slerp(qB, w);
+    H.copy(n).multiplyScalar(jarak).sub(E).normalize();                // arah lengan bawah
+    qS.setFromUnitVectors(bawah, H).premultiply(qB.invert());
+    siku.quaternion.slerp(qS, w);
+    qS.copy(bahu.quaternion).multiply(siku.quaternion).invert();
+    sendok.quaternion.setFromUnitVectors(bawah, d.applyQuaternion(qS));
+    isi.visible = f > 0.14 && f < 0.54;
+  };
 }
 function updateDunia(dt) { updateLaluLintas(dt); updateNpc(dt); }
 
@@ -2238,7 +2295,15 @@ function mulai() {
       } else if (c.state === 'duduk') {
         duduk = true;
         let dy = Math.atan2(-k.hadap, 0) - c.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); c.yaw += dy * Math.min(1, dt * 6);   // menghadap meja
-        if (m.status === 'makan') { c.tmr -= dt; if (c.tmr <= 0) selesaiMakan(c); }
+        if (m.status === 'makan') {
+          c.tmr -= dt;
+          if (m.hidangan) {                                  // nasi di piring berkurang selama dimakan
+            const sisa = Math.max(0.2, c.tmr / MENU.waktuMakan);
+            m.hidangan.children[1].scale.set(0.45 + 0.55 * sisa, sisa, 0.45 + 0.55 * sisa);
+            m.hidangan.children[2].visible = sisa > 0.45;
+          }
+          if (c.tmr <= 0) selesaiMakan(c);
+        }
       } else if (c.state === 'berdiri') {
         c.tmr -= dt;
         if (c.tmr <= 0) c.state = 'pergi';
@@ -2248,7 +2313,7 @@ function mulai() {
       }
       c.p.root.position.x = c.x; c.p.root.position.z = c.z; c.p.root.rotation.y = c.yaw;
       const lantai = dalamRestoran(c.x, c.z) ? 0.08 : MAP.groundAt(c.x, c.z);
-      c.p.pose(dt, { jalan, duduk, kecepatan: KEC, lantai });
+      c.p.pose(dt, { jalan, duduk, makan: c.state === 'duduk' && m.status === 'makan', kecepatan: KEC, lantai });
       // float card di atas kepala: "Ambil pesanan" atau "Antar hidangan" (bisa diketuk), atau "Menunggu hidangan" (hanya penanda)
       const tampil = c.state === 'duduk' && (m.status === 'menunggu_pesan' || m.status === 'menunggu_hidangan');
       c.penanda.visible = tampil;
@@ -2282,7 +2347,7 @@ function mulai() {
     if (Math.hypot(game.player.x - meja[i].x, game.player.z - meja[i].z) > 2.6) { GUI.pesan('Dekati meja ' + (i + 1) + ' dulu.'); return; }
     const c = ms.pelanggan, k = meja[i].kursi[c.ki];
     S.bawa.hidangan.splice(S.bawa.hidangan.indexOf(i), 1); ms.status = 'makan'; c.tmr = MENU.waktuMakan;
-    ms.hidangan = hidanganMesh(true); ms.hidangan.position.set(k.x, 0.815, meja[i].z - k.hadap * 0.27); scene.add(ms.hidangan);   // piring ikut dengan hidangan
+    ms.hidangan = hidanganMesh(true); ms.hidangan.position.set(k.x, 0.815, meja[i].z - k.hadap * 0.33); scene.add(ms.hidangan);   // piring ikut dengan hidangan
     const sisa = S.bawa.hidangan.length;
     GUI.pesan(sisa ? 'Selamat menikmati. Masih membawa ' + sisa + ' hidangan.' : 'Selamat menikmati.');
     tampilkanBawaan();
