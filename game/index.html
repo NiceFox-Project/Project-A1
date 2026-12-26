@@ -1027,6 +1027,10 @@ const RK = {
     const ph = this.t * sp;
     for (const sh of rig.shoulders) sh.rotation.z = 0;      // rotasi ke samping: dasarnya 0, hanya pose lompat dan pose piring yang mengisi
     if (moving) {
+      // mulai jalan lagi: berangkat dari pose kaki terakhir, tidak melompat ke pose siklus
+      if (this.henti) { this.henti = null; this.mulai = 0; }
+      this.mulai = Math.min(1, (this.mulai ?? 1) + dt / 0.18);
+      const lama = [rig.hipsL, rig.knees, rig.ankles].map((t) => t.map((b) => b.rotation.x));
       for (let i = 0; i < 2; i++) {
         const p = ph + (i ? Math.PI : 0);
         const sn = Math.sin(p), cs = Math.cos(p);
@@ -1036,16 +1040,54 @@ const RK = {
         rig.shoulders[i].rotation.x = -sn * amp * 0.75;
         rig.elbows[i].rotation.x = (run ? -0.9 : -0.2) - Math.max(0, sn) * (run ? 0.4 : 0.4);   // siku menekuk lebih saat lengan ke depan
       }
+      [rig.hipsL, rig.knees, rig.ankles].forEach((t, j) => t.forEach((b, i) => { b.rotation.x = lama[j][i] + (b.rotation.x - lama[j][i]) * this.mulai; }));
       rig.hips.position.y = 0.88 - Math.abs(Math.sin(ph)) * (run ? 0.05 : 0.04);   // badan naik turun tipis
       rig.hips.rotation.x = run ? 0.18 : 0.03;
     } else {
       // Diam: napas halus, lengan sedikit turun
       const br = Math.sin(this.t * 1.6) * 0.012;
       rig.hips.position.y = 0.88 + br;
+      // berhenti: kaki depan hampir tetap di tempatnya, kaki belakang melangkah menyusul. Pose akhir mengikuti langkah terakhir.
+      if (!this.henti) {
+        const sudut = [rig.hipsL[0].rotation.x, rig.hipsL[1].rotation.x];
+        const depan = sudut[0] <= sudut[1] ? 0 : 1;                                   // - = kaki ke depan
+        const lebar = sudut[1 - depan] - sudut[depan];                                // lebar langkah saat berhenti
+        const akhir = [];
+        akhir[depan] = Math.max(-0.3, Math.min(0.05, sudut[depan] * 0.75));           // kaki depan nyaris menapak di tempat
+        akhir[1 - depan] = akhir[depan] + Math.min(0.42, lebar * 0.55);               // kaki belakang hanya didorong sebagian
+        this.henti = { depan, akhir, angkat: Math.min(0.4, lebar * 0.45), t: 0, diam: 0, antre: null, langkah: null,
+          lutut: [0, 1].map((i) => (i === depan ? 0.05 : 0.14)) };
+      }
+      const h = this.henti, k = Math.min(1, dt * 8);
+      h.t = Math.min(1, h.t + dt / 0.3);
+      // setelah diam 0,5 detik: kaki yang masih jauh dari tengah melangkah pelan, SATU PER SATU (belakang dulu)
+      const AREA = 0.08, LAMA_LANGKAH = 0.55;
+      h.diam += dt;
+      if (h.diam >= 0.5 && !h.antre) h.antre = [1 - h.depan, h.depan].filter((i) => Math.abs(h.akhir[i]) > AREA);
+      if (!h.langkah && h.antre && h.antre.length) {
+        const i = h.antre.shift();
+        h.langkah = { i, u: 0, dari: h.akhir[i], ke: Math.sign(h.akhir[i]) * 0.04, lutut: h.lutut[i] };   // tidak harus lurus sempurna
+      }
+      let naik = [0, 0];
+      if (h.langkah) {
+        const l = h.langkah;
+        l.u = Math.min(1, l.u + dt / LAMA_LANGKAH);
+        const e = l.u * l.u * (3 - 2 * l.u);
+        h.akhir[l.i] = l.dari + (l.ke - l.dari) * e;
+        h.lutut[l.i] = l.lutut + (0.05 - l.lutut) * e;
+        naik[l.i] = Math.sin(l.u * Math.PI) * 0.3;
+        if (l.u >= 1) h.langkah = null;
+      }
+      // panggul turun sedikit mengikuti bukaan kaki (telapak tetap di lantai), lalu sedikit memantul karena bobot badan
+      const buka = Math.max(Math.abs(h.akhir[0]), Math.abs(h.akhir[1]));
+      rig.hips.position.y += -0.88 * (1 - Math.cos(buka)) - Math.sin(h.t * Math.PI) * 0.025;
       for (let i = 0; i < 2; i++) {
-        rig.hipsL[i].rotation.x = 0;
-        rig.knees[i].rotation.x = 0;
-        rig.ankles[i].rotation.x = 0;
+        const belakang = i !== h.depan;
+        const angkat = (belakang ? Math.sin(h.t * Math.PI) * h.angkat : 0) + naik[i];             // angkatan sebanding jarak langkah
+        const paha = h.akhir[i], lutut = h.lutut[i];                                   // lutut belakang awalnya lebih tertekuk
+        rig.hipsL[i].rotation.x += (paha - angkat * 0.3 - rig.hipsL[i].rotation.x) * k;
+        rig.knees[i].rotation.x += (lutut + angkat - rig.knees[i].rotation.x) * k;
+        rig.ankles[i].rotation.x += (-(paha + lutut) - rig.ankles[i].rotation.x) * k;
         rig.shoulders[i].rotation.x = 0.04;
         rig.elbows[i].rotation.x = -0.12;
       }
@@ -1097,9 +1139,36 @@ const RK = {
   },
 };
 
+/* ---- meraih benda: badan condong seperlunya, lengan kanan dihitung (IK dua ruas) ke titik target ---- */
+const BAGIAN_RAIH = [rig.hipsL[0], rig.hipsL[1], rig.shoulders[0], rig.elbows[0]];
+let asli = null;
+const pulihkan = () => { if (asli) { BAGIAN_RAIH.forEach((b, i) => b.quaternion.copy(asli[i])); asli = null; } };
+function raih(target, w) {                      // target: titik dunia, w: 0..1. Dipanggil setelah anim().
+  asli = BAGIAN_RAIH.map((b) => b.quaternion.clone());
+  const A = 0.3, B = 0.345, bawah = new THREE.Vector3(0, -1, 0), T = new THREE.Vector3(), H = new THREE.Vector3();
+  let condong = 0;
+  for (; condong < 0.8; condong += 0.05) {      // condong sekecil mungkin sampai tangan sampai
+    rig.hips.rotation.x = condong; rig.root.updateMatrixWorld(true);
+    T.copy(target); rig.hips.worldToLocal(T); H.copy(T).sub(rig.shoulders[0].position);
+    if (H.length() <= A + B - 0.02) break;
+  }
+  rig.hips.rotation.x = condong * w; rig.root.updateMatrixWorld(true);
+  rig.hipsL[0].rotation.x -= condong * w; rig.hipsL[1].rotation.x -= condong * w;   // kaki tetap tegak di lantai
+  T.copy(target); rig.hips.worldToLocal(T); H.copy(T).sub(rig.shoulders[0].position);
+  const j = Math.max(0.12, Math.min(A + B - 0.005, H.length())), n = H.clone().normalize();
+  const cosA = (A * A + j * j - B * B) / (2 * A * j);
+  const tekuk = new THREE.Vector3(-0.6, -0.5, -0.4); tekuk.addScaledVector(n, -tekuk.dot(n)).normalize();
+  const E = n.clone().multiplyScalar(A * cosA).addScaledVector(tekuk, A * Math.sqrt(Math.max(0, 1 - cosA * cosA)));
+  const qB = new THREE.Quaternion().setFromUnitVectors(bawah, E.clone().normalize());
+  const qS = new THREE.Quaternion().setFromUnitVectors(bawah, n.clone().multiplyScalar(j).sub(E).normalize()).premultiply(qB.clone().invert());
+  rig.shoulders[0].quaternion.slerp(qB, w); rig.elbows[0].quaternion.slerp(qS, w);
+  rig.root.updateMatrixWorld(true);
+}
+
 window.RestoranKarakter = {
   build() { return rig.root; },
-  anim(dt, opsi) { RK.anim(dt, opsi); },
+  anim(dt, opsi) { pulihkan(); RK.anim(dt, opsi); },
+  raih,
   // Pilih tema baju, contoh: setTema('merah')
   setTema,
   temaList: Object.keys(TEMA_BAJU),
@@ -2276,14 +2345,33 @@ function mulai() {
   }
   function selesaiMakan(c) {
     const m = S.meja[c.mi];
-    if (m.hidangan) { scene.remove(m.hidangan); m.hidangan = null; }
     S.kas += MENU.harga;
     GUI.hud.set({ kas: S.kas });
     window.dispatchEvent(new CustomEvent('restoran:kas', { detail: { kas: S.kas, tambah: MENU.harga } }));
     GUI.pesan('Meja ' + (c.mi + 1) + ' membayar ' + rp(MENU.harga) + '. Kas: ' + rp(S.kas));
     c.state = 'berdiri'; c.tmr = 0.5;
-    m.status = 'kosong'; m.pelanggan = null;
+    m.pelanggan = null;
+    if (m.hidangan) tinggalkanPiring(c.mi); else m.status = 'kosong';
     c.jalur = c.jalur.slice().reverse(); c.i = 0;
+  }
+  /* ---- piring kotor: tetap di meja (status 'kotor') sampai diambil player ---- */
+  function tinggalkanPiring(i) {
+    const ms = S.meja[i], piring = ms.hidangan, id = 'piring' + i;
+    ms.status = 'kotor';
+    piring.children[1].visible = piring.children[2].visible = false;   // nasi dan tomat sudah habis
+    const hit = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.4, 0.7), new THREE.MeshBasicMaterial({ visible: false }));   // area sentuh lebih besar dari piring
+    hit.position.copy(piring.position); scene.add(hit);
+    const dekat = () => Math.hypot(game.player.x - meja[i].x, game.player.z - meja[i].z) <= 2.6;
+    const ambil = () => {
+      if (ms.status !== 'kotor' || !dekat()) return;
+      window.RestoranAmbil({ meja: meja[i], piring, selesai: () => {
+        scene.remove(piring); scene.remove(hit); hit.geometry.dispose(); hit.material.dispose();
+        ms.hidangan = null; ms.status = 'kosong';
+        INT.hapus(id); INT.hapusSentuh(id);
+      } });
+    };
+    INT.daftar({ id, x: meja[i].x, z: meja[i].z, radius: 2.3, label: 'Ambil piring', aktif: () => ms.status === 'kotor', aksi: ambil });
+    INT.daftarSentuh({ id, objek: () => [piring, hit], aktif: () => ms.status === 'kotor', aksi: ambil });
   }
   function perbaruiPelanggan(dt, waktu) {
     for (let n = S.pelanggan.length - 1; n >= 0; n--) {
@@ -2642,6 +2730,46 @@ let jarakAktif = K.jarak, sebelumLompat = false;
 function dalamRestoran(x, z) { return x > -9.2 && x < 9.2 && z > -26.7 && z < -15.3; }
 function bawaSatuPiring() { const sis = window.RestoranSistem; return !!sis && sis.bawa.hidangan.length === 1; }   // membawa tepat satu hidangan
 
+/* ---- ambil piring: jalan ke ujung meja terdekat dari piring (memutar bila perlu), hadapkan bahu kanan, raih, angkat ---- */
+let tugas = null;
+window.RestoranAmbil = ({ meja: m, piring, selesai }) => {
+  if (tugas || !P.tanah) return;
+  const pp = piring.position, sisi = Math.sign(pp.x - m.x) || 1, dx = P.x - m.x, s = Math.sign(P.z - m.z) || 1;
+  const rute = [];
+  if (Math.hypot(P.x - pp.x, P.z - pp.z) > 0.95) {
+    if (Math.abs(dx) < 1.15) rute.push([m.x + sisi * 1.3, m.z + s * 1.45]);
+    else if (Math.sign(dx) !== sisi) rute.push([m.x - sisi * 1.3, m.z + s * 1.45], [m.x + sisi * 1.3, m.z + s * 1.45]);
+    rute.push([m.x + sisi * 1.21, pp.z]);
+  }
+  tugas = { piring, selesai, rute, t: 0, u: 0, awal: null };
+};
+function arahTugas(dt, mag) {                           // [dx, dz, kuat] selama berjalan; null = diam
+  if (!tugas || !tugas.rute.length) return null;
+  tugas.t += dt;
+  if (mag > 0.25 || tugas.t > 6) { tugas = null; return null; }   // joystick membatalkan
+  const [x, z] = tugas.rute[0], d = Math.hypot(x - P.x, z - P.z);
+  if (d < 0.14) { tugas.rute.shift(); return arahTugas(0, 0); }
+  return [(x - P.x) / d, (z - P.z) / d, Math.min(0.9, Math.max(0.45, d))];
+}
+function animasiAmbil(dt) {
+  if (!tugas || tugas.rute.length) return;
+  const pp = tugas.piring.position;
+  if (!tugas.awal) tugas.awal = pp.clone();
+  const a = tugas.awal, jarak = Math.hypot(a.x - P.x, a.z - P.z);
+  const hadap = Math.atan2(a.x - P.x, a.z - P.z) + Math.asin(Math.min(0.9, 0.34 / jarak));
+  let d = hadap - P.hadap; d = Math.atan2(Math.sin(d), Math.cos(d));
+  P.hadap += d * Math.min(1, dt * 10); pemain.rotation.y = P.hadap;
+  tugas.u += dt / 1.3;
+  const mulus = (x) => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
+  const u = tugas.u, w = u < 0.5 ? mulus(u / 0.45) : 1 - mulus((u - 0.55) / 0.45);
+  KAR.raih(a, w);
+  if (u >= 0.5) {                                        // sudah dipegang: piring ikut telapak tangan, tetap datar
+    const tangan = KAR.pegangan.getWorldPosition(new THREE.Vector3());
+    pp.copy(a).lerp(tangan, mulus((u - 0.5) / 0.1));
+  }
+  if (u >= 1) { tugas.selesai(); tugas = null; }
+}
+
 function langkah(dt) {
   // arah masukan relatif kamera
   const j = GUI.joystick.getVector();
@@ -2652,9 +2780,12 @@ function langkah(dt) {
   if (tombol.has('KeyS') || tombol.has('ArrowDown')) my -= 1;
   let mag = Math.hypot(mx, my); if (mag > 1) { mx /= mag; my /= mag; mag = 1; }
   const fx = -Math.sin(K.yaw), fz = -Math.cos(K.yaw), rx = Math.cos(K.yaw), rz = -Math.sin(K.yaw);
-  const dx = fx * my + rx * mx, dz = fz * my + rz * mx;
+  let dx = fx * my + rx * mx, dz = fz * my + rz * mx;
+  const auto = arahTugas(dt, mag);
+  if (auto) { dx = auto[0]; dz = auto[1]; mag = auto[2]; }
+  else if (tugas) mag = 0;                                  // sedang meraih: diam di tempat
   const piring = bawaSatuPiring();                         // membawa satu piring: wajib berjalan, tidak boleh berlari
-  const lari = !piring && (mag > 0.88 || tombol.has('ShiftLeft') || tombol.has('ShiftRight'));
+  const lari = !piring && !tugas && (mag > 0.88 || tombol.has('ShiftLeft') || tombol.has('ShiftRight'));
   const target = mag < 0.05 ? 0 : (lari ? LARI : JALAN) * Math.max(0.4, Math.min(1, mag));
   P.kecepatan += (target - P.kecepatan) * Math.min(1, dt * 12);
   if (mag > 0.05) {
@@ -2665,7 +2796,7 @@ function langkah(dt) {
   }
   // lompat
   const lompat = GUI.jump.isPressed() || tombol.has('Space');
-  if (lompat && !sebelumLompat && P.tanah) { P.vy = LONCAT; P.tanah = false; }
+  if (lompat && !tugas && !sebelumLompat && P.tanah) { P.vy = LONCAT; P.tanah = false; }
   sebelumLompat = lompat;
   P.vy -= GRAV * dt; P.y += P.vy * dt;
   selesaikanTabrakan();
@@ -2675,6 +2806,7 @@ function langkah(dt) {
   pemain.position.set(P.x, P.y, P.z);
   pemain.rotation.y = P.hadap;
   KAR.anim(dt, { moving: P.kecepatan > 0.4 && P.tanah, run: !piring && P.kecepatan > (JALAN + LARI) / 2, air: !P.tanah, vy: P.vy, piring });
+  animasiAmbil(dt);
 }
 
 function kamera(dt) {
