@@ -1990,9 +1990,9 @@ function buatPelanggan(tipe) {
   const p = { root: m.root, tipe: t, fase: R() * 6, duduk: 0 };
   const sendok = new THREE.Group();                     // sendok di tangan kanan, pangkalnya di telapak
   const logam = nm(0xC9CDCB), gagang = new THREE.Mesh(BOXU, logam), ujung = new THREE.Mesh(SPH, logam), isi = new THREE.Mesh(SPH, nm(0xD9A441));
-  gagang.scale.set(0.022, 0.13, 0.022); gagang.position.y = -0.055;
-  ujung.scale.set(0.034, 0.045, 0.018); ujung.position.y = -0.145;
-  isi.scale.set(0.028, 0.032, 0.026); isi.position.set(0, -0.145, 0.022);      // suapan nasi di atas sendok
+  gagang.scale.set(0.024, 0.18, 0.012); gagang.position.y = -0.028;             // ekor gagang menyembul di belakang genggaman
+  ujung.scale.set(0.046, 0.052, 0.014); ujung.position.y = -0.145;
+  isi.scale.set(0.032, 0.036, 0.024); isi.position.set(0, -0.145, 0.022);      // suapan nasi di atas sendok
   sendok.add(gagang, ujung, isi); sendok.position.y = -0.34; sendok.visible = false; m.tangan[0].siku.add(sendok);
   const bawaan = m.tangan[0].siku.getObjectByName('bawaan');
   p.makan = makanNpc(m, t, sendok, isi, bawaan);
@@ -2029,7 +2029,7 @@ function makanNpc(m, tipe, sendok, isi, bawaan) {
   const bawah = new THREE.Vector3(0, -1, 0), sumbuZ = new THREE.Vector3(0, 0, 1);
   const T = new THREE.Vector3(), d = new THREE.Vector3(), H = new THREE.Vector3(), n = new THREE.Vector3(), tekuk = new THREE.Vector3(), E = new THREE.Vector3();
   const P = new THREE.Vector3(), M = new THREE.Vector3(), dP = new THREE.Vector3(0.55, -0.8, -0.2).normalize(), dM = new THREE.Vector3(-0.45, 0.12, -0.88).normalize();
-  const qB = new THREE.Quaternion(), qS = new THREE.Quaternion();
+  const qB = new THREE.Quaternion(), qS = new THREE.Quaternion(), atas = new THREE.Vector3(), samping = new THREE.Vector3(), basis = new THREE.Matrix4();
   const mulus = (a, b, x) => { const u = Math.max(0, Math.min(1, (x - a) / (b - a))); return u * u * (3 - 2 * u); };
   let w = 0, waktu = 0;
   return function (dt, aktif, akarY) {
@@ -2064,7 +2064,11 @@ function makanNpc(m, tipe, sendok, isi, bawaan) {
     qS.setFromUnitVectors(bawah, H).premultiply(qB.invert());
     siku.quaternion.slerp(qS, w);
     qS.copy(bahu.quaternion).multiply(siku.quaternion).invert();
-    sendok.quaternion.setFromUnitVectors(bawah, d.applyQuaternion(qS));
+    // orientasi sendok dikunci: cekungan (sumbu +z lokal) selalu menghadap ke atas, jadi tidak pernah terbalik
+    atas.set(0, 1, 0).applyAxisAngle(sumbuZ, condong);
+    atas.addScaledVector(d, -atas.dot(d)).normalize();
+    d.negate(); samping.crossVectors(d, atas);
+    sendok.quaternion.setFromRotationMatrix(basis.makeBasis(samping, d, atas)).premultiply(qS);
     isi.visible = f > 0.14 && f < 0.54;
   };
 }
