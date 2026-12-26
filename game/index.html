@@ -23,7 +23,7 @@
   - RestoranGUI.joystick.setVisible(bool)
   - RestoranGUI.jump.isPressed() -> bool, RestoranGUI.jump.setVisible(bool)
   - RestoranGUI.aksi.tampil(label, posisi), .sembunyi(), .isPressed()   (posisi 'tengah' = tengah bawah layar, kosong = kanan bawah)
-  - RestoranGUI.pesan(teks, ms)  pesan singkat di tengah atas layar (default 2400 ms)
+  - RestoranGUI.pesan()  tidak menampilkan apa pun (semua notifikasi teks dimatikan)
   - RestoranGUI.menu.buka(), .tutup(), .toggle(), .terbuka()  menu profil (tombol pojok kanan atas), panel setengah layar di kanan
   - Tombol di menu profil (menu-tas, menu-build, menu-menu, menu-pekerja, menu-restoran, menu-upgrade): saat diklik,
     area panel menjadi milik tombol itu (div id halaman-<nama>). Tiap halaman = satu slot pekerjaan developer masing-masing:
@@ -78,7 +78,6 @@
   #layar { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; overflow: hidden; }
   #layar.putar { transform-origin: 0 0; transform: rotate(90deg) translateY(-100%); }
   #dunia { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-  #petunjuk { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); font-size: 13px; background: rgba(27,43,45,0.78); padding: 7px 14px; border-radius: 14px; pointer-events: none; transition: opacity 0.8s; white-space: nowrap; z-index: 5; }
   #muat { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: #1B2B2D; font-size: 15px; z-index: 20; transition: opacity 0.5s; }
   #muat.selesai { opacity: 0; pointer-events: none; }
 
@@ -276,27 +275,6 @@
     outline-offset: 4px;
   }
 
-  /* ---------- Pesan singkat ---------- */
-  #pesan {
-    position: fixed;
-    left: 50%;
-    top: 84px;
-    transform: translateX(-50%);
-    max-width: min(80vw, 420px);
-    padding: 9px 16px;
-    border-radius: 16px;
-    border: 1px solid var(--abu-garis);
-    background: rgba(27,43,45,0.84);
-    color: #E8E2D4;
-    font: 14px/1.4 system-ui, sans-serif;
-    text-align: center;
-    z-index: 1000;
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 0.25s ease;
-  }
-  #pesan.tampil { opacity: 1; }
-
   /* ---------- HUD (kiri atas): kas, hari, level, rating ---------- */
   #hud {
     position: fixed;
@@ -334,7 +312,7 @@
   #hud-info svg { width: 14px; height: 14px; }
 
   @media (prefers-reduced-motion: reduce) {
-    #jump-btn, #aksi-btn, #pesan, #profil-btn, #menu-backdrop, #menu-panel, .menu-opsi { transition: none; }
+    #jump-btn, #aksi-btn, #profil-btn, #menu-backdrop, #menu-panel, .menu-opsi { transition: none; }
     #hud-delta.muncul { animation: none; opacity: 1; }
   }
 </style>
@@ -342,7 +320,6 @@
 <body>
 <div id="layar">
 <canvas id="dunia"></canvas>
-<div id="petunjuk">Geser layar untuk memutar kamera</div>
 
 <div id="joystick-wrap" aria-label="Joystick">
   <div id="joystick-base"></div>
@@ -461,8 +438,6 @@
   </svg>
   <span id="aksi-label"></span>
 </button>
-
-<div id="pesan" role="status" aria-live="polite"></div>
 
 <div id="hud" role="status" aria-label="Status restoran">
   <div id="hud-kas">
@@ -634,10 +609,6 @@ aturLayar();
   aksiBtn.addEventListener("pointerup", function () { kirimAksi(false); });
   aksiBtn.addEventListener("pointerleave", function () { if (aksiDitekan) kirimAksi(false); });
   aksiBtn.addEventListener("pointercancel", function () { kirimAksi(false); });
-
-  // ---------- Pesan singkat ----------
-  var pesanEl = document.getElementById("pesan");
-  var pesanTimer = null;
 
   // ---------- HUD ----------
   var hudEl = document.getElementById("hud");
@@ -871,12 +842,7 @@ aturLayar();
     get: function () { return { kas: hud.kas, hari: hud.hari, level: hud.level, rating: hud.rating }; },
     setVisible: function (tampil) { hudEl.classList.toggle("hidden", !tampil); }
   };
-  window.RestoranGUI.pesan = function (teks, ms) {
-    pesanEl.textContent = teks;
-    pesanEl.classList.add("tampil");
-    clearTimeout(pesanTimer);
-    pesanTimer = setTimeout(function () { pesanEl.classList.remove("tampil"); }, ms || 2400);
-  };
+  window.RestoranGUI.pesan = function () {};   // notifikasi teks dimatikan (27 Des 2026); dibiarkan agar pemanggil lama tidak error
 })();
 
 /* ============================================================================
@@ -2844,7 +2810,7 @@ const NAV = (() => {
 })();
 window.RestoranNavigasi = { tujuan: NAV.tujuan };
 
-let akhir = performance.now(), petunjukSisa = 7;
+let akhir = performance.now();
 function loop(now) {
   const dt = Math.min(0.05, (now - akhir) / 1000); akhir = now;
   MAP.update(dt);
@@ -2853,7 +2819,6 @@ function loop(now) {
   NAV.update(dt);
   kamera(dt);
   MAP.restoran.setAtapTransparan(atapMenghalangi());
-  if (petunjukSisa > 0) { petunjukSisa -= dt; if (petunjukSisa <= 0) document.getElementById('petunjuk').style.opacity = 0; }
   renderer.render(scene, cam);
   requestAnimationFrame(loop);
 }
