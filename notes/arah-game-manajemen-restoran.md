@@ -148,3 +148,6 @@ Total 19 negara/wilayah, 222 menu. Catatan: kategori (makanan utama, camilan, mi
 
 ## Notifikasi teks dihapus (27 Des 2026)
 - Perintah Alwi: semua notifikasi teks di tengah atas layar dihapus (petunjuk kamera dan pesan singkat). Menggantikan aturan "pesan singkat" sebelumnya.
+
+## Meja makan dikosongkan (27 Des 2026)
+- Perintah Alwi: tidak ada barang statis di atas meja makan (piring, cangkir, vas bunga, taplak). Piring hanya muncul bersama hidangan yang diantar.
