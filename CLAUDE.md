@@ -72,3 +72,8 @@ File ini wajib dibaca dan dipatuhi setiap kali mengerjakan game di repo ini.
 ## 8. Bahasa
 - **Komentar kode**: bebas memakai bahasa yang paling nyaman untuk sesama Claude (boleh Inggris atau Indonesia).
 - **Teks UI di dalam game**: wajib Bahasa Indonesia dulu. Bahasa lain (termasuk untuk terjemahan) hanya ditambahkan setelah game jadi, atas permintaan user.
+
+## 9. Piring kotor dan animasi karakter player (perintah Alwi, 27 Des 2026)
+- Setelah pelanggan selesai makan, piring tetap di meja. Player mengambilnya lewat tombol "Ambil piring" atau dengan mengetuk piring.
+- Mengambil piring memakai animasi tangan. Jika piring di luar jangkauan, karakter mencondongkan badan atau berjalan memutari meja.
+- Saat berhenti berjalan, posisi kaki mengikuti langkah terakhir. Setelah diam 0,5 detik, kaki menyesuaikan pelan satu per satu (tidak bersamaan), dan tidak harus sejajar sempurna.
