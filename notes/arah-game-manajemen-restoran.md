@@ -102,3 +102,7 @@ Status: draft, belum final (perlu dikonfirmasi)
 - Dibuat: 2026-12-13
 - Diperbarui: 2026-12-23 (semua referensi `main.html` diganti dengan `index.html`, `main.html` sudah dihapus. Dicatat perubahan yang belum tercatat: tombol dan panel tas, pose lompat baru, membawa 1 piring wajib berjalan, jalur panah hanya saat membawa hidangan, float card dan ketuk, glow dihapus dari GUI, struktur file.)
 - Alur dan sistem di atas adalah draft, akan direvisi bersama.
+
+## Tombol "Menu" di panel Profil (26 Des 2026)
+- Perintah Alwi: tambah tombol baru bernama "Menu" di dalam panel Profil (di samping Tas dan Build). Untuk sekarang cukup tampilan saja, belum ada fungsi klik.
+- Alur game restoran akan dijelaskan Alwi menyusul; fungsi tombol Menu mengikuti penjelasan itu.
