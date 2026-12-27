@@ -237,3 +237,7 @@ Perintah Alwi: daftar menu di tombol Menu; yang belum di-unlock tampil abu-abu (
 ## Buku menu sebelum pesan (27 Des 2026)
 - Perintah Alwi: meja kosong punya buku menu. Pelanggan yang baru duduk menampilkan ikon buku; player mendekat lalu menekan "Buku menu".
 - Pelanggan mengambil buku, membuka dan melihat-lihat 4 sampai 10 detik (dihitung sejak buku terbuka, tidak termasuk saat mengambil), baru bisa diambil pesanannya. Buku hilang setelah pesanan ditentukan.
+
+## Desain ulang dapur (27 Des 2026)
+- Perintah Alwi: semua isi dan dekorasi dapur lama dihapus; diganti penggorengan, oven, dan meja dapur (meja potong, bukan meja panjang).
+- Posisi barang nantinya bisa diatur player, jadi tiap alat dibuat terpisah.
