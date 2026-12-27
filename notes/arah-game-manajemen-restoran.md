@@ -245,3 +245,4 @@ Perintah Alwi: daftar menu di tombol Menu; yang belum di-unlock tampil abu-abu (
 - Perintah Alwi (28 Des 2026): meja panjang dekat dapur untuk tempat kertas pesanan (rak, tumpukan kertas, penjepit, pena). Baru visual; belum ada interaksi ambil kertas.
 - Perintah Alwi (28 Des 2026, menggantikan "belum ada interaksi" di atas): kaca berdiri di atas meja tiket. Pesanan yang diambil menempel di kaca. Tombol "Ambil kertas" hanya muncul dari sisi dapur. Saat animasi, karakter diam: meraih kertas, membacanya dengan kertas miring ke depan dan kepala merunduk, baru tombol masak bisa muncul di dekat kompor.
 - Perintah Alwi (28 Des 2026, menggantikan alur tombol "Buku menu"): pelanggan yang sudah duduk membuka buku menunya sendiri, tanpa diberi manual. Ikon buku dan tombol "Buku menu" dihapus.
+- Perintah Alwi (28 Des 2026): tempat cuci piring di sebelah meja dapur (meja potong). Baru visual; belum ada interaksi mencuci.
