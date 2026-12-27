@@ -1343,7 +1343,7 @@ const RK = {
 };
 
 /* ---- meraih benda: badan condong seperlunya, lengan kanan dihitung (IK dua ruas) ke titik target ---- */
-const BAGIAN_RAIH = [rig.hipsL[0], rig.hipsL[1], rig.shoulders[0], rig.elbows[0]];
+const BAGIAN_RAIH = [rig.hipsL[0], rig.hipsL[1], rig.shoulders[0], rig.elbows[0], rig.neck];
 let asli = null;
 const pulihkan = () => { if (asli) { BAGIAN_RAIH.forEach((b, i) => b.quaternion.copy(asli[i])); asli = null; } };
 function raih(target, w) {                      // target: titik dunia, w: 0..1. Dipanggil setelah anim().
@@ -1372,6 +1372,7 @@ window.RestoranKarakter = {
   build() { return rig.root; },
   anim(dt, opsi) { pulihkan(); RK.anim(dt, opsi); },
   raih,
+  tunduk(sudut) { rig.neck.rotation.x += sudut; rig.root.updateMatrixWorld(true); },   // kepala merunduk; panggil setelah raih()
   // Pilih tema baju, contoh: setTema('merah')
   setTema,
   temaList: Object.keys(TEMA_BAJU),
@@ -2276,6 +2277,28 @@ function restoranKecil(g) {
     a.kotak(bilah, 0.22, 0.008, 0.055, -0.64, 0.98, 0.1).rotation.y = 0.35;          // bilah pisau
     a.kotak(gelap, 0.12, 0.025, 0.035, -0.48, 0.985, 0.04).rotation.y = 0.35;        // gagang pisau
   }
+  // 4. meja panjang tempat kertas pesanan: di dekat dapur, menghadap ruang makan, dengan rak dan tumpukan kertas
+  { const tx = -5.75, tz = Z0 + 3, panjang = 4.5;
+    const a2 = perabot('meja-tiket', tx, tz, panjang, 0.62, 1.0);
+    for (const dx of [-panjang / 2 + 0.16, panjang / 2 - 0.16]) for (const dz of [-0.24, 0.24]) a2.kotak(gelap, 0.08, 0.9, 0.08, dx, 0.42, dz);
+    a2.kotak(bajaTua, panjang - 0.3, 0.04, 0.5, 0, 0.24, 0);                          // rak bawah
+    a2.kotak(teal, panjang, 0.8, 0.56, 0, 0.5, 0);                                   // badan meja
+    a2.kotak(M.kayu, panjang + 0.08, 0.07, 0.66, 0, 0.94, 0);                        // papan atas
+    a2.kotak(kayuTerang, 0.9, 0.012, 0.3, -1.4, 0.985, 0.04);                        // alas kertas
+    for (let i = 0; i < 6; i++) a2.kotak(krem, 0.22, 0.004, 0.16, -1.4 + (i % 2) * 0.012, 0.99 + i * 0.004, 0.04 + (i % 3) * 0.004).rotation.y = (i % 3) * 0.05;   // tumpukan kertas pesanan
+    a2.kotak(ochre, 0.14, 0.003, 0.01, -1.4, 1.02, 0.1);                          // garis tulisan di kertas teratas
+    a2.kotak(bilah, 0.03, 0.2, 0.03, -0.7, 1.05, 0.12);                              // penjepit (klip) kertas
+    a2.pipa(bajaTua, 0.05, 0.12, -0.1, 0.98, 0.1);                                    // cangkir pena
+    a2.kotak(gelap, 0.02, 0.2, 0.02, -0.1, 1.08, 0.1).rotation.z = 0.4;              // pena
+    const kacaM = new THREE.MeshLambertMaterial({ color: 0xBFE3E8, transparent: true, opacity: 0.22, depthWrite: false });
+    a2.kotak(kacaM, panjang - 0.3, 0.7, 0.025, 0, 1.33, -0.2);                  // kaca berdiri di belakang meja
+    a2.kotak(bajaTua, panjang - 0.26, 0.03, 0.05, 0, 1.69, -0.2);                    // bingkai atas
+    a2.kotak(bajaTua, 0.04, 0.7, 0.05, -(panjang - 0.3) / 2, 1.33, -0.2);            // bingkai kiri
+    a2.kotak(bajaTua, 0.04, 0.7, 0.05, (panjang - 0.3) / 2, 1.33, -0.2);             // bingkai kanan
+    RES.tiket = { x: tx, z: tz };
+    for (let i = 0; i < 4; i++) a2.kotak(kayuTerang, 0.36, 0.02, 0.2, 1.0 + i * 0.04, 1.14 - i * 0.04, 0.18);   // rak kertas kosong di belakang
+  }
+
   RES.dapur = {
     kompor: { x: kompor.x, z: kompor.z, y: 1.0 },
     berdiri: { x: kompor.x, z: Z0 + 1.83 },
@@ -2407,6 +2430,7 @@ window.RestoranMap = {
   restoran: {                          // restoran kecil: meja dan kursi, pintu, atap
     get meja() { return RES.meja; }, pintu: RES.pintu, get perabot() { return RES.perabot; },
     get dapur() { return RES.dapur; },
+    get tiket() { return RES.tiket; },
     setAtapTransparan(t) { if (RES.matAtap) { RES.matAtap.opacity = t ? 0.12 : 1; RES.matAtap.depthWrite = !t; } },
   },
   npcs: NPC,                           // pejalan kaki: { x, z }
@@ -2446,6 +2470,7 @@ const rp = (n) => 'Rp' + n.toLocaleString('id-ID');
 const S = {
   kas: 0,
   bawa: { tiket: [], hidangan: [] },   // nomor meja
+  kaca: [],                        // nomor meja yang kertasnya menempel di kaca meja tiket
   dapur: { jobs: [] },             // { meja, sisa, siap, tungku, piring }
   meja: [],                        // { status, pelanggan, hidangan }
   pelanggan: [],
@@ -2736,16 +2761,88 @@ function mulai() {
     }
   }
 
+  /* ---- kertas pesanan di kaca meja tiket: ditempel saat pesanan diambil, diambil pemain (animasi) sebelum dimasak ---- */
+  const tiketMeja = MAP.restoran.tiket;
+  const kertasKaca = [];                                    // { meja, mesh }, sama urutannya dengan S.kaca
+  const KOTAK_KACA = new THREE.BoxGeometry(1, 1, 1);
+  const kkKertas = new THREE.MeshLambertMaterial({ color: 0xF2EDE0 }), kkGaris = new THREE.MeshLambertMaterial({ color: 0xD9A441 });
+  let ambilKertasAnim = null;
+  window.RestoranKertasSibuk = () => ambilKertasAnim !== null;   // dibaca oleh gerak pemain di luar blok ini
+  window.RestoranKertasUpdate = (dt) => animasiKertas(dt);
+  const slotKertas = (j) => new THREE.Vector3(tiketMeja.x - 1.5 + j * 1.0, 1.29, tiketMeja.z - 0.218);   // muka kaca sisi dapur
+  function buatKertas() {
+    const g2 = new THREE.Group();
+    const kertas = new THREE.Mesh(KOTAK_KACA, kkKertas); kertas.scale.set(0.3, 0.2, 0.006); g2.add(kertas);
+    for (let k = 0; k < 2; k++) { const garis = new THREE.Mesh(KOTAK_KACA, kkGaris); garis.scale.set(0.2, 0.012, 0.004); garis.position.set(0, 0.04 - k * 0.05, 0.004); g2.add(garis); }
+    g2.rotation.y = Math.PI;                                  // tulisan menghadap sisi dapur
+    return g2;
+  }
+  // kertas hanya bisa diambil dari sisi dapur (sisi kompor) di depan meja tiket
+  const diSisiDapur = () => { const q = game.player; return q.z < tiketMeja.z - 0.3 && q.z > tiketMeja.z - 1.3 && Math.abs(q.x - tiketMeja.x) < 2.35; };
+  function susunKaca() { kertasKaca.forEach((k, j) => k.mesh.position.copy(slotKertas(j))); }
+  function tempelKertas(i) {
+    const mesh = buatKertas(); mesh.position.copy(slotKertas(kertasKaca.length)); scene.add(mesh);
+    kertasKaca.push({ meja: i, mesh });
+  }
+  function ambilKertas() {
+    if (ambilKertasAnim || !kertasKaca.length || !diSisiDapur()) return;
+    if (S.bawa.tiket.length >= MAKS_BAWA) { GUI.pesan('Tangan penuh. Masak dulu.'); return; }
+    // ambil kertas yang paling dekat dengan pemain
+    let n = 0; kertasKaca.forEach((k, j) => { if (Math.abs(k.mesh.position.x - game.player.x) < Math.abs(kertasKaca[n].mesh.position.x - game.player.x)) n = j; });
+    const k = kertasKaca.splice(n, 1)[0]; S.kaca.splice(n, 1);
+    const P = window.RestoranPemainState.P;
+    ambilKertasAnim = { k, t: 0, dari: k.mesh.position.clone(), meja: k.meja, awal: { x: P.x, z: P.z },
+      kam: { yaw: game.kamera.yaw, pitch: game.kamera.pitch, jarak: game.kamera.jarak } };
+  }
+  // urutan: melangkah ke depan kertas, tangan kanan meraih, kertas dibawa ke depan wajah, dibaca, lalu masuk tiket
+  const MAJU = 0.35, RAIH = 0.6, ANGKAT = 0.6, BACA = 1.8;
+  const ease = (u) => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); };
+  function animasiKertas(dt) {
+    const a = ambilKertasAnim; if (!a) return;
+    a.t += dt;
+    const { P, pemain } = window.RestoranPemainState, KAR = window.RestoranKarakter;
+    // berdiri di depan kertas, sedikit digeser supaya kertas tepat di depan bahu kanan
+    const m = ease(a.t / MAJU);
+    P.x = a.awal.x + (a.dari.x + 0.17 - a.awal.x) * m; P.z = a.awal.z + (tiketMeja.z - 0.68 - a.awal.z) * m; P.kecepatan = 0;
+    let d = -P.hadap; d = Math.atan2(Math.sin(d), Math.cos(d));       // hadap 0 = menghadap kaca (+z)
+    P.hadap += d * Math.min(1, dt * 12);
+    pemain.position.set(P.x, P.y, P.z); pemain.rotation.y = P.hadap;
+    // kamera bergeser ke samping kanan pemain supaya tangan dan kertas terlihat
+    const K = game.kamera, c = Math.min(1, dt * 6);
+    let dy = -1.9 - K.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
+    K.yaw += dy * c; K.pitch += (0.3 - K.pitch) * c; K.jarak += (2.3 - K.jarak) * c;
+    const baca = new THREE.Vector3(P.x - 0.1, P.y + 1.3, P.z + 0.36);  // di depan dada, sedikit di bawah mata
+    const t1 = a.t - MAJU, t2 = t1 - RAIH, t3 = t2 - ANGKAT;
+    if (t1 < 0) return;
+    if (t2 < 0) {                                                 // tangan terulur ke kaca, kertas masih menempel
+      KAR.raih(a.dari, ease(t1 / RAIH));
+    } else {                                                      // kertas dipegang: ikut tangan ke depan wajah
+      const titik = a.dari.clone().lerp(baca, ease(t2 / ANGKAT));
+      if (t3 > 0) titik.y += Math.sin(t3 * 4) * 0.008;
+      KAR.raih(titik, 1);
+      KAR.tunduk(0.5 * ease(t2 / ANGKAT));                        // kepala merunduk ke kertas
+      KAR.pegangan.getWorldPosition(a.k.mesh.position);
+      a.k.mesh.position.y += 0.07;                                // dijepit di tepi bawah
+      a.k.mesh.rotation.x = 0.75 * ease(t2 / ANGKAT);              // miring ke depan, muka kertas menghadap mata
+    }
+    if (t3 >= BACA) {
+      scene.remove(a.k.mesh);
+      Object.assign(game.kamera, a.kam);                          // kamera kembali seperti semula
+      S.bawa.tiket.push(a.meja); tampilkanBawaan();
+      GUI.pesan('Kertas meja ' + (a.meja + 1) + ' sudah dibaca. Masak di kompor.');
+      ambilKertasAnim = null;
+    }
+  }
+  INT.daftar({ id: 'kertas', x: tiketMeja.x, z: tiketMeja.z - 0.7, radius: 2.5, label: 'Ambil kertas', aktif: () => !ambilKertasAnim && kertasKaca.length > 0 && diSisiDapur(), aksi: ambilKertas });
+
   /* ---- titik interaksi: meja dan dapur ---- */
   function ambilPesanan(i) {                        // dipanggil saat float card atau pelanggan diketuk
     const ms = S.meja[i];
     if (ms.status !== 'menunggu_pesan') return;
     if (Math.hypot(game.player.x - meja[i].x, game.player.z - meja[i].z) > 2.6) { GUI.pesan('Dekati meja ' + (i + 1) + ' dulu.'); return; }
-    if (S.bawa.tiket.length >= MAKS_BAWA) { GUI.pesan('Tiket penuh. Bawa ke dapur dulu.'); return; }
-    S.bawa.tiket.push(i); ms.status = 'menunggu_hidangan';
-    const n = S.bawa.tiket.length;
-    GUI.pesan('Pesanan meja ' + (i + 1) + ': ' + MENU.nama + '.' + (n > 1 ? ' Membawa ' + n + ' pesanan.' : ' Bawa ke dapur.'));
-    tampilkanBawaan();
+    if (S.kaca.length >= MAKS_BAWA) { GUI.pesan('Kaca penuh. Ambil kertas dulu di meja tiket.'); return; }
+    S.kaca.push(i); ms.status = 'menunggu_hidangan'; tempelKertas(i);
+    GUI.pesan('Pesanan meja ' + (i + 1) + ': ' + MENU.nama + ' ditempel di kaca meja tiket.');
   }
   const daftarNama = (arr) => arr.map((i) => i + 1).join(' dan ');
   function antarHidangan(i) {                       // dipanggil saat float card "Antar hidangan" atau pelanggannya diketuk
@@ -2908,6 +3005,7 @@ MAP.build(scene);
 const pemain = KAR.build();
 scene.add(pemain);
 const P = { x: MAP.spawn.x, y: 0, z: MAP.spawn.z, vy: 0, tanah: true, hadap: 0, kecepatan: 0 };
+window.RestoranPemainState = { P, pemain };   // dibaca animasi kertas di dalam mulai()
 
 function ukuran() {
   aturLayar();
@@ -3103,7 +3201,7 @@ function langkah(dt) {
   let dx = fx * my + rx * mx, dz = fz * my + rz * mx;
   const auto = arahTugas(dt, mag);
   if (auto) { dx = auto[0]; dz = auto[1]; mag = auto[2]; }
-  else if (tugas) mag = 0;                                  // sedang meraih: diam di tempat
+  else if (tugas || (window.RestoranKertasSibuk && window.RestoranKertasSibuk())) mag = 0;               // sedang meraih atau membaca kertas: diam di tempat
   const piring = bawaSatuPiring();                         // membawa satu piring: wajib berjalan, tidak boleh berlari
   const lari = !piring && !tugas && (mag > 0.88 || tombol.has('ShiftLeft') || tombol.has('ShiftRight'));
   const target = mag < 0.05 ? 0 : (lari ? LARI : JALAN) * Math.max(0.4, Math.min(1, mag));
@@ -3116,7 +3214,7 @@ function langkah(dt) {
   }
   // lompat
   const lompat = GUI.jump.isPressed() || tombol.has('Space');
-  if (lompat && !tugas && !sebelumLompat && P.tanah) { P.vy = LONCAT; P.tanah = false; }
+  if (lompat && !tugas && !(window.RestoranKertasSibuk && window.RestoranKertasSibuk()) && !sebelumLompat && P.tanah) { P.vy = LONCAT; P.tanah = false; }
   sebelumLompat = lompat;
   P.vy -= GRAV * dt; P.y += P.vy * dt;
   selesaikanTabrakan();
@@ -3127,6 +3225,7 @@ function langkah(dt) {
   pemain.rotation.y = P.hadap;
   KAR.anim(dt, { moving: P.kecepatan > 0.4 && P.tanah, run: !piring && P.kecepatan > (JALAN + LARI) / 2, air: !P.tanah, vy: P.vy, piring });
   animasiAmbil(dt);
+  if (window.RestoranKertasUpdate) window.RestoranKertasUpdate(dt);
 }
 
 function kamera(dt) {
