@@ -242,3 +242,4 @@ Perintah Alwi: daftar menu di tombol Menu; yang belum di-unlock tampil abu-abu (
 - Perintah Alwi: semua isi dan dekorasi dapur lama dihapus; diganti penggorengan, oven, dan meja dapur (meja potong, bukan meja panjang).
 - Posisi barang nantinya bisa diatur player, jadi tiap alat dibuat terpisah.
 - Perintah Alwi: penggorengan dibuat lebih besar berisi dua wajan (kiri dan kanan), jadi memasak paling banyak 2 sekaligus. Meja dapur punya lemari kecil di bawahnya.
+- Perintah Alwi (28 Des 2026): meja panjang dekat dapur untuk tempat kertas pesanan (rak, tumpukan kertas, penjepit, pena). Baru visual; belum ada interaksi ambil kertas.
