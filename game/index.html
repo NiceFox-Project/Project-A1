@@ -46,7 +46,7 @@
   - RestoranMap.build(scene), bounds, spawn, lot, colliders, groundAt(x, z), clamp(pos), update(dt)
   - RestoranMap.vehicles, npcs
   - RestoranMap.restoran.meja / pintu / dapur / setAtapTransparan(bool)
-  - RestoranMap.buatPelanggan(tipe?) -> { root, tipe, pose(dt, { jalan, duduk, makan, kecepatan, lantai }) }
+  - RestoranMap.buatPelanggan(tipe?) -> { root, tipe, pose(dt, { jalan, duduk, makan, baca, kecepatan, lantai }) }
   - Satuan 1 unit = 1 meter. Arah: +x timur, -z utara. Event window: "restoran:map-siap"
 
   SISTEM
@@ -2008,7 +2008,8 @@ function buatPelanggan(tipe) {
     m.kaki[1].pinggul.rotation.z = lerp(-a, 1.55);
     m.kaki[0].sendi.rotation.z = lerp(-Math.max(0, cf) * 0.75 * ayun, -1.55);
     m.kaki[1].sendi.rotation.z = lerp(-Math.max(0, -cf) * 0.75 * ayun, -1.55);
-    m.tangan[0].bahu.rotation.set(0, 0, 0); m.tangan[0].sendi.rotation.set(0, 0, 0); m.torso.rotation.z = 0; m.kepala.rotation.z = 0;
+    for (const tg of m.tangan) { tg.bahu.rotation.set(0, 0, 0); tg.sendi.rotation.set(0, 0, 0); }
+    m.torso.rotation.z = 0; m.kepala.rotation.set(0, 0, 0);
     m.tangan[0].bahu.rotation.z = lerp(-a * 0.7, 0.7);            // duduk: lengan di depan, bertumpu di meja
     m.tangan[1].bahu.rotation.z = lerp(a * 0.7, 0.7);
     m.tangan[0].sendi.rotation.z = lerp(0.2 + Math.max(0, -sf) * 0.35 * ayun, 0.6);
@@ -2017,6 +2018,17 @@ function buatPelanggan(tipe) {
     const naik = 0.045 * (1 - Math.abs(sf)) * ayun;               // badan naik turun tipis saat berjalan
     p.root.position.y = lerp(lantai + naik, 0.575 - 0.82 * m.sk);  // duduk: pangkal paha setinggi dudukan kursi
     p.makan(dt, !!o.makan, p.root.position.y);
+    if (o.baca != null) {                                   // membaca buku menu: meraih, memegang dua tangan, melihat-lihat
+      const t = o.baca, w = Math.min(1, t / 0.3), raih = Math.sin(Math.PI * Math.min(1, t / 0.8));
+      m.tangan.forEach((tg, i) => {
+        tg.bahu.rotation.z += (0.55 + 0.65 * raih - tg.bahu.rotation.z) * w;
+        tg.sendi.rotation.z += (1.35 - 1.1 * raih - tg.sendi.rotation.z) * w;
+        tg.bahu.rotation.y = (i ? -0.3 : 0.3) * w;
+      });
+      m.torso.rotation.z = -0.32 * raih;
+      m.kepala.rotation.z = -0.24 * w;
+      m.kepala.rotation.y = Math.sin(t * 2.1) * 0.2 * w;   // mata menyusuri halaman kiri dan kanan
+    }
   };
   p.pose(0, {});
   return p;
@@ -2504,6 +2516,69 @@ function mulai() {
     const m = new THREE.Mesh(GEO.asap, asap.clone()); m.visible = false; scene.add(m); return { m, fase: i / 2 };
   }));
 
+  /* ---- buku menu: tertutup di meja kosong, diambil dan dibaca pelanggan, hilang setelah pesanan ditentukan ---- */
+  const BACA_MIN = 4, BACA_MAKS = 10, BUKA_SELESAI = 1.1;   // detik; lama membaca dihitung sejak buku sudah terbuka
+  const sampul = bahan(0xB5532F);
+  function buatBuku() {
+    const root = new THREE.Group();
+    const kotak = (induk, mat, sx, sy, sz, x, y, z) => { const o = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), mat); o.position.set(x, y, z); induk.add(o); return o; };
+    const sisi = (arah) => {                                // separuh buku, berengsel di punggung (sumbu x)
+      const g = new THREE.Group(); root.add(g);
+      kotak(g, sampul, 0.26, 0.014, 0.19, 0, 0, arah * 0.095);
+      kotak(g, MK.kertas, 0.235, 0.012, 0.17, 0, 0.012, arah * 0.09);
+      for (const x of [-0.06, 0, 0.06]) kotak(g, MK.garis, 0.014, 0.003, 0.12, x, 0.019, arah * 0.09);
+      kotak(g, MK.garis, 0.1, 0.003, 0.06, 0, -0.008, arah * 0.095);   // hiasan sampul
+      return g;
+    };
+    const kanan = sisi(1), kiri = sisi(-1), lembar = new THREE.Group();
+    kotak(lembar, MK.kertas, 0.23, 0.003, 0.165, 0, 0.024, 0.085); root.add(lembar);
+    scene.add(root);
+    return { root, kiri, kanan, lembar };
+  }
+  function aturBuku(b, buka) {                              // 0 = tertutup, 1 = terbuka
+    b.kanan.rotation.x = -0.28 * buka;
+    b.kiri.rotation.x = Math.PI * (1 - buka) + 0.28 * buka;
+    b.kiri.position.y = 0.032 * (1 - buka);
+    b.lembar.visible = false;
+  }
+  const BUKU = meja.map(() => buatBuku());
+  const mulus = (x) => { const u = Math.max(0, Math.min(1, x)); return u * u * (3 - 2 * u); };
+  const poros = new THREE.Vector3(0, 1, 0), miring = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), 0.75);
+  const qMeja = new THREE.Quaternion().setFromAxisAngle(poros, Math.PI / 2), qPegang = new THREE.Quaternion(), pPegang = new THREE.Vector3();
+  function perbaruiBuku() {
+    for (let i = 0; i < meja.length; i++) {
+      const ms = S.meja[i], b = BUKU[i], c = ms.pelanggan;
+      b.root.visible = ms.status === 'kosong' || ms.status === 'masuk' || ms.status === 'menunggu_buku' || ms.status === 'membaca';
+      b.root.position.set(meja[i].x, 0.778, meja[i].z); b.root.quaternion.copy(qMeja); aturBuku(b, 0);
+      if (ms.status !== 'membaca') continue;
+      const t = c.baca, pindah = mulus((t - 0.3) / 0.5), buka = mulus((t - 0.75) / 0.35) * mulus((c.lamaBaca - t) / 0.3);
+      pPegang.set(c.x + Math.cos(c.yaw) * 0.45, 1.1, c.z - Math.sin(c.yaw) * 0.45);
+      qPegang.setFromAxisAngle(poros, c.yaw).multiply(miring);
+      b.root.position.lerp(pPegang, pindah); b.root.quaternion.slerp(qPegang, pindah);
+      aturBuku(b, buka);
+      const f = ((t - 1.2) % 1.1) / 0.45;                   // membalik halaman sesekali
+      if (t > 1.2 && f < 1 && c.lamaBaca - t > 0.5) { b.lembar.visible = true; b.lembar.rotation.x = -0.28 - mulus(f) * (Math.PI - 0.56); }
+    }
+  }
+  const ikonBuku = (() => {
+    const cv = document.createElement('canvas'); cv.width = cv.height = 144;
+    const c = cv.getContext('2d');
+    c.fillStyle = 'rgba(27,43,45,0.94)'; c.strokeStyle = '#D9A441'; c.lineWidth = 5; c.lineJoin = c.lineCap = 'round';
+    c.beginPath(); c.arc(72, 64, 56, 0, Math.PI * 2); c.fill(); c.stroke();
+    c.beginPath(); c.moveTo(60, 117); c.lineTo(72, 138); c.lineTo(84, 117); c.stroke();
+    c.strokeStyle = '#E8E2D4';
+    c.beginPath(); c.moveTo(72, 48); c.quadraticCurveTo(56, 36, 36, 42); c.lineTo(36, 86); c.quadraticCurveTo(56, 80, 72, 92);
+    c.quadraticCurveTo(88, 80, 108, 86); c.lineTo(108, 42); c.quadraticCurveTo(88, 36, 72, 48); c.lineTo(72, 92); c.stroke();
+    const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; return tx;
+  })();
+  function beriBuku(i) {                                    // tombol "Buku menu" atau ketuk pelanggan / ikonnya
+    const ms = S.meja[i];
+    if (ms.status !== 'menunggu_buku' || Math.hypot(game.player.x - meja[i].x, game.player.z - meja[i].z) > 2.6) return;
+    ms.status = 'membaca'; ms.pelanggan.baca = 0;
+    ms.pelanggan.lamaBaca = BUKA_SELESAI + BACA_MIN + Math.random() * (BACA_MAKS - BACA_MIN);
+  }
+  meja.forEach((mj, i) => INT.daftar({ id: 'buku' + i, x: mj.x, z: mj.z, radius: 2.3, label: 'Buku menu', aktif: () => S.meja[i].status === 'menunggu_buku', aksi: () => beriBuku(i) }));
+
   /* ---- pelanggan ---- */
   const dalamRestoran = (x, z) => x > -9.2 && x < 9.2 && z > -26.7 && z < -15.3;
   let idPelanggan = 0;
@@ -2533,8 +2608,8 @@ function mulai() {
     c.id = 'plg' + (++idPelanggan);
     INT.daftarSentuh({
       id: c.id, objek: () => [c.p.root, c.hit],
-      aktif: () => c.state === 'duduk' && (S.meja[c.mi].status === 'menunggu_pesan' || (S.meja[c.mi].status === 'menunggu_hidangan' && S.bawa.hidangan.includes(c.mi))),
-      aksi: () => { if (S.meja[c.mi].status === 'menunggu_pesan') ambilPesanan(c.mi); else antarHidangan(c.mi); },
+      aktif: () => c.state === 'duduk' && (S.meja[c.mi].status === 'menunggu_buku' || S.meja[c.mi].status === 'menunggu_pesan' || (S.meja[c.mi].status === 'menunggu_hidangan' && S.bawa.hidangan.includes(c.mi))),
+      aksi: () => { const st = S.meja[c.mi].status; if (st === 'menunggu_buku') beriBuku(c.mi); else if (st === 'menunggu_pesan') ambilPesanan(c.mi); else antarHidangan(c.mi); },
     });
     S.meja[mi].status = 'masuk'; S.meja[mi].pelanggan = c;
     S.pelanggan.push(c);
@@ -2586,10 +2661,11 @@ function mulai() {
       let jalan = false, duduk = false;
       if (c.state === 'masuk') {
         jalan = true;
-        if (ikuti(c, dt)) { c.state = 'duduk'; m.status = 'menunggu_pesan'; }
+        if (ikuti(c, dt)) { c.state = 'duduk'; m.status = 'menunggu_buku'; }
       } else if (c.state === 'duduk') {
         duduk = true;
         let dy = Math.atan2(-k.hadap, 0) - c.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); c.yaw += dy * Math.min(1, dt * 6);   // menghadap meja
+        if (m.status === 'membaca') { c.baca += dt; if (c.baca >= c.lamaBaca) m.status = 'menunggu_pesan'; }   // pilihan sudah ditentukan
         if (m.status === 'makan') {
           c.tmr -= dt;
           if (m.hidangan) {                                  // nasi di piring berkurang selama dimakan
@@ -2608,16 +2684,17 @@ function mulai() {
       }
       c.p.root.position.x = c.x; c.p.root.position.z = c.z; c.p.root.rotation.y = c.yaw;
       const lantai = dalamRestoran(c.x, c.z) ? 0.08 : MAP.groundAt(c.x, c.z);
-      c.p.pose(dt, { jalan, duduk, makan: c.state === 'duduk' && m.status === 'makan', kecepatan: KEC, lantai });
+      c.p.pose(dt, { jalan, duduk, makan: c.state === 'duduk' && m.status === 'makan', baca: m.status === 'membaca' ? c.baca : null, kecepatan: KEC, lantai });
       // float card di atas kepala: "Ambil pesanan" atau "Antar hidangan" (bisa diketuk), atau "Menunggu hidangan" (hanya penanda)
-      const tampil = c.state === 'duduk' && (m.status === 'menunggu_pesan' || m.status === 'menunggu_hidangan');
+      const perluBuku = m.status === 'menunggu_buku';
+      const tampil = c.state === 'duduk' && (perluBuku || m.status === 'menunggu_pesan' || m.status === 'menunggu_hidangan');
       c.penanda.visible = tampil;
       if (tampil) {
-        const pesan = m.status === 'menunggu_pesan', antar = m.status === 'menunggu_hidangan' && S.bawa.hidangan.includes(c.mi), minta = pesan || antar, dekat = Math.hypot(game.player.x - meja[c.mi].x, game.player.z - meja[c.mi].z) <= 2.6;
+        const pesan = m.status === 'menunggu_pesan', antar = m.status === 'menunggu_hidangan' && S.bawa.hidangan.includes(c.mi), minta = perluBuku || pesan || antar, dekat = Math.hypot(game.player.x - meja[c.mi].x, game.player.z - meja[c.mi].z) <= 2.6;
         const y = 2.2 + Math.sin(waktu * 2.5 + c.fase) * 0.04, denyut = minta && dekat ? 1 + Math.sin(waktu * 6) * 0.05 : 1;
-        c.penanda.material.map = pesan ? KARTU.pesan : antar ? KARTU.antar : KARTU.tunggu;
+        c.penanda.material.map = perluBuku ? ikonBuku : pesan ? KARTU.pesan : antar ? KARTU.antar : KARTU.tunggu;
         c.penanda.material.opacity = minta && !dekat ? 0.82 : 1;
-        c.penanda.scale.set(KARTU_W * denyut, KARTU_H * denyut, 1);
+        if (perluBuku) c.penanda.scale.set(0.55 * denyut, 0.55 * denyut, 1); else c.penanda.scale.set(KARTU_W * denyut, KARTU_H * denyut, 1);
         c.penanda.position.set(c.x, y, c.z);
         c.hit.position.set(c.x, y, c.z);
       }
@@ -2739,6 +2816,7 @@ function mulai() {
       if (S.timerDatang <= 0) { datang(); S.timerDatang = JEDA_DATANG[0] + Math.random() * (JEDA_DATANG[1] - JEDA_DATANG[0]); }
     }
     perbaruiPelanggan(dt, waktu);
+    perbaruiBuku();
     // dapur: tiap pesanan dimasak sendiri-sendiri di tungkunya
     for (const j of sedangMasak()) {
       j.sisa -= dt;
