@@ -233,3 +233,7 @@ PNG transparan per kelompok ada di gambar-menu/aset/ (daftar.json memetakan file
 
 ## Halaman Menu (27 Des 2026)
 Perintah Alwi: daftar menu di tombol Menu; yang belum di-unlock tampil abu-abu (siluet). Sementara hanya Nasi goreng yang terbuka; cara unlock menu lain belum ditentukan.
+
+## Buku menu sebelum pesan (27 Des 2026)
+- Perintah Alwi: meja kosong punya buku menu. Pelanggan yang baru duduk menampilkan ikon buku; player mendekat lalu menekan "Buku menu".
+- Pelanggan mengambil buku, membuka dan melihat-lihat 2 sampai 6 detik, baru bisa diambil pesanannya. Buku hilang setelah pesanan ditentukan.
