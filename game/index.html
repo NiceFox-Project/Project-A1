@@ -2608,7 +2608,7 @@ function mulai() {
   function perbaruiBuku() {
     for (let i = 0; i < meja.length; i++) {
       const ms = S.meja[i], b = BUKU[i], c = ms.pelanggan;
-      b.root.visible = ms.status === 'kosong' || ms.status === 'masuk' || ms.status === 'menunggu_buku' || ms.status === 'membaca';
+      b.root.visible = ms.status === 'kosong' || ms.status === 'masuk' || ms.status === 'membaca';
       b.root.position.set(meja[i].x, 0.778, meja[i].z); b.root.quaternion.copy(qMeja); aturBuku(b, 0);
       if (ms.status !== 'membaca') continue;
       const t = c.baca, pindah = mulus((t - 0.3) / 0.5), buka = mulus((t - 0.75) / 0.35) * mulus((c.lamaBaca - t) / 0.3);
@@ -2620,24 +2620,10 @@ function mulai() {
       if (t > 1.2 && f < 1 && c.lamaBaca - t > 0.5) { b.lembar.visible = true; b.lembar.rotation.x = -0.28 - mulus(f) * (Math.PI - 0.56); }
     }
   }
-  const ikonBuku = (() => {
-    const cv = document.createElement('canvas'); cv.width = cv.height = 144;
-    const c = cv.getContext('2d');
-    c.fillStyle = 'rgba(27,43,45,0.94)'; c.strokeStyle = '#D9A441'; c.lineWidth = 5; c.lineJoin = c.lineCap = 'round';
-    c.beginPath(); c.arc(72, 64, 56, 0, Math.PI * 2); c.fill(); c.stroke();
-    c.beginPath(); c.moveTo(60, 117); c.lineTo(72, 138); c.lineTo(84, 117); c.stroke();
-    c.strokeStyle = '#E8E2D4';
-    c.beginPath(); c.moveTo(72, 48); c.quadraticCurveTo(56, 36, 36, 42); c.lineTo(36, 86); c.quadraticCurveTo(56, 80, 72, 92);
-    c.quadraticCurveTo(88, 80, 108, 86); c.lineTo(108, 42); c.quadraticCurveTo(88, 36, 72, 48); c.lineTo(72, 92); c.stroke();
-    const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; return tx;
-  })();
-  function beriBuku(i) {                                    // tombol "Buku menu" atau ketuk pelanggan / ikonnya
-    const ms = S.meja[i];
-    if (ms.status !== 'menunggu_buku' || Math.hypot(game.player.x - meja[i].x, game.player.z - meja[i].z) > 2.6) return;
+  function mulaiBaca(ms) {                                  // pelanggan yang baru duduk membuka buku menunya sendiri
     ms.status = 'membaca'; ms.pelanggan.baca = 0;
     ms.pelanggan.lamaBaca = BUKA_SELESAI + BACA_MIN + Math.random() * (BACA_MAKS - BACA_MIN);
   }
-  meja.forEach((mj, i) => INT.daftar({ id: 'buku' + i, x: mj.x, z: mj.z, radius: 2.3, label: 'Buku menu', aktif: () => S.meja[i].status === 'menunggu_buku', aksi: () => beriBuku(i) }));
 
   /* ---- pelanggan ---- */
   const dalamRestoran = (x, z) => x > -9.2 && x < 9.2 && z > -26.7 && z < -15.3;
@@ -2668,8 +2654,8 @@ function mulai() {
     c.id = 'plg' + (++idPelanggan);
     INT.daftarSentuh({
       id: c.id, objek: () => [c.p.root, c.hit],
-      aktif: () => c.state === 'duduk' && (S.meja[c.mi].status === 'menunggu_buku' || S.meja[c.mi].status === 'menunggu_pesan' || (S.meja[c.mi].status === 'menunggu_hidangan' && S.bawa.hidangan.includes(c.mi))),
-      aksi: () => { const st = S.meja[c.mi].status; if (st === 'menunggu_buku') beriBuku(c.mi); else if (st === 'menunggu_pesan') ambilPesanan(c.mi); else antarHidangan(c.mi); },
+      aktif: () => c.state === 'duduk' && (S.meja[c.mi].status === 'menunggu_pesan' || (S.meja[c.mi].status === 'menunggu_hidangan' && S.bawa.hidangan.includes(c.mi))),
+      aksi: () => { const st = S.meja[c.mi].status; if (st === 'menunggu_pesan') ambilPesanan(c.mi); else antarHidangan(c.mi); },
     });
     S.meja[mi].status = 'masuk'; S.meja[mi].pelanggan = c;
     S.pelanggan.push(c);
@@ -2721,7 +2707,7 @@ function mulai() {
       let jalan = false, duduk = false;
       if (c.state === 'masuk') {
         jalan = true;
-        if (ikuti(c, dt)) { c.state = 'duduk'; m.status = 'menunggu_buku'; }
+        if (ikuti(c, dt)) { c.state = 'duduk'; mulaiBaca(m); }
       } else if (c.state === 'duduk') {
         duduk = true;
         let dy = Math.atan2(-k.hadap, 0) - c.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); c.yaw += dy * Math.min(1, dt * 6);   // menghadap meja
@@ -2746,15 +2732,14 @@ function mulai() {
       const lantai = dalamRestoran(c.x, c.z) ? 0.08 : MAP.groundAt(c.x, c.z);
       c.p.pose(dt, { jalan, duduk, makan: c.state === 'duduk' && m.status === 'makan', baca: m.status === 'membaca' ? c.baca : null, kecepatan: KEC, lantai });
       // float card di atas kepala: "Ambil pesanan" atau "Antar hidangan" (bisa diketuk), atau "Menunggu hidangan" (hanya penanda)
-      const perluBuku = m.status === 'menunggu_buku';
-      const tampil = c.state === 'duduk' && (perluBuku || m.status === 'menunggu_pesan' || m.status === 'menunggu_hidangan');
+      const tampil = c.state === 'duduk' && (m.status === 'menunggu_pesan' || m.status === 'menunggu_hidangan');
       c.penanda.visible = tampil;
       if (tampil) {
-        const pesan = m.status === 'menunggu_pesan', antar = m.status === 'menunggu_hidangan' && S.bawa.hidangan.includes(c.mi), minta = perluBuku || pesan || antar, dekat = Math.hypot(game.player.x - meja[c.mi].x, game.player.z - meja[c.mi].z) <= 2.6;
+        const pesan = m.status === 'menunggu_pesan', antar = m.status === 'menunggu_hidangan' && S.bawa.hidangan.includes(c.mi), minta = pesan || antar, dekat = Math.hypot(game.player.x - meja[c.mi].x, game.player.z - meja[c.mi].z) <= 2.6;
         const y = 2.2 + Math.sin(waktu * 2.5 + c.fase) * 0.04, denyut = minta && dekat ? 1 + Math.sin(waktu * 6) * 0.05 : 1;
-        c.penanda.material.map = perluBuku ? ikonBuku : pesan ? KARTU.pesan : antar ? KARTU.antar : KARTU.tunggu;
+        c.penanda.material.map = pesan ? KARTU.pesan : antar ? KARTU.antar : KARTU.tunggu;
         c.penanda.material.opacity = minta && !dekat ? 0.82 : 1;
-        if (perluBuku) c.penanda.scale.set(0.55 * denyut, 0.55 * denyut, 1); else c.penanda.scale.set(KARTU_W * denyut, KARTU_H * denyut, 1);
+        c.penanda.scale.set(KARTU_W * denyut, KARTU_H * denyut, 1);
         c.penanda.position.set(c.x, y, c.z);
         c.hit.position.set(c.x, y, c.z);
       }
