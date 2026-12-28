@@ -3125,6 +3125,11 @@ function mulai() {
     GUI.pesan(sisa ? 'Selamat menikmati. Masih membawa ' + sisa + ' hidangan.' : 'Selamat menikmati.');
     tampilkanBawaan();
   }
+  // tombol "Ambil pesanan" dan "Antar hidangan" di tiap meja (selain float card yang bisa diketuk)
+  meja.forEach((m, i) => {
+    INT.daftar({ id: 'pesan' + i, x: m.x, z: m.z, radius: 2.5, label: 'Ambil pesanan', aktif: () => S.meja[i].status === 'menunggu_pesan', aksi: () => ambilPesanan(i) });
+    INT.daftar({ id: 'antar' + i, x: m.x, z: m.z, radius: 2.5, label: 'Antar hidangan', aktif: () => S.meja[i].status === 'menunggu_hidangan' && S.bawa.hidangan.includes(i), aksi: () => antarHidangan(i) });
+  });
   // dapur: satu titik di tengah lorong dapur, mencakup kompor dan pembatas tempat hidangan siap
   const jobs = () => S.dapur.jobs;
   const sedangMasak = () => jobs().filter((j) => !j.siap);
