@@ -25,7 +25,7 @@
   - RestoranGUI.aksi.tampil(label, posisi), .sembunyi(), .isPressed()   (posisi 'tengah' = tengah bawah layar, kosong = kanan bawah)
   - RestoranGUI.pesan()  tidak menampilkan apa pun (semua notifikasi teks dimatikan)
   - RestoranGUI.menu.buka(), .tutup(), .toggle(), .terbuka()  menu profil (tombol pojok kanan atas), panel setengah layar di kanan
-  - Tombol di menu profil (menu-tas, menu-build, menu-menu, menu-pekerja, menu-restoran, menu-upgrade): saat diklik,
+  - Tombol di menu profil (menu-tas, menu-build, menu-menu, menu-pekerja, menu-restoran, menu-upgrade, menu-skill): saat diklik,
     area panel menjadi milik tombol itu (div id halaman-<nama>). Tiap halaman = satu slot pekerjaan developer masing-masing:
     isi di dalam halaman-nya, dengarkan event "restoran:halaman" (detail: { nama }, null = daftar tombol).
   - RestoranMenu.unlock(nama), .terbuka(nama)  halaman Menu: 646 masakan per negara; yang belum di-unlock tampil siluet abu-abu.
@@ -448,6 +448,14 @@
       </svg>
       <span>Upgrade</span>
     </button>
+    <button id="menu-skill" class="menu-opsi" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M8 3h8l-2.5 6" /><path d="M8 3l2.5 6" />
+      <circle cx="12" cy="15" r="6" />
+      <path d="M12 12.5v5M9.5 15h5" />
+      </svg>
+      <span>Skill</span>
+    </button>
   </div>
   <div id="halaman-tas" class="menu-halaman hidden">
     <div id="tas-grid"></div>
@@ -468,6 +476,9 @@
   </div>
   <div id="halaman-restoran" class="menu-halaman hidden">
     <p class="menu-teks">button click restoran</p>
+  </div>
+  <div id="halaman-skill" class="menu-halaman hidden">
+    <p class="menu-teks">button click skill</p>
   </div>
   <div id="halaman-upgrade" class="menu-halaman hidden">
     <div id="upgrade-tab" class="geser-samping" role="tablist">
@@ -933,7 +944,7 @@ aturLayar();
   var menuTerbuka = false;
 
   // Halaman: null = daftar tombol; selain itu area panel menjadi milik tombol tersebut.
-  var JUDUL = { tas: "Tas", build: "Build", menu: "Menu", pekerja: "Pekerja", restoran: "Restoran", upgrade: "Upgrade" };
+  var JUDUL = { tas: "Tas", build: "Build", menu: "Menu", pekerja: "Pekerja", restoran: "Restoran", upgrade: "Upgrade", skill: "Skill" };
   var menuGrid = document.getElementById("menu-grid");
   var menuJudul = document.getElementById("menu-judul");
   var menuKembali = document.getElementById("menu-kembali");
