@@ -862,13 +862,39 @@ aturLayar();
     }));
   }
 
-  aksiBtn.addEventListener("pointerdown", function (e) {
-    e.preventDefault();
-    kirimAksi(true);
-  });
-  aksiBtn.addEventListener("pointerup", function () { kirimAksi(false); });
-  aksiBtn.addEventListener("pointerleave", function () { if (aksiDitekan) kirimAksi(false); });
-  aksiBtn.addEventListener("pointercancel", function () { kirimAksi(false); });
+  /* Anti salah pencet: aksi baru jalan saat jari DILEPAS, hanya jika jari tidak bergeser.
+     Kalau digeser, tombol batal dan geserannya diteruskan ke kamera. Tombol yang baru muncul diabaikan sebentar. */
+  var GESER_MAKS = 10, JEDA_MUNCUL = 350, LAMA_MAKS = 600;
+  function ketukAman(btn, aksi, munculSejak) {
+    var jari = null;
+    function titik(e) { var k = window.RestoranGUI && window.RestoranGUI.konversi; return k ? k(e.clientX, e.clientY) : [e.clientX, e.clientY]; }
+    function selesai() { jari = null; btn.classList.remove("ditekan"); }
+    btn.addEventListener("pointerdown", function (e) {
+      e.preventDefault(); e.stopPropagation();
+      if (jari) return;
+      var q = titik(e), t = performance.now();
+      jari = { id: e.pointerId, x0: q[0], y0: q[1], x: q[0], y: q[1], t: t, geser: false, dini: t - munculSejak() < JEDA_MUNCUL };
+      try { btn.setPointerCapture(e.pointerId); } catch (err) {}
+      if (!jari.dini) btn.classList.add("ditekan");
+    });
+    btn.addEventListener("pointermove", function (e) {
+      if (!jari || jari.id !== e.pointerId) return;
+      var q = titik(e);
+      if (!jari.geser && Math.hypot(q[0] - jari.x0, q[1] - jari.y0) > GESER_MAKS) { jari.geser = true; btn.classList.remove("ditekan"); }
+      if (jari.geser) window.dispatchEvent(new CustomEvent("restoran:geserkamera", { detail: { dx: q[0] - jari.x, dy: q[1] - jari.y } }));
+      jari.x = q[0]; jari.y = q[1];
+    });
+    btn.addEventListener("pointerup", function (e) {
+      if (!jari || jari.id !== e.pointerId) return;
+      var sah = !jari.geser && !jari.dini && performance.now() - jari.t < LAMA_MAKS && !btn.classList.contains("hidden");
+      selesai();
+      if (sah) aksi();
+    });
+    btn.addEventListener("pointercancel", selesai);
+  }
+  var aksiMuncul = 0;
+  ketukAman(aksiBtn, function () { kirimAksi(true); kirimAksi(false); }, function () { return aksiMuncul; });
+  window.RestoranKetukAman = ketukAman;
 
   // ---------- HUD ----------
   var hudEl = document.getElementById("hud");
@@ -1108,7 +1134,7 @@ aturLayar();
     tampil: function (label, posisi) {
       aksiLabel.textContent = label;
       aksiBtn.setAttribute("aria-label", label);
-      aksiBtn.classList.toggle("tengah", posisi === "tengah");
+      if (aksiBtn.classList.contains("hidden")) aksiMuncul = performance.now();
       aksiBtn.classList.remove("hidden");
     },
     sembunyi: function () {
@@ -3010,8 +3036,8 @@ function mulai() {
     piringCuci.visible = spons.visible = false; busa.forEach((b) => { b.visible = false; });
     batalBtn.classList.add('hidden'); susunCuci();            // piring yang belum tuntas tetap kotor di bak
   }
-  batalBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); selesaiCuci(); });
-  batalBtn.addEventListener('click', selesaiCuci);           // untuk keyboard
+  window.RestoranKetukAman(batalBtn, selesaiCuci, () => 0);
+  batalBtn.addEventListener('click', (e) => { if (e.detail === 0) selesaiCuci(); });   // untuk keyboard
   const susunCuci = () => {
     const n = S.bak - (cuciAnim ? 1 : 0);
     diBak.forEach((m, i) => { m.visible = i < n; });
@@ -3281,7 +3307,7 @@ canvas.addEventListener('pointerdown', (e) => {
 canvas.addEventListener('pointermove', (e) => {
   const p = ptr.get(e.pointerId); if (!p) return;
   const q = GUI.konversi(e.clientX, e.clientY);
-  if (tapAwal && tapAwal.id === e.pointerId && Math.hypot(q[0] - tapAwal.x, q[1] - tapAwal.y) > 10) tapAwal = null;
+  if (tapAwal && tapAwal.id === e.pointerId && Math.hypot(q[0] - tapAwal.x, q[1] - tapAwal.y) > 7) tapAwal = null;
   if (ptr.size === 1) {
     K.yaw -= (q[0] - p.x) * 0.0065;
     K.pitch = Math.max(0.05, Math.min(1.3, K.pitch + (q[1] - p.y) * 0.0045));
@@ -3291,9 +3317,13 @@ canvas.addEventListener('pointermove', (e) => {
 });
 canvas.addEventListener('pointerup', (e) => {
   const t = tapAwal; tapAwal = null; ptr.delete(e.pointerId);
-  if (t && t.id === e.pointerId && performance.now() - t.t < 500) sentuhDunia(t.x, t.y);
+  if (t && t.id === e.pointerId && performance.now() - t.t < 350) sentuhDunia(t.x, t.y);
 });
 canvas.addEventListener('pointercancel', (e) => { tapAwal = null; ptr.delete(e.pointerId); });
+addEventListener('restoran:geserkamera', (e) => {           // geseran yang berawal di atas tombol interaksi
+  K.yaw -= e.detail.dx * 0.0065;
+  K.pitch = Math.max(0.05, Math.min(1.3, K.pitch + e.detail.dy * 0.0045));
+});
 canvas.addEventListener('wheel', (e) => { e.preventDefault(); K.jarak = Math.max(K.jarakMin, Math.min(K.jarakMax, K.jarak + e.deltaY * 0.005)); }, { passive: false });
 
 /* ================= TABRAKAN ================= */
