@@ -261,3 +261,4 @@ Perintah Alwi: daftar menu di tombol Menu; yang belum di-unlock tampil abu-abu (
 - Perintah Alwi (29 Des 2026): kalau awalnya membawa 2-3 piring dengan nampan, nampan tetap ada saat sisa 1 piring dan baru hilang setelah semua piring diberikan. Kalau dari awal hanya 1 piring, tidak pakai nampan.
 - Perintah Alwi (29 Des 2026): nampan yang dibawa harus lurus (tidak miring) dan mengikuti fisika gerak player.
 - Perintah Alwi (29 Des 2026): ada tombol baru "Skill" di menu profil. Isinya belum ditentukan.
+- Perintah Alwi (29 Des 2026): semua tombol interaksi (termasuk tombol X batal) berada di atas tombol lompat, tidak ada yang di tengah bawah layar.
