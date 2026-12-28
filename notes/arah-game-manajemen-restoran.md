@@ -263,3 +263,4 @@ Perintah Alwi: daftar menu di tombol Menu; yang belum di-unlock tampil abu-abu (
 - Perintah Alwi (29 Des 2026): ada tombol baru "Skill" di menu profil. Isinya belum ditentukan.
 - Perintah Alwi (29 Des 2026): semua tombol interaksi (termasuk tombol X batal) berada di atas tombol lompat, tidak ada yang di tengah bawah layar.
 - Perintah Alwi (29 Des 2026): cegah tombol interaksi terpencet tidak sengaja saat menggeser kamera.
+- Perintah Alwi (29 Des 2026): semua aksi yang bisa dilakukan (termasuk ambil pesanan dan antar hidangan) harus punya tombol interaksi supaya mudah diklik.
