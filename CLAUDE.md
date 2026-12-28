@@ -31,6 +31,7 @@ File ini wajib dibaca dan dipatuhi setiap kali mengerjakan game di repo ini.
 - **Dilarang memakai emoji** sebagai ikon. Pakai SVG atau ikon custom.
 - **Dilarang memakai efek glow** (box-shadow cahaya) pada GUI. Tombol dan panel cukup polos semi-transparan. Efek tekan boleh berupa perubahan ukuran kecil atau warna.
 - NPC tidak boleh memakai rok atau sarung. Wajah NPC hanya berupa mata (tanpa hidung, mulut, telinga), dan perbedaannya ada pada desain mata.
+- Deretan item yang menyamping (flex/baris tombol, tab, kategori, kartu) **selalu dibuat bisa di-scroll ke samping** (overflow scroll, tidak turun baris dan tidak diperkecil paksa), termasuk saat layar diputar. Ditumpuk ke bawah hanya jika user/developer memintanya.
 
 ## 3. Struktur file game
 - **Semua file kode game wajib berada di satu folder: `game/`.** File catatan tetap di `notes/`, aturan di `CLAUDE.md` (root).
