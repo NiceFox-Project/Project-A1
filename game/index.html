@@ -2689,12 +2689,15 @@ function mulai() {
   const piringTangan = hidanganMesh(true); piringTangan.scale.setScalar(0.85); piringTangan.visible = false;
   piringTangan.position.y = 0.085;   // alas piring duduk di atas telapak, bukan menembusnya
   window.RestoranKarakter.pegangan.add(piringTangan);                // satu hidangan dibawa di telapak tangan kanan
+  let nampanTerpakai = false;                               // sekali bawa pakai nampan, tetap dipakai sampai piring habis
   function tampilkanBawaan() {
     const nk = S.bawa.kotor, nh = S.bawa.hidangan.length || nk;    // piring kotor dibawa seperti hidangan, tanpa makanan
     for (const p of [piringTangan, ...tumpukPiring]) p.children[1].visible = p.children[2].visible = !nk;
-    piringTangan.visible = nh === 1;
-    tumpukPiring.forEach((p, i) => { p.visible = nh > 1 && i < nh; });   // dua atau lebih: ditumpuk di depan badan
-    nampanMesh.visible = S.nampan && nh > 1;
+    if (!nh) nampanTerpakai = false;
+    else if (S.nampan && nh > 1) nampanTerpakai = true;
+    piringTangan.visible = nh === 1 && !nampanTerpakai;
+    tumpukPiring.forEach((p, i) => { p.visible = nampanTerpakai && i < nh; });   // piring di atas nampan
+    nampanMesh.visible = nampanTerpakai;
     posisiNampan();
     tumpukTiket.forEach((t, i) => { t.visible = i < S.bawa.tiket.length; });
   }
