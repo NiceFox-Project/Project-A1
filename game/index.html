@@ -337,6 +337,22 @@
   .masakan img { display: block; width: 100%; aspect-ratio: 486 / 390; }
   .masakan.kunci { border-color: rgba(200,200,200,0.2); background: rgba(140,140,140,0.12); color: #9AA0A0; }
   .masakan.kunci svg { position: absolute; top: 5px; right: 5px; width: 13px; height: 13px; }
+  /* ---------- Halaman Upgrade: pemisah kategori di atas ---------- */
+  #halaman-upgrade { justify-content: flex-start; }
+  #upgrade-tab { display: flex; gap: 6px; margin-top: 10px; }
+  .geser-samping { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; flex-shrink: 0; }   /* baris menyamping: digeser, bukan ditumpuk */
+  #upgrade-tab button { flex: 1 0 auto; min-width: 84px; min-height: 36px; padding: 0 6px; border-radius: 12px; border: 1px solid rgba(200,200,200,0.25); background: rgba(140,140,140,0.14); color: #E8E2D4; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  #upgrade-tab button[aria-selected="true"] { border-color: rgba(217,164,65,0.7); background: rgba(217,164,65,0.22); }
+  #upgrade-tab button:active { transform: scale(0.96); }
+  .upgrade-isi { flex: 1; margin-top: 10px; }
+  .upgrade-baris { display: flex; gap: 8px; }
+  .upgrade-kartu { flex: 0 0 100%; box-sizing: border-box; min-height: 68px; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "ikon nama tombol" "ikon ket tombol"; column-gap: 12px; align-content: center; align-items: center; padding: 10px 12px; border-radius: 14px; border: 1px solid rgba(217,164,65,0.45); background: rgba(217,164,65,0.1); }
+  .upgrade-kartu svg { grid-area: ikon; width: 56px; height: 38px; color: #D9A441; }
+  .upgrade-kartu b { grid-area: nama; align-self: end; }
+  .upgrade-kartu small { grid-area: ket; align-self: start; font-size: 11px; line-height: 1.3; opacity: 0.75; }
+  .upgrade-kartu button { grid-area: tombol; min-height: 36px; padding: 0 12px; white-space: nowrap; border-radius: 10px; border: 1px solid rgba(217,164,65,0.7); background: rgba(217,164,65,0.22); color: #E8E2D4; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+  .upgrade-kartu button:active { transform: scale(0.96); }
+  .upgrade-kartu button:disabled { border-color: rgba(200,200,200,0.2); background: rgba(140,140,140,0.12); color: #9AA0A0; cursor: default; transform: none; }
   #layar.putar #menu-panel { touch-action: none; }   /* layar diputar: geseran dihitung sendiri (lihat "geser panel") */
 </style>
 </head>
@@ -454,7 +470,23 @@
     <p class="menu-teks">button click restoran</p>
   </div>
   <div id="halaman-upgrade" class="menu-halaman hidden">
-    <p class="menu-teks">button click upgrade</p>
+    <div id="upgrade-tab" class="geser-samping" role="tablist">
+      <button type="button" role="tab" data-kategori="lahan" aria-selected="true" aria-controls="upgrade-lahan">Lahan</button>
+      <button type="button" role="tab" data-kategori="tools" aria-selected="false" aria-controls="upgrade-tools">Tools</button>
+      <button type="button" role="tab" data-kategori="bisnis" aria-selected="false" aria-controls="upgrade-bisnis">Bisnis</button>
+    </div>
+    <div id="upgrade-lahan" class="upgrade-isi" role="tabpanel"></div>
+    <div id="upgrade-tools" class="upgrade-isi" role="tabpanel" hidden>
+      <div class="upgrade-baris geser-samping">
+        <div class="upgrade-kartu">
+          <svg viewBox="0 0 48 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h42l-4 6H7z" /><ellipse cx="15" cy="17" rx="8" ry="3" /><ellipse cx="33" cy="17" rx="8" ry="3" /><ellipse cx="24" cy="10" rx="8" ry="3" /></svg>
+          <b>Nampan</b>
+          <small>Bawa sampai 3 piring sekaligus</small>
+          <button type="button" id="beli-nampan"></button>
+        </div>
+      </div>
+    </div>
+    <div id="upgrade-bisnis" class="upgrade-isi" role="tabpanel" hidden></div>
   </div>
   </div>
 </div>
@@ -654,14 +686,17 @@ document.getElementById('daftar-maju').addEventListener('click', () => pindah(1)
 // geser panel saat layar diputar (HP tegak): gerak jari diubah ke arah layar game
 const panel = document.getElementById('menu-panel');
 let seret = null, laju = 0, luncur = 0;
+const xGame = (e) => (window.RestoranGUI ? window.RestoranGUI.konversi(e.clientX, e.clientY)[0] : e.clientX);
 const yGame = (e) => (window.RestoranGUI ? window.RestoranGUI.konversi(e.clientX, e.clientY)[1] : e.clientY);
 panel.addEventListener('pointerdown', (e) => {
   cancelAnimationFrame(luncur);
-  if (document.getElementById('layar').classList.contains('putar') && e.pointerType !== 'mouse') { seret = { id: e.pointerId, y: yGame(e), t: e.timeStamp }; laju = 0; }
+  if (document.getElementById('layar').classList.contains('putar') && e.pointerType !== 'mouse') { seret = { id: e.pointerId, x: xGame(e), y: yGame(e), t: e.timeStamp, baris: e.target.closest('.geser-samping') }; laju = 0; }
 });
 panel.addEventListener('pointermove', (e) => {
   if (!seret || e.pointerId !== seret.id) return;
-  const y = yGame(e), d = seret.y - y;
+  const y = yGame(e), d = seret.y - y, x = xGame(e), dx = seret.x - x;
+  seret.x = x;
+  if (seret.baris && Math.abs(dx) > Math.abs(d)) { seret.baris.scrollLeft += dx; seret.y = y; laju = 0; return; }   // baris menyamping
   panel.scrollTop += d; laju = d / Math.max(1, e.timeStamp - seret.t); seret.y = y; seret.t = e.timeStamp;
 });
 function lepas(e) {
@@ -941,6 +976,25 @@ aturLayar();
       hentikanAnimasi();
     };
   }
+  var upgradeTab = document.getElementById("upgrade-tab");
+  upgradeTab.addEventListener("click", function (e) {
+    var tombol = e.target.closest("button[data-kategori]");
+    if (!tombol) return;
+    upgradeTab.querySelectorAll("button").forEach(function (b) {
+      b.setAttribute("aria-selected", b === tombol ? "true" : "false");
+      document.getElementById("upgrade-" + b.dataset.kategori).hidden = b !== tombol;
+    });
+  });
+  var beliNampan = document.getElementById("beli-nampan");
+  function isiUpgrade() {
+    var s = window.RestoranSistem;
+    var punya = !!s && s.nampan, harga = s ? s.hargaNampan : 45000;
+    beliNampan.textContent = punya ? "Sudah dibeli" : "Beli Rp" + harga.toLocaleString("id-ID");
+    beliNampan.disabled = punya || !s || s.kas < harga;
+  }
+  beliNampan.addEventListener("click", function () { if (window.RestoranSistem && window.RestoranSistem.beliNampan()) isiUpgrade(); });
+  window.addEventListener("restoran:kas", isiUpgrade);
+  window.addEventListener("restoran:halaman", function (e) { if (e.detail.nama === "upgrade") isiUpgrade(); });
   function aturHalaman(nama, langsung) {
     if (nama === halaman) return;
     var tasSebelum = halaman === "tas", lama = halaman;
@@ -1218,7 +1272,7 @@ const pegangan = new THREE.Group();
 pegangan.position.set(0, -0.345, 0);
 rig.elbows[0].add(pegangan);
 // Pose membawa piring: lengan atas ke depan, siku ditekuk hingga lengan bawah tegak lurus ke atas (telapak di sebelah kepala).
-const POSE_PIRING = { bahu: -1.45, bahuZ: -0.08, siku: -1.75 };
+const POSE_PIRING = { bahu: -0.3, bahuZ: -0.16, siku: -1.3 };   // telapak setinggi dada
 const RK = {
   t: 0,
   udara: 0,        // 0..1, seberapa kuat pose udara
@@ -2504,6 +2558,8 @@ const KEC = 1.4;                   // kecepatan jalan pelanggan (m/detik)
 const JEDA_PERTAMA = 1;            // detik sebelum pelanggan pertama
 const JEDA_DATANG = [7, 13];       // jeda antar pelanggan (detik), acak di antara dua nilai
 const MAKS_BAWA = 4;               // tiket dan hidangan yang bisa dibawa sekaligus (masing-masing)
+const HARGA_NAMPAN = 45000;        // upgrade: membawa sampai 3 piring (tanpa nampan hanya 1)
+const kapasitasPiring = () => (S.nampan ? 3 : 1);
 const TUNGKU = [[-0.45, 0, 0.15], [0.45, 0, 0.15]];   // [dx, dz, tinggi asap] terhadap kompor
 const PIRING_X = [-0.2, 0.1, 0.4, 0.7];        // tempat hidangan siap di meja pesanan (dx dari titik saji)
 const rp = (n) => 'Rp' + n.toLocaleString('id-ID');
@@ -2511,6 +2567,7 @@ const rp = (n) => 'Rp' + n.toLocaleString('id-ID');
 /* ================= KEADAAN ================= */
 const S = {
   kas: 0,
+  nampan: false,                   // sudah membeli nampan
   bawa: { tiket: [], hidangan: [], kotor: 0 },   // kotor: jumlah piring kotor di tangan   // nomor meja
   bak: 0,                          // piring kotor yang menunggu dicuci di bak
   kaca: [],                        // nomor meja yang kertasnya menempel di kaca meja tiket
@@ -2522,6 +2579,15 @@ const S = {
 window.RestoranSistem = {
   menu: MENU,
   get kas() { return S.kas; },
+  get nampan() { return S.nampan; },
+  hargaNampan: HARGA_NAMPAN,
+  beliNampan() {
+    if (S.nampan || S.kas < HARGA_NAMPAN) return false;
+    S.nampan = true; S.kas -= HARGA_NAMPAN;
+    window.RestoranGUI.hud.set({ kas: S.kas });
+    window.dispatchEvent(new CustomEvent('restoran:kas', { detail: { kas: S.kas, tambah: -HARGA_NAMPAN } }));
+    return true;
+  },
   get bawa() { return S.bawa; },
   get bak() { return S.bak; },
   meja: S.meja,
@@ -2603,6 +2669,23 @@ function mulai() {
     const garis = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.03, 0.012), MK.garis); garis.position.y = 0.06; t.add(garis);
     game.model.add(t); tumpukTiket.push(t);
   }
+  const nampanMesh = new THREE.Group();                     // alas piring saat membawa 2-3 dengan nampan
+  const alasNampan = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.025, 0.48), bahan(0x8A5A36)); nampanMesh.add(alasNampan);
+  for (const [w, d, x, z] of [[0.62, 0.025, 0, 0.24], [0.62, 0.025, 0, -0.24], [0.025, 0.48, 0.31, 0], [0.025, 0.48, -0.31, 0]]) {
+    const tepi = new THREE.Mesh(new THREE.BoxGeometry(w, 0.05, d), bahan(0xD9A441)); tepi.position.set(x, 0.025, z); nampanMesh.add(tepi);
+  }
+  nampanMesh.visible = false;
+  const bawaNampan = new THREE.Group();                     // nampan + 3 piring, ditopang satu tangan
+  bawaNampan.add(nampanMesh);
+  [[-0.15, -0.09], [0.15, -0.09], [0, 0.12]].forEach(([x, z], i) => {
+    const p = tumpukPiring[i]; p.scale.setScalar(0.62); p.position.set(x, 0.025, z); bawaNampan.add(p);
+  });
+  const posisiNampan = () => {                              // di telapak; saat meraih piring lain, nampan diam di depan dada
+    const meraih = !!window.RestoranAmbilSibuk && window.RestoranAmbilSibuk();
+    const induk = meraih ? game.model : window.RestoranKarakter.pegangan;
+    if (bawaNampan.parent !== induk) induk.add(bawaNampan);
+    if (meraih) bawaNampan.position.set(0.05, 1.12, 0.45); else bawaNampan.position.set(-0.08, 0.03, 0.1);
+  };
   const piringTangan = hidanganMesh(true); piringTangan.scale.setScalar(0.85); piringTangan.visible = false;
   window.RestoranKarakter.pegangan.add(piringTangan);                // satu hidangan dibawa di telapak tangan kanan
   function tampilkanBawaan() {
@@ -2610,6 +2693,8 @@ function mulai() {
     for (const p of [piringTangan, ...tumpukPiring]) p.children[1].visible = p.children[2].visible = !nk;
     piringTangan.visible = nh === 1;
     tumpukPiring.forEach((p, i) => { p.visible = nh > 1 && i < nh; });   // dua atau lebih: ditumpuk di depan badan
+    nampanMesh.visible = S.nampan && nh > 1;
+    posisiNampan();
     tumpukTiket.forEach((t, i) => { t.visible = i < S.bawa.tiket.length; });
   }
 
@@ -2735,7 +2820,7 @@ function mulai() {
     const hit = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.4, 0.7), new THREE.MeshBasicMaterial({ visible: false }));   // area sentuh lebih besar dari piring
     hit.position.copy(piring.position); scene.add(hit);
     const dekat = () => Math.hypot(game.player.x - meja[i].x, game.player.z - meja[i].z) <= 2.6;
-    const tanganBisa = () => !S.bawa.hidangan.length && S.bawa.kotor < MAKS_BAWA;
+    const tanganBisa = () => !S.bawa.hidangan.length && S.bawa.kotor < kapasitasPiring();
     const ambil = () => {
       if (ms.status !== 'kotor' || !dekat() || !tanganBisa()) return;
       window.RestoranAmbil({ meja: meja[i], piring, selesai: () => {
@@ -2980,7 +3065,7 @@ function mulai() {
   const sudahSiap = () => jobs().filter((j) => j.siap);
   const tungkuBebas = () => TUNGKU.length - sedangMasak().length;
   const bisaMulai = () => S.bawa.tiket.length > 0 && tungkuBebas() > 0;
-  const bisaAmbil = () => sudahSiap().length > 0 && S.bawa.hidangan.length < MAKS_BAWA && !S.bawa.kotor;
+  const bisaAmbil = () => sudahSiap().length > 0 && S.bawa.hidangan.length < kapasitasPiring() && !S.bawa.kotor;
   function mulaiMasak() {                           // dipanggil dari float card di atas kompor atau tombol tengah bawah
     if (!bisaMulai()) return;
     if (Math.hypot(game.player.x - dapur.kompor.x, game.player.z - dapur.berdiri.z) > 2.8) { GUI.pesan('Dekati kompor dulu.'); return; }
@@ -2997,7 +3082,7 @@ function mulai() {
   function ambilHidangan() {                        // dipanggil dari float card di atas meja saji atau tombol tengah bawah
     if (!bisaAmbil()) return;
     if (Math.hypot(game.player.x - dapur.saji.x, game.player.z - dapur.saji.z) > 3.0) { GUI.pesan('Dekati meja saji dulu.'); return; }
-    const n = Math.min(sudahSiap().length, MAKS_BAWA - S.bawa.hidangan.length), ambil = sudahSiap().slice(0, n);
+    const n = Math.min(sudahSiap().length, kapasitasPiring() - S.bawa.hidangan.length), ambil = sudahSiap().slice(0, n);
     for (const j of ambil) { S.bawa.hidangan.push(j.meja); jobs().splice(jobs().indexOf(j), 1); }
     GUI.pesan('Antar hidangan ke meja ' + daftarNama(ambil.map((j) => j.meja)) + '.');
     tampilkanBawaan();
@@ -3011,7 +3096,7 @@ function mulai() {
   });
   INT.daftar({
     id: 'hidangan', x: dapur.saji.x, z: dapur.saji.z, radius: 2.6, posisi: 'tengah',
-    label: () => { const n = Math.min(sudahSiap().length, MAKS_BAWA - S.bawa.hidangan.length); return n > 1 ? 'Ambil ' + n + ' hidangan' : 'Ambil hidangan'; },
+    label: () => { const n = Math.min(sudahSiap().length, kapasitasPiring() - S.bawa.hidangan.length); return n > 1 ? 'Ambil ' + n + ' hidangan' : 'Ambil hidangan'; },
     aktif: () => bisaAmbil(),
     aksi: ambilHidangan,
   });
@@ -3083,7 +3168,7 @@ function mulai() {
     {
       const memasak = sedangMasak(), pm = game.player;
       const dekatKompor = Math.hypot(pm.x - dapur.kompor.x, pm.z - dapur.berdiri.z) <= 2.8, dekatSaji = Math.hypot(pm.x - dapur.saji.x, pm.z - dapur.saji.z) <= 3.0;
-      const nMasak = Math.min(S.bawa.tiket.length, tungkuBebas()), nAmbil = Math.min(sudahSiap().length, MAKS_BAWA - S.bawa.hidangan.length);
+      const nMasak = Math.min(S.bawa.tiket.length, tungkuBebas()), nAmbil = Math.min(sudahSiap().length, kapasitasPiring() - S.bawa.hidangan.length);
       if (bisaMulai()) kartuKompor.perbarui(nMasak > 1 ? 'Masak ' + nMasak + ' pesanan' : 'Masak pesanan', '#D9A441', 'tiket', true, dekatKompor, waktu);
       else if (memasak.length) kartuKompor.perbarui('Memasak... ' + Math.ceil(Math.min(...memasak.map((j) => j.sisa))) + ' dtk', '#5FB3A8', 'jam', false, dekatKompor, waktu);
       else kartuKompor.perbarui(null);
@@ -3091,6 +3176,7 @@ function mulai() {
       else kartuSaji.perbarui(null);
     }
     if (window.RestoranCuci) window.RestoranCuci.update(dt, waktu);
+    posisiNampan();
     piringSiap.forEach((m, i) => { m.visible = sudahSiap().some((j) => j.piring === i); });
     TUNGKU.forEach(([dx, dz, tinggi], tg) => {
       const memasak = sedangMasak().some((j) => j.tungku === tg);
@@ -3266,10 +3352,11 @@ addEventListener('keydown', (e) => { if ((e.code === 'KeyE' || e.code === 'Enter
 const JALAN = 2.4, LARI = 5.5, GRAV = 20, LONCAT = 6.6;
 let jarakAktif = K.jarak, sebelumLompat = false;
 function dalamRestoran(x, z) { return x > -9.2 && x < 9.2 && z > -26.7 && z < -15.3; }
-function bawaSatuPiring() { const sis = window.RestoranSistem; return !!sis && sis.bawa.hidangan.length + sis.bawa.kotor === 1; }   // membawa tepat satu piring
+function bawaPiringDiTangan() { const sis = window.RestoranSistem; return !!sis && sis.bawa.hidangan.length + sis.bawa.kotor > 0; }   // membawa piring (1 atau senampan)
 
 /* ---- ambil piring: jalan ke ujung meja terdekat dari piring (memutar bila perlu), hadapkan bahu kanan, raih, angkat ---- */
 let tugas = null;
+window.RestoranAmbilSibuk = () => tugas !== null;
 window.RestoranAmbil = ({ meja: m, piring, selesai }) => {
   if (tugas || !P.tanah) return;
   const pp = piring.position, sisi = Math.sign(pp.x - m.x) || 1, dx = P.x - m.x, s = Math.sign(P.z - m.z) || 1;
@@ -3322,7 +3409,7 @@ function langkah(dt) {
   const auto = arahTugas(dt, mag);
   if (auto) { dx = auto[0]; dz = auto[1]; mag = auto[2]; }
   else if (tugas || (window.RestoranKertasSibuk && window.RestoranKertasSibuk())) mag = 0;               // sedang meraih atau membaca kertas: diam di tempat
-  const piring = bawaSatuPiring();                         // membawa satu piring: wajib berjalan, tidak boleh berlari
+  const piring = bawaPiringDiTangan();                         // membawa piring: wajib berjalan, tidak boleh berlari
   const lari = !piring && !tugas && (mag > 0.88 || tombol.has('ShiftLeft') || tombol.has('ShiftRight'));
   const target = mag < 0.05 ? 0 : (lari ? LARI : JALAN) * Math.max(0.4, Math.min(1, mag));
   P.kecepatan += (target - P.kecepatan) * Math.min(1, dt * 12);
