@@ -247,3 +247,4 @@ Perintah Alwi: daftar menu di tombol Menu; yang belum di-unlock tampil abu-abu (
 - Perintah Alwi (28 Des 2026, menggantikan alur tombol "Buku menu"): pelanggan yang sudah duduk membuka buku menunya sendiri, tanpa diberi manual. Ikon buku dan tombol "Buku menu" dihapus.
 - Perintah Alwi (28 Des 2026): tempat cuci piring di sebelah meja dapur (meja potong). Baru visual; belum ada interaksi mencuci.
 - Perintah Alwi (28 Des 2026, menggantikan "belum ada interaksi mencuci"): piring yang diambil dari meja tidak hilang, tetapi dibawa player ke tempat cuci piring ("Taruh piring"). Begitu ada minimal 1 piring di bak, muncul tombol "Cuci piring". Tiap piring 3 detik, dengan animasi mencuci; piring bersih pindah ke rak tiris.
+- Perintah Alwi (28 Des 2026): selama mencuci piring ada tombol X untuk membatalkan kapan saja. Piring yang sudah tuntas tetap bersih, yang belum tetap di bak.
