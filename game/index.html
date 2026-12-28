@@ -2690,6 +2690,31 @@ function mulai() {
   piringTangan.position.y = 0.085;   // alas piring duduk di atas telapak, bukan menembusnya
   window.RestoranKarakter.pegangan.add(piringTangan);                // satu hidangan dibawa di telapak tangan kanan
   let nampanTerpakai = false;                               // sekali bawa pakai nampan, tetap dipakai sampai piring habis
+  // Piring dan nampan selalu rata terhadap lantai (tidak ikut miring lengan), lalu sedikit condong mengikuti gerak pemain.
+  // Dipanggil setelah animasi karakter.
+  const goyang = { x: 0, z: 0, v: 0, hadap: null };
+  window.RestoranRataBawaan = (dt) => {
+    const st = window.RestoranPemainState; if (!st || !dt) return;
+    const P = st.P, batas = (n) => Math.max(-0.055, Math.min(0.055, n));
+    if (goyang.hadap === null) goyang.hadap = P.hadap;
+    let putar = P.hadap - goyang.hadap; putar = Math.atan2(Math.sin(putar), Math.cos(putar));
+    const percepatan = (P.kecepatan - goyang.v) / dt, halus = Math.min(1, dt * 7);
+    goyang.x += (batas(percepatan * 0.012) - goyang.x) * halus;            // mulai jalan / berhenti
+    goyang.z += (batas(putar / dt * P.kecepatan * 0.006) - goyang.z) * halus; // berbelok
+    goyang.v = P.kecepatan; goyang.hadap = P.hadap;
+    const arah = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), P.hadap);
+    const rata = arah.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(goyang.x, 0, goyang.z)));
+    const letak = (obj, x, y, z) => {
+      if (!obj.parent) return;
+      obj.parent.updateWorldMatrix(true, false);
+      const balik = obj.parent.getWorldQuaternion(new THREE.Quaternion()).invert();
+      obj.quaternion.copy(balik).multiply(rata);
+      obj.position.set(x, y, z).applyQuaternion(arah).applyQuaternion(balik);   // jarak dari telapak diukur tegak lurus lantai
+    };
+    if (bawaNampan.parent !== game.model) letak(bawaNampan, -0.08, 0.085, 0.1);
+    else bawaNampan.quaternion.identity();                  // sedang meraih: nampan diam di depan dada
+    letak(piringTangan, 0, 0.085, 0);
+  };
   function tampilkanBawaan() {
     const nk = S.bawa.kotor, nh = S.bawa.hidangan.length || nk;    // piring kotor dibawa seperti hidangan, tanpa makanan
     for (const p of [piringTangan, ...tumpukPiring]) p.children[1].visible = p.children[2].visible = !nk;
@@ -2889,7 +2914,7 @@ function mulai() {
   const kkKertas = new THREE.MeshLambertMaterial({ color: 0xF2EDE0 }), kkGaris = new THREE.MeshLambertMaterial({ color: 0xD9A441 });
   let ambilKertasAnim = null;
   window.RestoranKertasSibuk = () => ambilKertasAnim !== null || (!!window.RestoranCuci && window.RestoranCuci.sibuk());   // dibaca oleh gerak pemain di luar blok ini
-  window.RestoranKertasUpdate = (dt) => { animasiKertas(dt); if (window.RestoranCuci) window.RestoranCuci.gerak(dt); };   // setelah anim karakter
+  window.RestoranKertasUpdate = (dt) => { animasiKertas(dt); if (window.RestoranCuci) window.RestoranCuci.gerak(dt); if (window.RestoranRataBawaan) window.RestoranRataBawaan(dt); };   // setelah anim karakter
   const slotKertas = (j) => new THREE.Vector3(tiketMeja.x - 1.5 + j * 1.0, 1.72, tiketMeja.z - 0.218);   // muka kaca sisi dapur
   function buatKertas() {
     const g2 = new THREE.Group();
