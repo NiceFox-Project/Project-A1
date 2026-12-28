@@ -258,3 +258,4 @@ Perintah Alwi: daftar menu di tombol Menu; yang belum di-unlock tampil abu-abu (
 - Perintah Alwi (28 Des 2026): nampan diangkat satu tangan setinggi dada, sama seperti membawa 1 piring. Selama membawa piring atau nampan wajib berjalan, tidak bisa lari.
 - Perintah Alwi (28 Des 2026): tangan dan piring tidak boleh saling menembus jauh; paling banyak bersentuhan sedikit (sekitar 1%).
 - Perintah Alwi (29 Des 2026): ekonomi sementara, uang tak terbatas dan tidak berkurang; pembelian (Nampan) tidak perlu menunggu uang. Ekonomi sungguhan nanti setelah semua sistem siap.
+- Perintah Alwi (29 Des 2026): kalau awalnya membawa 2-3 piring dengan nampan, nampan tetap ada saat sisa 1 piring dan baru hilang setelah semua piring diberikan. Kalau dari awal hanya 1 piring, tidak pakai nampan.
