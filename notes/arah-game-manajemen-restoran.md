@@ -253,3 +253,4 @@ Perintah Alwi: daftar menu di tombol Menu; yang belum di-unlock tampil abu-abu (
 - Perintah Alwi (28 Des 2026): hidangan siap diletakkan di meja pesanan (bukan meja dapur), dan bel di pinggir meja.
 - Perintah Alwi (28 Des 2026): meja/counter di dinding belakang dihapus; bidang kaca meja pesanan diperbesar tingginya (bukan hanya dinaikkan posisinya).
 - Perintah Alwi (28 Des 2026): halaman Upgrade punya pemisah kategori di bagian atas: Lahan, Tools, Bisnis. Isi tiap kategori belum ditentukan.
+- Perintah Alwi (28 Des 2026): di Upgrade > Tools ada alat untuk membawa lebih dari 1 piring, maksimal 3 (diberi nama "Nampan"). Tanpa nampan hanya bisa bawa 1 piring. Harga sementara Rp45.000 (dipilih Claude, belum ditentukan Alwi).
