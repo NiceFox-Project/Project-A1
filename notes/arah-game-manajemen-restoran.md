@@ -250,3 +250,4 @@ Perintah Alwi: daftar menu di tombol Menu; yang belum di-unlock tampil abu-abu (
 - Perintah Alwi (28 Des 2026): selama mencuci piring ada tombol X untuk membatalkan kapan saja. Piring yang sudah tuntas tetap bersih, yang belum tetap di bak.
 - Perintah Alwi (28 Des 2026): kaca meja tiket berlubang di tengah, penyangga hanya di kanan-kiri (jendela saji untuk makanan siap dari koki, konteks saja, tanpa animasi). Kertas pesanan menempel di kaca bagian atas.
 - Perintah Alwi (28 Des 2026): meja tiket tanpa dekorasi kecil, hanya 1 bel; kaca ditinggikan; meja dimajukan ke arah ruang makan supaya dapur tidak sempit.
+- Perintah Alwi (28 Des 2026): hidangan siap diletakkan di meja pesanan (bukan meja dapur), dan bel di pinggir meja.
