@@ -867,7 +867,7 @@ aturLayar();
   var hariEl = document.getElementById("hud-hari");
   var levelEl = document.getElementById("hud-level");
   var ratingEl = document.getElementById("hud-rating");
-  var hud = { kas: 0, hari: 1, level: 1, rating: null };
+  var hud = { kas: 999999999999, hari: 1, level: 1, rating: null };
   var kasTampil = 0;
   var kasRaf = null;
   var kurangGerak = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -990,7 +990,7 @@ aturLayar();
     var s = window.RestoranSistem;
     var punya = !!s && s.nampan, harga = s ? s.hargaNampan : 45000;
     beliNampan.textContent = punya ? "Sudah dibeli" : "Beli Rp" + harga.toLocaleString("id-ID");
-    beliNampan.disabled = punya || !s || s.kas < harga;
+    beliNampan.disabled = punya || !s;
   }
   beliNampan.addEventListener("click", function () { if (window.RestoranSistem && window.RestoranSistem.beliNampan()) isiUpgrade(); });
   window.addEventListener("restoran:kas", isiUpgrade);
@@ -2566,7 +2566,7 @@ const rp = (n) => 'Rp' + n.toLocaleString('id-ID');
 
 /* ================= KEADAAN ================= */
 const S = {
-  kas: 0,
+  kas: 999999999999,               // SEMENTARA: uang tak terbatas, belum ada ekonomi. Pembelian tidak mengurangi uang.
   nampan: false,                   // sudah membeli nampan
   bawa: { tiket: [], hidangan: [], kotor: 0 },   // kotor: jumlah piring kotor di tangan   // nomor meja
   bak: 0,                          // piring kotor yang menunggu dicuci di bak
@@ -2582,10 +2582,10 @@ window.RestoranSistem = {
   get nampan() { return S.nampan; },
   hargaNampan: HARGA_NAMPAN,
   beliNampan() {
-    if (S.nampan || S.kas < HARGA_NAMPAN) return false;
-    S.nampan = true; S.kas -= HARGA_NAMPAN;
+    if (S.nampan) return false;
+    S.nampan = true;                                         // tidak mengurangi uang (sementara)
     window.RestoranGUI.hud.set({ kas: S.kas });
-    window.dispatchEvent(new CustomEvent('restoran:kas', { detail: { kas: S.kas, tambah: -HARGA_NAMPAN } }));
+    window.dispatchEvent(new CustomEvent('restoran:kas', { detail: { kas: S.kas, tambah: 0 } }));
     return true;
   },
   get bawa() { return S.bawa; },
