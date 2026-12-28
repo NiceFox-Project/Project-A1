@@ -22,7 +22,7 @@
   - RestoranGUI.joystick.getVector() -> { x, y, active }  (x kanan positif, y bawah positif, sudah ada deadzone)
   - RestoranGUI.joystick.setVisible(bool)
   - RestoranGUI.jump.isPressed() -> bool, RestoranGUI.jump.setVisible(bool)
-  - RestoranGUI.aksi.tampil(label, posisi), .sembunyi(), .isPressed()   (posisi 'tengah' = tengah bawah layar, kosong = kanan bawah)
+  - RestoranGUI.aksi.tampil(label, posisi), .sembunyi(), .isPressed()   (semua tombol interaksi ada di atas tombol jump; 'posisi' tidak dipakai lagi)
   - RestoranGUI.pesan()  tidak menampilkan apa pun (semua notifikasi teks dimatikan)
   - RestoranGUI.menu.buka(), .tutup(), .toggle(), .terbuka()  menu profil (tombol pojok kanan atas), panel setengah layar di kanan
   - Tombol di menu profil (menu-tas, menu-build, menu-menu, menu-pekerja, menu-restoran, menu-upgrade, menu-skill): saat diklik,
@@ -58,7 +58,7 @@
       Jalur hilang saat player sudah berada dalam radius r dari tujuan.
 
   INTERAKSI
-  - RestoranInteraksi.daftar({ id, x, z, radius, label, aksi, aktif, posisi })   (posisi 'tengah' = tombol di tengah bawah layar)
+  - RestoranInteraksi.daftar({ id, x, z, radius, label, aksi, aktif, posisi })
       Titik interaksi di dunia. Bila player berada dalam radius (default 1,8 m), tombol aksi muncul dengan teks label.
       Bila ada beberapa titik, yang terdekat dipakai. Keyboard: E atau Enter.
   - RestoranInteraksi.hapus(id), RestoranInteraksi.aktif
@@ -267,14 +267,13 @@
   }
   #aksi-btn.hidden { display: none; }
   #batal-btn {                   /* tombol X: batalkan aksi yang sedang berjalan */
-    position: fixed; left: 0; right: 0; bottom: 24px; margin: 0 auto; z-index: 20;
+    position: fixed; right: 32px; bottom: 114px; z-index: 1000;   /* di atas tombol jump */
     width: 56px; height: 56px; padding: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center;
     border: 1px solid var(--abu-garis); background: rgba(27, 43, 45, 0.6); color: #E8E2D4; touch-action: none; cursor: pointer;
   }
   #batal-btn.hidden { display: none; }
   #batal-btn svg { width: 24px; height: 24px; }
   #batal-btn:active { transform: scale(0.94); }
-  #aksi-btn.tengah { left: 0; right: 0; bottom: 24px; width: fit-content; margin: 0 auto; max-width: 280px; }   /* varian di tengah bawah (alat dapur) */
   #aksi-btn svg { flex: none; width: 22px; height: 22px; }
   #aksi-btn.ditekan {
     transform: scale(0.95);
@@ -879,11 +878,12 @@ aturLayar();
   var levelEl = document.getElementById("hud-level");
   var ratingEl = document.getElementById("hud-rating");
   var hud = { kas: 999999999999, hari: 1, level: 1, rating: null };
-  var kasTampil = 0;
+  var kasTampil = hud.kas;
   var kasRaf = null;
   var kurangGerak = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   function rupiah(n) { return "Rp" + Math.round(n).toLocaleString("id-ID"); }
+  kasEl.textContent = rupiah(hud.kas);
 
   function animasiKas(dari, ke) {
     if (kasRaf) cancelAnimationFrame(kasRaf);
