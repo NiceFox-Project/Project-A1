@@ -260,3 +260,4 @@ Perintah Alwi: daftar menu di tombol Menu; yang belum di-unlock tampil abu-abu (
 - Perintah Alwi (29 Des 2026): ekonomi sementara, uang tak terbatas dan tidak berkurang; pembelian (Nampan) tidak perlu menunggu uang. Ekonomi sungguhan nanti setelah semua sistem siap.
 - Perintah Alwi (29 Des 2026): kalau awalnya membawa 2-3 piring dengan nampan, nampan tetap ada saat sisa 1 piring dan baru hilang setelah semua piring diberikan. Kalau dari awal hanya 1 piring, tidak pakai nampan.
 - Perintah Alwi (29 Des 2026): nampan yang dibawa harus lurus (tidak miring) dan mengikuti fisika gerak player.
+- Perintah Alwi (29 Des 2026): ada tombol baru "Skill" di menu profil. Isinya belum ditentukan.
