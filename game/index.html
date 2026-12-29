@@ -2871,7 +2871,7 @@ function mulai() {
     c.id = 'plg' + (++idPelanggan);
     INT.daftarSentuh({
       id: c.id, objek: () => [c.p.root, c.hit],
-      aktif: () => c.state === 'duduk' && (S.meja[c.mi].status === 'menunggu_pesan' || (S.meja[c.mi].status === 'menunggu_hidangan' && S.bawa.hidangan.includes(c.mi))),
+      aktif: () => c.state === 'duduk' && ((S.meja[c.mi].status === 'menunggu_pesan' && !S.bawa.hidangan.length) || (S.meja[c.mi].status === 'menunggu_hidangan' && S.bawa.hidangan.includes(c.mi))),
       aksi: () => { const st = S.meja[c.mi].status; if (st === 'menunggu_pesan') ambilPesanan(c.mi); else antarHidangan(c.mi); },
     });
     S.meja[mi].status = 'masuk'; S.meja[mi].pelanggan = c;
@@ -3426,16 +3426,26 @@ function sentuhDunia(qx, qy) {                           // qx, qy: posisi ketuk
   raySentuh.setFromCamera(new THREE.Vector2(qx / lebar * 2 - 1, -(qy / tinggi) * 2 + 1), cam);
   let terdekat = null, jmin = Infinity;
   for (const t of titikSentuh.values()) {
-    if (t.aktif && !t.aktif()) continue;
+    if (!bolehAksi(t.id) || (t.aktif && !t.aktif())) continue;
     const kena = raySentuh.intersectObjects(t.objek(), true)[0];
     if (kena && kena.distance < jmin) { terdekat = t; jmin = kena.distance; }
   }
   if (terdekat && terdekat.aksi) terdekat.aksi();
 }
+/* Satu pekerjaan diselesaikan dulu: selama tangan membawa sesuatu atau animasi aksi berjalan,
+   tombol dan ketukan untuk aksi lain dimatikan. */
+function bolehAksi(id) {
+  if ((window.RestoranKertasSibuk && window.RestoranKertasSibuk()) || (window.RestoranAmbilSibuk && window.RestoranAmbilSibuk())) return false;
+  const bawa = window.RestoranSistem && window.RestoranSistem.bawa;
+  if (!bawa) return true;
+  if (bawa.hidangan.length) return /^(antar|hidangan|saji|plg)/.test(id);   // membawa makanan: antar, atau tambah ke nampan
+  if (bawa.kotor) return /^(piring|taruh-piring)/.test(id);                 // membawa piring kotor: kumpulkan atau taruh di bak
+  return true;
+}
 function perbaruiAksi() {
   let terdekat = null, jmin = Infinity;
   for (const t of titikAksi.values()) {
-    if (t.aktif && !t.aktif()) continue;
+    if (!bolehAksi(t.id) || (t.aktif && !t.aktif())) continue;
     const d = Math.hypot(P.x - t.x, P.z - t.z);
     if (d <= t.radius && d < jmin) { terdekat = t; jmin = d; }
   }
@@ -3445,7 +3455,7 @@ function perbaruiAksi() {
     if (terdekat) GUI.aksi.tampil(label, terdekat.posisi); else GUI.aksi.sembunyi();
   }
 }
-function jalankanAksi() { if (aksiAktif && aksiAktif.aksi) aksiAktif.aksi(); }
+function jalankanAksi() { if (aksiAktif && aksiAktif.aksi && bolehAksi(aksiAktif.id)) aksiAktif.aksi(); }
 addEventListener('restoran:aksi', (e) => { if (e.detail.pressed) jalankanAksi(); });
 addEventListener('keydown', (e) => { if ((e.code === 'KeyE' || e.code === 'Enter') && !e.repeat) jalankanAksi(); });
 
