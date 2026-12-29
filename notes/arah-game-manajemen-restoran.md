@@ -285,6 +285,9 @@ Bagian ini adalah gambaran terbaru. Bila bertentangan dengan catatan lama di ata
 - **Ulasan dan reputasi**: 30% pelanggan memberi ulasan saat keluar pintu. Menu Profil > Ulasan; rata-rata tampil di HUD.
 - **Menu Profil**: Tas (30 slot), Menu (daftar menu per negara), Upgrade (tab Lahan, Tools, Bisnis), Ulasan.
 
+### Pernah dibuat tetapi tidak ada di game
+- **Alur hari, jam, EXP/level, dan rekap akhir hari** (22 Des 2026): modulnya ada di `game/alur.html` (satu hari 6 menit, jam 08.00–20.00), tetapi tidak dimuat atau digabung ke `index.html`. Modul itu masih merujuk `main.html` yang sudah dihapus. HUD Hari dan Level di game belum berjalan. Perlu diputuskan: digabung, dirombak, atau dibuang.
+
 ### Sementara (pasti akan diubah)
 - **Ekonomi**: uang tak terbatas dan pembelian tidak mengurangi uang. Harga (Nampan Rp45.000) asal. Diseimbangkan setelah semua sistem siap.
 - **Teks ulasan**: masih berupa rangkaian kalimat siap pakai. Harus dibuat lebih natural dan tidak terasa seperti template.
@@ -302,3 +305,29 @@ Bagian ini adalah gambaran terbaru. Bila bertentangan dengan catatan lama di ata
 - **Aturan aksi mati** (`bolehAksi`): memakai id titik interaksi. Aksi baru harus didaftarkan di sana.
 - **Posisi benda di dapur** (meja tiket, kaca, bel, bak cuci): tombol dan jarak interaksi bergantung pada posisinya.
 - **Belum ada sistem simpan**: uang, nampan, dan ulasan hilang saat game dimuat ulang.
+
+## Riwayat fitur yang belum tercatat lengkap (disusun 29 Des 2026 dari riwayat perubahan)
+### 15–20 Des 2026
+- Animasi lompat, tombol aksi kontekstual, pelanggan otomatis, dapur, kas, HUD, dan pesanan bertumpuk.
+- Semua kode digabung ke `game/index.html`. Atap tetap terlihat dan hanya memudar bila menghalangi kamera. Interaksi lewat kartu melayang dan ketukan. Jalur panah antar hidangan.
+### 22 Des 2026
+- Pose lompat baru, panel tas, semua glow dihapus. Modul alur hari dibuat di `game/alur.html` (belum digabung).
+### 26–27 Des 2026
+- Menu Profil bertambah: Menu, Pekerja, Restoran, Upgrade. Tiap tombol punya halaman sendiri dengan animasi geser.
+- Daftar 646 menu dari 48 negara/wilayah. Halaman Menu menampilkan menu per negara; yang terkunci abu-abu.
+- Galeri 35 gambar dasar menu di folder `gambar-menu/` beserta PNG transparan di `gambar-menu/aset/`. File PNG ini tidak dipakai langsung oleh game; game menggambar ikon menunya sendiri.
+- Animasi makan pelanggan (sendok, mengunyah, nasi berkurang), meja makan dikosongkan, notifikasi teks dihapus.
+- Buku menu dibaca pelanggan. Dapur: penggorengan dua wajan dan lemari kecil di bawah meja dapur.
+### 28 Des 2026
+- Kertas pesanan ditempel di kaca meja pesanan, diambil dan dibaca dengan animasi. Pelanggan membuka buku menu sendiri.
+- Tempat cuci piring, bel di meja pesanan, counter belakang dihapus.
+- Halaman Upgrade berkategori dan Nampan. Aturan: baris menyamping selalu bisa digeser.
+
+### Catatan lama yang sudah tidak berlaku
+- Piring tunggal dibawa di dekat kepala: sekarang setinggi dada.
+- Tombol aksi dapur di tengah bawah: semua tombol sekarang di atas tombol lompat.
+- Aksi hanya lewat ketukan: sekarang semua aksi punya tombol.
+- Tombol tas di samping tombol lompat dan tas 12 slot: sekarang Tas ada di menu Profil dengan 30 slot.
+- Pemain menekan "Buku menu": pelanggan membuka buku sendiri.
+- Pesan teks singkat di layar: sudah dihapus.
+- Salinan `gui.html`, `karakter.html`, `map.html`, `sistem.html`: sudah dihapus dari repo.
