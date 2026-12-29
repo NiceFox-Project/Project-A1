@@ -233,6 +233,14 @@
   .menu-halaman { display: flex; flex-direction: column; justify-content: center; }
   #halaman-tas { justify-content: flex-start; }
   .menu-teks { margin: 12px 0 0; text-align: center; font-size: 14px; }
+  #ulasan-ringkas { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 12px; font: 700 26px system-ui, sans-serif; }
+  #ulasan-ringkas small { font-size: 13px; font-weight: 500; opacity: 0.75; }
+  #ulasan-ringkas.hidden, #ulasan-kosong.hidden { display: none; }
+  #ulasan-daftar { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
+  .ulasan-baris { display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; border-radius: 10px; background: rgba(140,140,140,0.14); font: 600 14px system-ui, sans-serif; }
+  .bintang { position: relative; display: inline-block; width: 100px; height: 20px; }
+  .bintang svg { position: absolute; left: 0; top: 0; width: 100px; height: 20px; fill: rgba(200,200,200,0.3); }
+  .bintang svg.isi { fill: #D9A441; }
   #tas-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-top: 10px; }
   .tas-slot {
     position: relative; aspect-ratio: 1; box-sizing: border-box; overflow: hidden;
@@ -487,7 +495,9 @@
     <p class="menu-teks">button click skill</p>
   </div>
   <div id="halaman-ulasan" class="menu-halaman hidden">
-    <p class="menu-teks">Belum ada ulasan.</p>
+    <div id="ulasan-ringkas" class="hidden"></div>
+    <p id="ulasan-kosong" class="menu-teks">Belum ada ulasan.</p>
+    <div id="ulasan-daftar"></div>
   </div>
   <div id="halaman-upgrade" class="menu-halaman hidden">
     <div id="upgrade-tab" class="geser-samping" role="tablist">
@@ -1152,6 +1162,33 @@ aturLayar();
       aksiBtn.classList.add("hidden");
     },
     isPressed: function () { return aksiDitekan; }
+  };
+  /* ---- ulasan: nilai disimpan dalam persepuluhan (1..50) supaya tidak ada galat pecahan ---- */
+  var ULASAN_TAMPIL = 30, ulasanDaftar = [], ulasanJumlah = 0, ulasanTotal = 0;
+  var BINTANG_PATH = "";
+  for (var b = 0; b < 5; b++) BINTANG_PATH += "M" + (b * 20 + 10) + " 1.5l2.5 5.3 5.6.7-4.1 3.9 1.1 5.6-5.1-2.8-5.1 2.8 1.1-5.6-4.1-3.9 5.6-.7z";
+  function angkaNilai(n10) { return (n10 / 10).toFixed(1).replace(".", ","); }
+  function bintang(n10) {                                   // bintang terisi sebagian sesuai nilai
+    var svg = '<svg viewBox="0 0 100 20" aria-hidden="true"';
+    return '<span class="bintang" role="img" aria-label="' + angkaNilai(n10) + ' dari 5 bintang">' + svg + '><path d="' + BINTANG_PATH + '"/></svg>' +
+      svg + ' class="isi" style="clip-path: inset(0 ' + (100 - n10 * 2) + '% 0 0)"><path d="' + BINTANG_PATH + '"/></svg></span>';
+  }
+  window.RestoranGUI.ulasan = {
+    tambah: function (n10) {
+      n10 = Math.max(1, Math.min(50, Math.round(n10)));
+      ulasanDaftar.unshift(n10); if (ulasanDaftar.length > ULASAN_TAMPIL) ulasanDaftar.pop();
+      ulasanJumlah++; ulasanTotal += n10;
+      var rata = Math.round(ulasanTotal / ulasanJumlah);    // reputasi = rata-rata semua ulasan
+      var ringkas = document.getElementById("ulasan-ringkas");
+      ringkas.innerHTML = angkaNilai(rata) + bintang(rata) + "<small>" + ulasanJumlah + " ulasan</small>";
+      ringkas.classList.remove("hidden");
+      document.getElementById("ulasan-kosong").classList.add("hidden");
+      document.getElementById("ulasan-daftar").innerHTML = ulasanDaftar.map(function (n) {
+        return '<div class="ulasan-baris">' + bintang(n) + "<span>" + angkaNilai(n) + "</span></div>";
+      }).join("");
+      setHud({ rating: rata / 10 });
+    },
+    get: function () { return { jumlah: ulasanJumlah, rata: ulasanJumlah ? Math.round(ulasanTotal / ulasanJumlah) / 10 : null, daftar: ulasanDaftar.map(function (n) { return n / 10; }) }; }
   };
   window.RestoranGUI.hud = {
     set: setHud,
@@ -2873,7 +2910,7 @@ function mulai() {
     const pilihan = bersihKursi.length ? bersihKursi : semua, ki = pilihan[Math.floor(Math.random() * pilihan.length)];   // utamakan kursi tanpa piring kotor
     const p = MAP.buatPelanggan();
     const jalur = buatJalur(mi, ki);
-    const c = { p, mi, ki, jalur, i: 1, x: jalur[0].x, z: jalur[0].z, yaw: 0, state: 'masuk', tmr: 0, fase: Math.random() * 6, penanda: null };
+    const c = { p, mi, ki, jalur, i: 1, x: jalur[0].x, z: jalur[0].z, yaw: 0, state: 'masuk', keluhan: new Set(), sudahUlas: false, tmr: 0, fase: Math.random() * 6, penanda: null };
     c.yaw = Math.atan2(-(jalur[1].z - c.z), jalur[1].x - c.x);
     c.penanda = new THREE.Sprite(new THREE.SpriteMaterial({ map: KARTU.pesan, transparent: true, depthWrite: false })); c.penanda.scale.set(KARTU_W, KARTU_H, 1); c.penanda.visible = false; scene.add(c.penanda);
     c.hit = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, opacity: 0, depthWrite: false })); c.hit.scale.set(KARTU_W * 1.5, KARTU_H * 2.2, 1); scene.add(c.hit);   // area sentuh lebih besar dari kartu
@@ -2933,6 +2970,14 @@ function mulai() {
     INT.daftar({ id, x: meja[i].x, z: meja[i].z, radius: 2.3, label: 'Ambil piring', aktif: () => ms.kotor.includes(data) && tanganBisa(), aksi: ambil });
     INT.daftarSentuh({ id, objek: () => [piring, hit], aktif: () => ms.kotor.includes(data), aksi: ambil });
   }
+  /* ---- ulasan pelanggan: mulai 5,0 lalu dikurangi per keluhan (satuan persepuluhan). Keluhan baru cukup ditambah di sini. ---- */
+  const PELUANG_ULAS = 0.3, NILAI_PENUH = 50, NILAI_MIN = 1, KELUHAN = { piringKotor: 30 };
+  function beriUlasan(c) {
+    if (Math.random() >= PELUANG_ULAS) return;
+    let nilai = NILAI_PENUH;
+    for (const k of c.keluhan) nilai -= KELUHAN[k];
+    GUI.ulasan.tambah(Math.max(NILAI_MIN, nilai));
+  }
   function perbaruiPelanggan(dt, waktu) {
     for (let n = S.pelanggan.length - 1; n >= 0; n--) {
       const c = S.pelanggan[n], m = S.meja[c.mi], k = meja[c.mi].kursi[c.ki];
@@ -2942,6 +2987,7 @@ function mulai() {
         if (ikuti(c, dt)) { c.state = 'duduk'; mulaiBaca(m); }
       } else if (c.state === 'duduk') {
         duduk = true;
+        if (m.kotor.length) c.keluhan.add('piringKotor');   // piring kotor di meja yang sedang ia duduki
         let dy = Math.atan2(-k.hadap, 0) - c.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); c.yaw += dy * Math.min(1, dt * 6);   // menghadap meja
         if (m.status === 'membaca') { c.baca += dt; if (c.baca >= c.lamaBaca) m.status = 'menunggu_pesan'; }   // pilihan sudah ditentukan
         if (m.status === 'makan') {
@@ -2958,6 +3004,7 @@ function mulai() {
         if (c.tmr <= 0) c.state = 'pergi';
       } else if (c.state === 'pergi') {
         jalan = true;
+        if (!c.sudahUlas && c.z > pintu.z + 0.3) { c.sudahUlas = true; beriUlasan(c); }   // begitu keluar pintu
         if (ikuti(c, dt)) { scene.remove(c.p.root); scene.remove(c.penanda); scene.remove(c.hit); c.penanda.material.dispose(); c.hit.material.dispose(); INT.hapusSentuh(c.id); S.pelanggan.splice(n, 1); continue; }
       }
       c.p.root.position.x = c.x; c.p.root.position.z = c.z; c.p.root.rotation.y = c.yaw;
