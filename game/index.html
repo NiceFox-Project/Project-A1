@@ -237,7 +237,9 @@
   #ulasan-ringkas small { font-size: 13px; font-weight: 500; opacity: 0.75; }
   #ulasan-ringkas.hidden, #ulasan-kosong.hidden { display: none; }
   #ulasan-daftar { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
-  .ulasan-baris { display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; border-radius: 10px; background: rgba(140,140,140,0.14); font: 600 14px system-ui, sans-serif; }
+  .ulasan-baris div { display: flex; align-items: center; justify-content: space-between; }
+  .ulasan-baris p { margin: 6px 0 0; font-weight: 400; font-size: 13px; line-height: 1.4; }
+  .ulasan-baris { padding: 8px 12px; border-radius: 10px; background: rgba(140,140,140,0.14); font: 600 14px system-ui, sans-serif; }
   .bintang { position: relative; display: inline-block; width: 100px; height: 20px; }
   .bintang svg { position: absolute; left: 0; top: 0; width: 100px; height: 20px; fill: rgba(200,200,200,0.3); }
   .bintang svg.isi { fill: #D9A441; }
@@ -1174,21 +1176,26 @@ aturLayar();
       svg + ' class="isi" style="clip-path: inset(0 ' + (100 - n10 * 2) + '% 0 0)"><path d="' + BINTANG_PATH + '"/></svg></span>';
   }
   window.RestoranGUI.ulasan = {
-    tambah: function (n10) {
+    tambah: function (n10, teks) {
       n10 = Math.max(1, Math.min(50, Math.round(n10)));
-      ulasanDaftar.unshift(n10); if (ulasanDaftar.length > ULASAN_TAMPIL) ulasanDaftar.pop();
+      ulasanDaftar.unshift({ n: n10, teks: teks || "" }); if (ulasanDaftar.length > ULASAN_TAMPIL) ulasanDaftar.pop();
       ulasanJumlah++; ulasanTotal += n10;
       var rata = Math.round(ulasanTotal / ulasanJumlah);    // reputasi = rata-rata semua ulasan
       var ringkas = document.getElementById("ulasan-ringkas");
       ringkas.innerHTML = angkaNilai(rata) + bintang(rata) + "<small>" + ulasanJumlah + " ulasan</small>";
       ringkas.classList.remove("hidden");
       document.getElementById("ulasan-kosong").classList.add("hidden");
-      document.getElementById("ulasan-daftar").innerHTML = ulasanDaftar.map(function (n) {
-        return '<div class="ulasan-baris">' + bintang(n) + "<span>" + angkaNilai(n) + "</span></div>";
-      }).join("");
+      var wadah = document.getElementById("ulasan-daftar");
+      wadah.textContent = "";
+      ulasanDaftar.forEach(function (u) {
+        var baris = document.createElement("div"), isi = document.createElement("p");
+        baris.className = "ulasan-baris";
+        baris.innerHTML = "<div>" + bintang(u.n) + "<span>" + angkaNilai(u.n) + "</span></div>";
+        isi.textContent = u.teks; baris.appendChild(isi); wadah.appendChild(baris);
+      });
       setHud({ rating: rata / 10 });
     },
-    get: function () { return { jumlah: ulasanJumlah, rata: ulasanJumlah ? Math.round(ulasanTotal / ulasanJumlah) / 10 : null, daftar: ulasanDaftar.map(function (n) { return n / 10; }) }; }
+    get: function () { return { jumlah: ulasanJumlah, rata: ulasanJumlah ? Math.round(ulasanTotal / ulasanJumlah) / 10 : null, daftar: ulasanDaftar.map(function (u) { return { nilai: u.n / 10, teks: u.teks }; }) }; }
   };
   window.RestoranGUI.hud = {
     set: setHud,
@@ -2971,12 +2978,56 @@ function mulai() {
     INT.daftarSentuh({ id, objek: () => [piring, hit], aktif: () => ms.kotor.includes(data), aksi: ambil });
   }
   /* ---- ulasan pelanggan: mulai 5,0 lalu dikurangi per keluhan (satuan persepuluhan). Keluhan baru cukup ditambah di sini. ---- */
-  const PELUANG_ULAS = 0.3, NILAI_PENUH = 50, NILAI_MIN = 1, KELUHAN = { piringKotor: 30 };
+  const PELUANG_ULAS = 0.3, NILAI_PENUH = 50, NILAI_MIN = 1;
+  /* Daftar aspek yang dinilai. Sistem baru cukup menambah satu entri di sini:
+     potong = pengurang nilai (persepuluhan), singkat = frasa pendek, keluh = kalimat keluhan,
+     saran = kalimat saran, puji = dipakai bila aspek itu TIDAK dikeluhkan. */
+  const ASPEK = {
+    piringKotor: {
+      potong: 30,
+      singkat: ['Meja kotor.', 'Piring bekas masih ada.', 'Mejanya jorok.', 'Kurang bersih.'],
+      keluh: [
+        'Waktu saya duduk, di meja masih ada piring kotor bekas orang lain.',
+        'Piring bekas pelanggan sebelumnya belum disingkirkan dari meja.',
+        'Meja saya belum dibersihkan, sisa makanan orang lain masih kelihatan.',
+        'Saya makan ditemani piring kotor yang bukan punya saya.',
+      ],
+      saran: [
+        'Sebaiknya piring langsung diangkat begitu pelanggan selesai.',
+        'Tolong bersihkan meja dulu sebelum ada tamu baru duduk.',
+        'Mungkin perlu lebih sering keliling cek meja.',
+      ],
+      puji: ['mejanya bersih', 'tidak ada piring kotor tertinggal di meja', 'mejanya rapi saat saya duduk'],
+    },
+  };
+  const acak = (a) => a[Math.floor(Math.random() * a.length)];
+  const kocok = (a) => a.map((v) => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map((v) => v[1]);
+  const UMUM = {
+    baik:   { satu: ['Bagus.', 'Mantap.', 'Puas.', 'Oke banget.'], buka: ['Pengalaman makan yang menyenangkan.', 'Saya puas makan di sini.', 'Kunjungan yang enak.'], tutup: ['Pasti balik lagi.', 'Pertahankan.', 'Recommended.'] },
+    sedang: { satu: ['Lumayan.', 'Biasa saja.', 'Cukup.'], buka: ['Lumayan, tapi ada catatan.', 'Cukup oke, masih bisa lebih baik.'], tutup: ['Semoga lain kali lebih baik.'] },
+    buruk:  { satu: ['Buruk.', 'Kecewa.', 'Kurang.', 'Tidak puas.'], buka: ['Jujur saya kecewa.', 'Kunjungan kali ini kurang nyaman.', 'Ada yang harus dibenahi.'], tutup: ['Semoga segera diperbaiki.', 'Saya pikir-pikir dulu untuk kembali.'] },
+  };
+  function teksUlasan(nilai, keluhan) {
+    const nada = UMUM[nilai >= 45 ? 'baik' : nilai >= 30 ? 'sedang' : 'buruk'];
+    const kena = kocok([...keluhan]), aman = kocok(Object.keys(ASPEK).filter((k) => !keluhan.has(k)));
+    const gaya = Math.random();
+    if (gaya < 0.2) return acak(nada.satu);                                   // satu kata
+    if (gaya < 0.45) return kena.length ? acak(ASPEK[kena[0]].singkat) : 'Bagus, ' + acak(ASPEK[aman[0]].puji) + '.';   // singkat: satu hal saja
+    const k = [];
+    if (gaya < 0.65 && kena.length) return acak(ASPEK[kena[0]].keluh) + ' ' + acak(ASPEK[kena[0]].saran);   // kritik + saran
+    if (Math.random() < 0.6) k.push(acak(nada.buka));
+    for (const a of kena) k.push(acak(ASPEK[a].keluh));                       // detail: semua keluhan
+    if (aman.length && (!kena.length || Math.random() < 0.7)) k.push((kena.length ? 'Untungnya ' : 'Saya suka karena ') + aman.slice(0, 2).map((a) => acak(ASPEK[a].puji)).join(' dan ') + '.');
+    if (kena.length && Math.random() < 0.4) k.push(acak(ASPEK[acak(kena)].saran));
+    if (Math.random() < 0.4) k.push(acak(nada.tutup));
+    return k.join(' ');
+  }
   function beriUlasan(c) {
     if (Math.random() >= PELUANG_ULAS) return;
     let nilai = NILAI_PENUH;
-    for (const k of c.keluhan) nilai -= KELUHAN[k];
-    GUI.ulasan.tambah(Math.max(NILAI_MIN, nilai));
+    for (const k of c.keluhan) nilai -= ASPEK[k].potong;
+    nilai = Math.max(NILAI_MIN, nilai);
+    GUI.ulasan.tambah(nilai, teksUlasan(nilai, c.keluhan));
   }
   function perbaruiPelanggan(dt, waktu) {
     for (let n = S.pelanggan.length - 1; n >= 0; n--) {
