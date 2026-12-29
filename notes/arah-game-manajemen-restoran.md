@@ -269,3 +269,4 @@ Perintah Alwi: daftar menu di tombol Menu; yang belum di-unlock tampil abu-abu (
 - Perintah Alwi (29 Des 2026): satu aksi diselesaikan dulu. Saat membawa makanan atau piring, atau saat animasi aksi berjalan, tombol/ketukan aksi lain dimatikan.
 - Perintah Alwi (29 Des 2026): mulai sistem reputasi. Langkah pertama: tombol "Ulasan" di menu profil untuk melihat ulasan.
 - Perintah Alwi (29 Des 2026): sistem reputasi dari ulasan. Pelanggan yang keluar restoran 30% memberi ulasan bintang 0,1 sampai 5,0 (kelipatan 0,1). Mulai 5,0 lalu dikurangi per keluhan; piring kotor di meja yang diduduki menurunkan jadi 2,0. Sementara hanya bintang, tanpa teks alasan. Faktor lain menyusul.
+- Perintah Alwi (29 Des 2026): ulasan berupa teks yang bervariasi: ada yang sangat singkat, singkat (hanya 1 keluhan walau banyak), detail (beberapa keluhan plus pujian untuk hal yang tidak dikeluhkan), dan kritik plus saran. Sistem baru yang dinilai harus ikut masuk ke ulasan.
