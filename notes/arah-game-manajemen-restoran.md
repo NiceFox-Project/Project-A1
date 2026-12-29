@@ -266,3 +266,4 @@ Perintah Alwi: daftar menu di tombol Menu; yang belum di-unlock tampil abu-abu (
 - Perintah Alwi (29 Des 2026): semua aksi yang bisa dilakukan (termasuk ambil pesanan dan antar hidangan) harus punya tombol interaksi supaya mudah diklik.
 - Perintah Alwi (29 Des 2026): setelah pelanggan selesai, buku menu langsung ada lagi di meja dan pelanggan baru boleh duduk walau piring kotor belum diambil. Efek piring kotor menyusul.
 - Perintah Alwi (29 Des 2026): piring bersih dan piring kotor harus terlihat jelas bedanya.
+- Perintah Alwi (29 Des 2026): satu aksi diselesaikan dulu. Saat membawa makanan atau piring, atau saat animasi aksi berjalan, tombol/ketukan aksi lain dimatikan.
