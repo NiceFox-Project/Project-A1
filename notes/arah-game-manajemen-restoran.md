@@ -82,7 +82,6 @@ Status: draft, belum final (perlu dikonfirmasi)
 ## Struktur file game
 - `game/index.html`: seluruh game (GUI, karakter, map, sistem, kontrol, kamera, navigasi, interaksi, loop). File yang dijalankan.
 - `game/gui.html`, `game/karakter.html`, `game/map.html`, `game/sistem.html`: salinan lama dari bagian yang kini sudah ada di `index.html`. Tidak dipakai lagi. `map.html` masih versi atap lama.
-- `game/alur.html`: state permainan (awal, loop harian, progres level, kalah). Belum ada.
 - Aturan lengkap ada di `CLAUDE.md`.
 
 ## Pertanyaan terbuka
@@ -285,8 +284,8 @@ Bagian ini adalah gambaran terbaru. Bila bertentangan dengan catatan lama di ata
 - **Ulasan dan reputasi**: 30% pelanggan memberi ulasan saat keluar pintu. Menu Profil > Ulasan; rata-rata tampil di HUD.
 - **Menu Profil**: Tas (30 slot), Menu (daftar menu per negara), Upgrade (tab Lahan, Tools, Bisnis), Ulasan.
 
-### Pernah dibuat tetapi tidak ada di game
-- **Alur hari, jam, EXP/level, dan rekap akhir hari** (22 Des 2026): modulnya ada di `game/alur.html` (satu hari 6 menit, jam 08.00–20.00), tetapi tidak dimuat atau digabung ke `index.html`. Modul itu masih merujuk `main.html` yang sudah dihapus. HUD Hari dan Level di game belum berjalan. Perlu diputuskan: digabung, dirombak, atau dibuang.
+### Dihapus
+- **Alur hari, jam, EXP/level, dan rekap akhir hari** (`game/alur.html`, dibuat 22 Des 2026): tidak pernah digabung ke game dan dihapus atas perintah Alwi (29 Des 2026). Sistem hari dan level belum ada; tulisan Hari 1 dan Lv 1 di HUD masih angka tetap.
 
 ### Sementara (pasti akan diubah)
 - **Ekonomi**: uang tak terbatas dan pembelian tidak mengurangi uang. Harga (Nampan Rp45.000) asal. Diseimbangkan setelah semua sistem siap.
@@ -311,7 +310,7 @@ Bagian ini adalah gambaran terbaru. Bila bertentangan dengan catatan lama di ata
 - Animasi lompat, tombol aksi kontekstual, pelanggan otomatis, dapur, kas, HUD, dan pesanan bertumpuk.
 - Semua kode digabung ke `game/index.html`. Atap tetap terlihat dan hanya memudar bila menghalangi kamera. Interaksi lewat kartu melayang dan ketukan. Jalur panah antar hidangan.
 ### 22 Des 2026
-- Pose lompat baru, panel tas, semua glow dihapus. Modul alur hari dibuat di `game/alur.html` (belum digabung).
+- Pose lompat baru, panel tas, semua glow dihapus. Modul alur hari sempat dibuat (kemudian dihapus).
 ### 26–27 Des 2026
 - Menu Profil bertambah: Menu, Pekerja, Restoran, Upgrade. Tiap tombol punya halaman sendiri dengan animasi geser.
 - Daftar 646 menu dari 48 negara/wilayah. Halaman Menu menampilkan menu per negara; yang terkunci abu-abu.
