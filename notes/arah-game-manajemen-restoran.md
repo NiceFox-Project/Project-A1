@@ -284,6 +284,11 @@ Bagian ini adalah gambaran terbaru. Bila bertentangan dengan catatan lama di ata
 - **Ulasan dan reputasi**: 30% pelanggan memberi ulasan saat keluar pintu. Menu Profil > Ulasan; rata-rata tampil di HUD.
 - **Menu Profil**: Tas (30 slot), Menu (daftar menu per negara), Upgrade (tab Lahan, Tools, Bisnis), Ulasan.
 
+### Menunggu persetujuan (29 Des 2026)
+- **Kursi dan lap meja**: kursi rapi masuk ke bawah meja. Pelanggan menarik kursi lalu duduk; saat pergi kursi ditinggal berantakan dan meja bernoda. Setelah semua piring diangkat, ada aksi "Bersihkan meja" (3 detik, bisa dibatalkan dengan X) yang menghapus noda dan merapikan kursi. Pelayan nanti melakukan hal yang sama.
+- Belum diputuskan: apakah meja yang belum dilap memengaruhi ulasan atau menahan pelanggan baru (sekarang tidak).
+- Rawan rusak: jalur pelanggan di sekitar kursi dan posisi pemain saat mengelap bergantung pada posisi meja dan kursi.
+
 ### Dihapus
 - **Alur hari, jam, EXP/level, dan rekap akhir hari** (`game/alur.html`, dibuat 22 Des 2026): tidak pernah digabung ke game dan dihapus atas perintah Alwi (29 Des 2026). Sistem hari dan level belum ada; tulisan Hari 1 dan Lv 1 di HUD masih angka tetap.
 
@@ -330,3 +335,5 @@ Bagian ini adalah gambaran terbaru. Bila bertentangan dengan catatan lama di ata
 - Pemain menekan "Buku menu": pelanggan membuka buku sendiri.
 - Pesan teks singkat di layar: sudah dihapus.
 - Salinan `gui.html`, `karakter.html`, `map.html`, `sistem.html`: sudah dihapus dari repo.
+
+- Perintah Alwi (29 Des 2026): setelah piring diangkat, meja harus dilap dan kursi dirapikan (player, nanti juga pelayan). Kursi default masuk ke bawah meja; pelanggan menarik kursi dengan animasi sebelum duduk.
