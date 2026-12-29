@@ -2642,11 +2642,11 @@ function mulai() {
   berjalan = true;
   const scene = game.scene;
   const res = MAP.restoran, meja = res.meja, dapur = res.dapur, pintu = res.pintu;
-  for (let i = 0; i < meja.length; i++) S.meja.push({ status: 'kosong', pelanggan: null, hidangan: null });
+  for (let i = 0; i < meja.length; i++) S.meja.push({ status: 'kosong', pelanggan: null, hidangan: null, kotor: [] });
 
   /* ---- bahan visual ---- */
   const bahan = (c) => new THREE.MeshLambertMaterial({ color: c });
-  const MK = { piring: bahan(0xE8E2D4), nasi: bahan(0xD9A441), tomat: bahan(0xB5532F), kertas: bahan(0xE8E2D4), garis: bahan(0xD9A441) };
+  const MK = { piring: bahan(0xF6F4EC), piringKotor: bahan(0xA89A7C), cincin: bahan(0x2F7D74), saus: bahan(0x6B3416), sendok: bahan(0x8C9499), nasi: bahan(0xD9A441), tomat: bahan(0xB5532F), kertas: bahan(0xE8E2D4), garis: bahan(0xD9A441) };
   /* ---- float card di atas kepala pelanggan: dilukis di canvas, selalu menghadap kamera ---- */
   const KARTU_W = 1.5, KARTU_H = 1.5 * 144 / 384;
   function lukisKartu(cv, judul, aksen, ikon) {
@@ -2685,6 +2685,7 @@ function mulai() {
   const asap = new THREE.MeshBasicMaterial({ color: 0xF4F1EA, transparent: true, opacity: 0.4, depthWrite: false });
   const GEO = {
     piring: new THREE.CylinderGeometry(0.2, 0.18, 0.03, 16),
+    cincin: new THREE.TorusGeometry(0.168, 0.011, 6, 24),
     nasi: new THREE.SphereGeometry(0.13, 10, 8, 0, Math.PI * 2, 0, Math.PI / 2),
     tomat: new THREE.SphereGeometry(0.035, 8, 6),
     tiket: new THREE.BoxGeometry(0.16, 0.22, 0.01),
@@ -2692,10 +2693,28 @@ function mulai() {
   };
   function hidanganMesh(denganPiring) {
     const g = new THREE.Group();
-    if (denganPiring) g.add(new THREE.Mesh(GEO.piring, MK.piring));
+    const alas = denganPiring ? new THREE.Mesh(GEO.piring, MK.piring) : null;
+    if (alas) g.add(alas);
     const nasi = new THREE.Mesh(GEO.nasi, MK.nasi); nasi.position.y = denganPiring ? 0.015 : 0; g.add(nasi);
     const t = new THREE.Mesh(GEO.tomat, MK.tomat); t.position.set(0.05, (denganPiring ? 0.015 : 0) + 0.11, 0.02); g.add(t);
+    if (alas) { const lis = new THREE.Mesh(GEO.cincin, MK.cincin); lis.rotation.x = Math.PI / 2; lis.position.y = 0.016; g.add(lis, buatNoda()); }
     return g;
+  }
+  /* ---- tampilan piring: bersih = putih berlis hijau; kotor = kusam, bernoda saus, remah, sendok tertinggal ---- */
+  function buatNoda() {
+    const n = new THREE.Group(); n.visible = false;
+    const pasang = (geo, mat, x, y, z) => { const o = new THREE.Mesh(geo, mat); o.position.set(x, y, z); n.add(o); return o; };
+    for (const [mat, r, x, z, gepeng] of [[MK.saus, 0.075, -0.045, 0.03, 0.6], [MK.saus, 0.035, 0.085, -0.07, 1], [MK.nasi, 0.055, 0.03, -0.035, 0.55], [MK.saus, 0.018, -0.1, -0.07, 1]])
+      pasang(new THREE.CylinderGeometry(r, r, 0.006, 9), mat, x, 0.018, z).scale.z = gepeng;
+    for (const [x, z] of [[0.06, 0.06], [0.1, 0.02], [-0.02, -0.11], [-0.12, 0.02], [0.01, 0.095]]) pasang(new THREE.BoxGeometry(0.022, 0.016, 0.018), MK.nasi, x, 0.023, z).rotation.y = x * 30;
+    pasang(new THREE.BoxGeometry(0.19, 0.01, 0.018), MK.sendok, 0.02, 0.028, 0.025).rotation.y = 0.7;
+    pasang(new THREE.CylinderGeometry(0.028, 0.028, 0.01, 10), MK.sendok, -0.065, 0.028, 0.096);
+    return n;
+  }
+  function aturKotor(g, kotor) {
+    g.children[0].material = kotor ? MK.piringKotor : MK.piring;
+    g.children[3].visible = !kotor; g.children[4].visible = kotor;
+    g.children[4].scale.set(1, 1, 1);
   }
 
   /* ---- yang dibawa player: piring bertumpuk di depan badan, tiket bertumpuk di samping ---- */
@@ -2754,7 +2773,7 @@ function mulai() {
   };
   function tampilkanBawaan() {
     const nk = S.bawa.kotor, nh = S.bawa.hidangan.length || nk;    // piring kotor dibawa seperti hidangan, tanpa makanan
-    for (const p of [piringTangan, ...tumpukPiring]) p.children[1].visible = p.children[2].visible = !nk;
+    for (const p of [piringTangan, ...tumpukPiring]) { p.children[1].visible = p.children[2].visible = !nk; aturKotor(p, !!nk); }
     if (!nh) nampanTerpakai = false;
     else if (S.nampan && nh > 1) nampanTerpakai = true;
     piringTangan.visible = nh === 1 && !nampanTerpakai;
@@ -2839,7 +2858,9 @@ function mulai() {
   function datang() {
     const bebas = S.meja.map((m, i) => i).filter((i) => S.meja[i].status === 'kosong');
     if (!bebas.length) return false;
-    const mi = bebas[Math.floor(Math.random() * bebas.length)], ki = Math.floor(Math.random() * meja[mi].kursi.length);
+    const mi = bebas[Math.floor(Math.random() * bebas.length)];
+    const semua = meja[mi].kursi.map((k, i) => i), bersihKursi = semua.filter((i) => !S.meja[mi].kotor.some((d) => d.ki === i));
+    const pilihan = bersihKursi.length ? bersihKursi : semua, ki = pilihan[Math.floor(Math.random() * pilihan.length)];   // utamakan kursi tanpa piring kotor
     const p = MAP.buatPelanggan();
     const jalur = buatJalur(mi, ki);
     const c = { p, mi, ki, jalur, i: 1, x: jalur[0].x, z: jalur[0].z, yaw: 0, state: 'masuk', tmr: 0, fase: Math.random() * 6, penanda: null };
@@ -2875,29 +2896,32 @@ function mulai() {
     GUI.pesan('Meja ' + (c.mi + 1) + ' membayar ' + rp(MENU.harga) + '. Kas: ' + rp(S.kas));
     c.state = 'berdiri'; c.tmr = 0.5;
     m.pelanggan = null;
-    if (m.hidangan) tinggalkanPiring(c.mi); else m.status = 'kosong';
+    m.status = 'kosong';                               // meja langsung siap untuk tamu berikutnya, piring kotor menyusul diambil
+    if (m.hidangan) tinggalkanPiring(c.mi, c.ki);
     c.jalur = c.jalur.slice().reverse(); c.i = 0;
   }
-  /* ---- piring kotor: tetap di meja (status 'kotor') sampai diambil player ---- */
-  function tinggalkanPiring(i) {
-    const ms = S.meja[i], piring = ms.hidangan, id = 'piring' + i;
-    ms.status = 'kotor';
+  /* ---- piring kotor: tetap di meja (S.meja[i].kotor) sampai diambil player, tidak menahan tamu baru ---- */
+  let idPiring = 0;
+  function tinggalkanPiring(i, ki) {
+    const ms = S.meja[i], piring = ms.hidangan, id = 'piring' + (++idPiring), data = { ki };
+    ms.hidangan = null; ms.kotor.push(data);
     piring.children[1].visible = piring.children[2].visible = false;   // nasi dan tomat sudah habis
+    aturKotor(piring, true);
     const hit = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.4, 0.7), new THREE.MeshBasicMaterial({ visible: false }));   // area sentuh lebih besar dari piring
     hit.position.copy(piring.position); scene.add(hit);
     const dekat = () => Math.hypot(game.player.x - meja[i].x, game.player.z - meja[i].z) <= 2.6;
     const tanganBisa = () => !S.bawa.hidangan.length && S.bawa.kotor < kapasitasPiring();
     const ambil = () => {
-      if (ms.status !== 'kotor' || !dekat() || !tanganBisa()) return;
+      if (!ms.kotor.includes(data) || !dekat() || !tanganBisa()) return;
       window.RestoranAmbil({ meja: meja[i], piring, selesai: () => {
         scene.remove(piring); scene.remove(hit); hit.geometry.dispose(); hit.material.dispose();
-        ms.hidangan = null; ms.status = 'kosong';
+        ms.kotor.splice(ms.kotor.indexOf(data), 1);
         S.bawa.kotor++; tampilkanBawaan();                       // piring dibawa ke tempat cuci
         INT.hapus(id); INT.hapusSentuh(id);
       } });
     };
-    INT.daftar({ id, x: meja[i].x, z: meja[i].z, radius: 2.3, label: 'Ambil piring', aktif: () => ms.status === 'kotor' && tanganBisa(), aksi: ambil });
-    INT.daftarSentuh({ id, objek: () => [piring, hit], aktif: () => ms.status === 'kotor', aksi: ambil });
+    INT.daftar({ id, x: meja[i].x, z: meja[i].z, radius: 2.3, label: 'Ambil piring', aktif: () => ms.kotor.includes(data) && tanganBisa(), aksi: ambil });
+    INT.daftarSentuh({ id, objek: () => [piring, hit], aktif: () => ms.kotor.includes(data), aksi: ambil });
   }
   function perbaruiPelanggan(dt, waktu) {
     for (let n = S.pelanggan.length - 1; n >= 0; n--) {
@@ -3022,7 +3046,7 @@ function mulai() {
   const bakCuci = res.cuci;
   const LAMA_CUCI = 3;                                       // detik per piring
   const piringPolos = () => { const m = hidanganMesh(true); m.children[1].visible = m.children[2].visible = false; m.visible = false; scene.add(m); return m; };
-  const diBak = Array.from({ length: 8 }, (_, i) => { const m = piringPolos(); m.scale.setScalar(0.72); m.position.set(bakCuci.x - 0.39 + (i % 2) * 0.012, 0.76 + i * 0.022, bakCuci.z + 0.02); return m; });
+  const diBak = Array.from({ length: 8 }, (_, i) => { const m = piringPolos(); m.scale.setScalar(0.72); m.position.set(bakCuci.x - 0.39 + (i % 2) * 0.012, 0.76 + i * 0.022, bakCuci.z + 0.02); aturKotor(m, true); return m; });
   const diRak = Array.from({ length: 4 }, (_, i) => { const m = piringPolos(); m.scale.setScalar(0.72); m.position.set(bakCuci.x + 0.59, 1.09, bakCuci.z - 0.2 + i * 0.09); m.rotation.x = Math.PI / 2 - 0.2; return m; });
   const piringCuci = piringPolos(); piringCuci.scale.setScalar(0.8);
   const spons = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.045, 0.07), new THREE.MeshLambertMaterial({ color: 0xD9A441 })); spons.visible = false; scene.add(spons);
@@ -3077,6 +3101,8 @@ function mulai() {
     KAR.tunduk(0.35 * w);
     piringCuci.visible = spons.visible = w > 0.6;
     piringCuci.position.copy(pusat); piringCuci.rotation.set(0.35, 0, 0);
+    const maju = (a.t % LAMA_CUCI) / LAMA_CUCI;                              // noda memudar selama digosok
+    aturKotor(piringCuci, maju < 0.85); piringCuci.children[4].scale.setScalar(Math.max(0.05, 1 - maju));
     KAR.pegangan.getWorldPosition(spons.position); spons.position.y -= 0.03; spons.rotation.y = putar;
     busa.forEach((b, i) => {
       b.visible = w > 0.6 && a.t % LAMA_CUCI < LAMA_CUCI - 0.3;
@@ -3120,7 +3146,7 @@ function mulai() {
     if (Math.hypot(game.player.x - meja[i].x, game.player.z - meja[i].z) > 2.6) { GUI.pesan('Dekati meja ' + (i + 1) + ' dulu.'); return; }
     const c = ms.pelanggan, k = meja[i].kursi[c.ki];
     S.bawa.hidangan.splice(S.bawa.hidangan.indexOf(i), 1); ms.status = 'makan'; c.tmr = MENU.waktuMakan;
-    ms.hidangan = hidanganMesh(true); ms.hidangan.position.set(k.x, 0.815, meja[i].z - k.hadap * 0.33); scene.add(ms.hidangan);   // piring ikut dengan hidangan
+    ms.hidangan = hidanganMesh(true); ms.hidangan.position.set(k.x + 0.3 * ms.kotor.filter((d) => d.ki === c.ki).length, 0.815, meja[i].z - k.hadap * 0.33); scene.add(ms.hidangan);   // piring ikut dengan hidangan
     const sisa = S.bawa.hidangan.length;
     GUI.pesan(sisa ? 'Selamat menikmati. Masih membawa ' + sisa + ' hidangan.' : 'Selamat menikmati.');
     tampilkanBawaan();
