@@ -70,6 +70,10 @@ File ini wajib dibaca dan dipatuhi setiap kali mengerjakan game di repo ini.
 - Jika perubahan satu bagian memengaruhi bagian lain, update bagian yang terdampak juga.
 - Jangan menambah file catatan atau dokumentasi baru kecuali diminta. Catatan arah game tetap di `notes/arah-game-manajemen-restoran.md`.
 
+## 7b. Catatan status fitur (WAJIB)
+- Bagian **"Status fitur"** di `notes/arah-game-manajemen-restoran.md` wajib diperbarui setiap ada fitur yang selesai, berubah, masih sementara, belum pasti, atau rawan rusak.
+- Catatan itu menjadi bahan wiki game dan penentu arah, jadi tulis apa adanya dengan bahasa yang jelas. Catatan kronologis perintah user saja tidak cukup.
+
 ## 8. Bahasa
 - **Komentar kode**: bebas memakai bahasa yang paling nyaman untuk sesama Claude (boleh Inggris atau Indonesia).
 - **Teks UI di dalam game**: wajib Bahasa Indonesia dulu. Bahasa lain (termasuk untuk terjemahan) hanya ditambahkan setelah game jadi, atas permintaan user.

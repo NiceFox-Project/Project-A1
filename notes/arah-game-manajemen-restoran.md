@@ -271,3 +271,34 @@ Perintah Alwi: daftar menu di tombol Menu; yang belum di-unlock tampil abu-abu (
 - Perintah Alwi (29 Des 2026): sistem reputasi dari ulasan. Pelanggan yang keluar restoran 30% memberi ulasan bintang 0,1 sampai 5,0 (kelipatan 0,1). Mulai 5,0 lalu dikurangi per keluhan; piring kotor di meja yang diduduki menurunkan jadi 2,0. Sementara hanya bintang, tanpa teks alasan. Faktor lain menyusul.
 - Perintah Alwi (29 Des 2026): ulasan berupa teks yang bervariasi: ada yang sangat singkat, singkat (hanya 1 keluhan walau banyak), detail (beberapa keluhan plus pujian untuk hal yang tidak dikeluhkan), dan kritik plus saran. Sistem baru yang dinilai harus ikut masuk ke ulasan.
 - Perintah Alwi (29 Des 2026): teks ulasan saat ini hanya sementara. Ke depan harus lebih natural, rangkaian katanya lebih baik, dan tidak terasa seperti template.
+
+## Status fitur (bahan wiki, per 29 Des 2026)
+Bagian ini adalah gambaran terbaru. Bila bertentangan dengan catatan lama di atas, yang di bawah ini yang berlaku. Diperbarui setiap ada fitur baru atau perubahan.
+
+### Sudah jadi (disetujui Alwi)
+- **Putaran layanan**: pelanggan datang, membaca buku menu sendiri (4–10 detik), player mengambil pesanan, kertas pesanan menempel di kaca meja tiket, kertas diambil dari sisi dapur, masak, hidangan siap ditaruh di meja pesanan (dengan bel di pinggir), diantar, pelanggan makan, membayar, pulang.
+- **Meja setelah pelanggan pergi**: buku menu langsung kembali dan pelanggan baru boleh duduk walau piring kotor belum diambil.
+- **Piring kotor dan cuci piring**: ambil piring, taruh di bak, cuci 3 detik per piring, bisa dibatalkan dengan tombol X. Piring bersih (putih berlis hijau) dan kotor (kusam bernoda) berbeda tampilan.
+- **Nampan** (Upgrade > Tools): tanpa nampan 1 piring, dengan nampan maksimal 3. Dibawa setinggi dada, hanya bisa berjalan. Nampan tetap ada sampai semua piring diberikan.
+- **Tombol interaksi**: semua aksi punya tombol di atas tombol lompat. Aman dari salah pencet (aktif saat jari dilepas, geseran menggerakkan kamera).
+- **Satu aksi dulu**: saat membawa makanan atau piring kotor, atau saat animasi aksi berjalan, aksi lain mati.
+- **Ulasan dan reputasi**: 30% pelanggan memberi ulasan saat keluar pintu. Menu Profil > Ulasan; rata-rata tampil di HUD.
+- **Menu Profil**: Tas (30 slot), Menu (daftar menu per negara), Upgrade (tab Lahan, Tools, Bisnis), Ulasan.
+
+### Sementara (pasti akan diubah)
+- **Ekonomi**: uang tak terbatas dan pembelian tidak mengurangi uang. Harga (Nampan Rp45.000) asal. Diseimbangkan setelah semua sistem siap.
+- **Teks ulasan**: masih berupa rangkaian kalimat siap pakai. Harus dibuat lebih natural dan tidak terasa seperti template.
+- **Menu yang disajikan**: baru satu (nasi goreng).
+
+### Masih berkembang atau belum diputuskan
+- **Faktor ulasan**: baru piring kotor di meja (nilai jadi 2,0). Akan bertambah seiring sistem baru; tiap faktor baru wajib punya keluhan, saran, dan pujian. Penalti tetap berlaku walau piring segera diambil setelah pelanggan duduk (tenggang waktu belum diputuskan).
+- **Efek piring kotor selain ulasan**: menyusul.
+- **Tombol Build, Pekerja, Restoran, Skill**: belum ada isinya.
+- **Tab Upgrade Lahan dan Bisnis**: isinya menyusul.
+- **Pelayan dan koki**: belum ada; pelayan nanti mengikuti aturan kapasitas nampan yang sama.
+
+### Rawan rusak (cek ulang bila mengubah bagian terkait)
+- **Animasi karakter** (membawa nampan, mengambil kertas, mengambil piring, mencuci): pose lengan harus dihitung setelah animasi dasar karakter. Uji ulang tabrakan tangan dengan piring.
+- **Aturan aksi mati** (`bolehAksi`): memakai id titik interaksi. Aksi baru harus didaftarkan di sana.
+- **Posisi benda di dapur** (meja tiket, kaca, bel, bak cuci): tombol dan jarak interaksi bergantung pada posisinya.
+- **Belum ada sistem simpan**: uang, nampan, dan ulasan hilang saat game dimuat ulang.
