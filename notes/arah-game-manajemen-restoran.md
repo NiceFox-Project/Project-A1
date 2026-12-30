@@ -350,4 +350,5 @@ Bagian ini adalah gambaran terbaru. Bila bertentangan dengan catatan lama di ata
 - Perintah Alwi (30 Des 2026): animasi lari mengikuti video acuan (ayunan tangan, kaki, pantulan badan, putaran bahu, kepala, tekukan lutut).
 - Perintah Alwi (30 Des 2026): perpendek tangan karakter player, lalu diminta lebih pendek lagi.
 - Perintah Alwi (30 Des 2026): beri sendi pergelangan tangan pada karakter player, bisa menekuk sesuai posisi dan animasi.
-- Perintah Alwi (30 Des 2026): kertas pesanan hilang setelah diambil di dapur (tidak melayang di dada); batas tak terlihat di lahan milik restoran player (menunggu persetujuan).
+- Perintah Alwi (30 Des 2026): kertas pesanan hilang setelah diambil di dapur (tidak melayang di dada); batas tak terlihat (menunggu persetujuan).
+- Perintah Alwi (30 Des 2026): batasnya di bangunan restoran, bukan lahan kosong; selama membawa pesanan, makanan, atau piring milik restoran player tidak bisa keluar, selain itu bebas jalan (menunggu persetujuan).
