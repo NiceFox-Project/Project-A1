@@ -343,3 +343,4 @@ Bagian ini adalah gambaran terbaru. Bila bertentangan dengan catatan lama di ata
 - Perintah Alwi (29 Des 2026): karakter Businessman (tanpa kacamata dan kumis) dijadikan karakter player; buat NPC bergaya sama, sekitar 50 penampilan dengan detail pakaian berbeda.
 - Perintah Alwi (30 Des 2026): perkecil ukuran resto (dari file lama yang belum sempat di-acc), disesuaikan dengan game terbaru.
 - Perintah Alwi (30 Des 2026): badan karakter player tidak condong ke depan saat lari (menunggu persetujuan).
+- Perintah Alwi (30 Des 2026): lari karakter disesuaikan untuk badan tinggi kurus: sedikit condong, ayunan lengan dikurangi, langkah kaki disesuaikan (menunggu persetujuan).
