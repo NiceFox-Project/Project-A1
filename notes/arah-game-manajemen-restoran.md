@@ -342,3 +342,4 @@ Bagian ini adalah gambaran terbaru. Bila bertentangan dengan catatan lama di ata
 - Perintah Alwi (29 Des 2026): setelah piring diangkat, meja harus dilap dan kursi dirapikan (player, nanti juga pelayan). Kursi default masuk ke bawah meja; pelanggan menarik kursi dengan animasi sebelum duduk.
 - Perintah Alwi (29 Des 2026): karakter Businessman (tanpa kacamata dan kumis) dijadikan karakter player; buat NPC bergaya sama, sekitar 50 penampilan dengan detail pakaian berbeda.
 - Perintah Alwi (30 Des 2026): perkecil ukuran resto (dari file lama yang belum sempat di-acc), disesuaikan dengan game terbaru.
+- Perintah Alwi (30 Des 2026): badan karakter player tidak condong ke depan saat lari (menunggu persetujuan).
