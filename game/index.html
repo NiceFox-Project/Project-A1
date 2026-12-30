@@ -2484,8 +2484,8 @@ function teksturLantai() {
 }
 
 let grupAktif = null;
-/* ================= RESTORAN KECIL (di lahan kosong): 1 ruang makan, 2 meja @ 4 kursi, counter, pintu depan ================= */
-const RES = { cx: 0, cz: -21, w: 18, d: 11, h: 3.4, T: 0.3, meja: [], pintu: { x: 0, z: -15.5 }, perabot: [], atap: null, matAtap: null };
+/* ================= RESTORAN KECIL (di lahan kosong): 1 ruang makan, 1 meja 4 kursi, dapur di belakang, atap datar ================= */
+const RES = { cx: 0, cz: -19.5, w: 10, d: 8, h: 4.2, T: 0.3, meja: [], pintu: { x: 0, z: -15.5 }, perabot: [], atap: null, matAtap: null };
 function restoranKecil(g) {
   const { cx, cz, w, d, h, T } = RES;
   const X0 = cx - w / 2, X1 = cx + w / 2, Z0 = cz - d / 2, Z1 = cz + d / 2;           // Z1 = sisi depan (menghadap jalan)
@@ -2525,10 +2525,10 @@ function restoranKecil(g) {
       pos = o.b;
     }
   }
-  dinding('x', Z1, X0, X1, -1, [{ a: -7.6, b: -2.6, t: 'jendela' }, { a: -0.9, b: 0.9, t: 'pintu' }, { a: 2.6, b: 7.6, t: 'jendela' }]);   // depan
+  dinding('x', Z1, X0, X1, -1, [{ a: -4.3, b: -1.7, t: 'jendela' }, { a: -0.9, b: 0.9, t: 'pintu' }, { a: 1.7, b: 4.3, t: 'jendela' }]);   // depan
   dinding('x', Z0, X0, X1, 1, []);                                                                                                      // belakang
-  dinding('z', X0, Z0, Z1, 1, [{ a: cz - 3.4, b: cz - 1.2, t: 'jendela' }, { a: cz + 1.2, b: cz + 3.4, t: 'jendela' }]);               // samping kiri
-  dinding('z', X1, Z0, Z1, -1, [{ a: cz - 3.4, b: cz - 1.2, t: 'jendela' }, { a: cz + 1.2, b: cz + 3.4, t: 'jendela' }]);               // samping kanan
+  dinding('z', X0, Z0, Z1, 1, [{ a: cz + 0.8, b: cz + 2.8, t: 'jendela' }]);               // samping kiri
+  dinding('z', X1, Z0, Z1, -1, [{ a: cz - 2.4, b: cz - 0.4, t: 'jendela' }, { a: cz + 0.8, b: cz + 2.8, t: 'jendela' }]);               // samping kanan
   for (const [x, z] of [[X0, Z0], [X1, Z0], [X0, Z1], [X1, Z1]]) box(M.bingkai, 0.42, h, 0.42, x, 0, z);                               // tiang sudut
 
   // daun pintu terbuka keluar
@@ -2539,8 +2539,8 @@ function restoranKecil(g) {
     c.fillStyle = '#2E5D61'; c.fillRect(0, 0, 512, 128); c.strokeStyle = '#D9A441'; c.lineWidth = 6; c.strokeRect(6, 6, 500, 116);
     c.fillStyle = '#E8E2D4'; c.font = 'bold 66px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('RESTORAN', 256, 68);
     const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace;
-    const pl = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 0.9), new THREE.MeshBasicMaterial({ map: tx })); pl.position.set(0, 2.92, Z1 + T / 2 + 0.02); g.add(pl); }
-  for (const sx of [-1, 1]) for (let i = 0; i < 5; i++) put(BOX, i % 2 ? krem : teal, sx * (2.6 + i + 0.5), 2.62, Z1 + 0.62, 1.0, 0.06, 1.4, 0.32, 0, 0);
+    const pl = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 0.9), new THREE.MeshBasicMaterial({ map: tx })); pl.position.set(0, 3.2, Z1 + T / 2 + 0.02); g.add(pl); }
+  for (const sx of [-1, 1]) for (let i = 0; i < 3; i++) put(BOX, i % 2 ? krem : teal, sx * (1.1 + i + 0.5), 2.62, Z1 + 0.62, 1.0, 0.06, 1.4, 0.32, 0, 0);
 
   // perabot
   const kayuGelap = M.batang;
@@ -2565,17 +2565,16 @@ function restoranKecil(g) {
       const obj = kursi(x + dx, kz, fz, warna);
       info.kursi.push({ x: x + dx, z: kz, hadap: fz, obj });
     }
-    cyl(kayuGelap, 0.012, 1.2, x, 2.2, z); put(CONE, M.lampu, x, 2.15, z, 0.3, 0.22, 0.3);                  // lampu gantung
+    cyl(kayuGelap, 0.012, h - 2.2, x, 2.2, z); put(CONE, M.lampu, x, 2.15, z, 0.3, 0.22, 0.3);                  // lampu gantung
     colB(x, z, 0.8, 0.45, 0, 0.82);
     RES.meja.push(info);
   }
-  meja(-4.6, cz + 0.3, ochre);
-  meja(4.0, cz + 0.3, teal);
+  meja(1.8, cz + 1.5, ochre);
 
-  // rak di dinding belakang
-  for (const y of [1.5, 2.1]) box(M.kayu, 6.5, 0.05, 0.3, 4.6, y, Z0 + 0.3);                                   // rak
-  [[1.6, 0xD9A441], [2.2, 0x3A6F73], [2.8, 0xB5532F], [3.4, 0xE8E2D4], [4.2, 0xD9A441], [4.8, 0x5C8F55], [5.5, 0xB5532F], [6.1, 0x3A6F73]].forEach(([dx, c], i) => cyl(L(c), 0.09, 0.22, dx + 1.6, i % 2 ? 1.55 : 2.15, Z0 + 0.3));
-  for (const sx of [-1, 1]) { cyl(rust, 0.28, 0.4, sx * 8.2, 0.06, Z1 - 0.9); sph(M.daunC, 0.38, sx * 8.2, 0.85, Z1 - 0.9, 1.3); colC(sx * 8.2, Z1 - 0.9, 0.35, 1.5); }   // tanaman pot
+  // rak di dinding belakang (kanan)
+  for (const y of [1.5, 2.1]) box(M.kayu, 2.6, 0.05, 0.3, 3.4, y, Z0 + 0.3);                                   // rak
+  [[2.4, 0xD9A441], [3.0, 0x3A6F73], [3.7, 0xB5532F], [4.4, 0xE8E2D4]].forEach(([x, c], i) => cyl(L(c), 0.09, 0.22, x, i % 2 ? 1.55 : 2.15, Z0 + 0.3));
+  for (const sx of [-1, 1]) { cyl(rust, 0.28, 0.4, sx * 4.4, 0.06, Z1 - 0.7); sph(M.daunC, 0.38, sx * 4.4, 0.85, Z1 - 0.7, 1.3); colC(sx * 4.4, Z1 - 0.7, 0.35, 1.5); }   // tanaman pot
 
   // dapur: sudut kiri belakang. Tiap alat adalah satu kelompok sendiri (RES.perabot) dengan asal di tengah lantainya,
   // sehingga nanti bisa dipindah: geser root.position dan kotak tabraknya (col) bersama-sama. Muka alat = sumbu +z lokal.
@@ -2596,7 +2595,7 @@ function restoranKecil(g) {
   }
 
   // 1. penggorengan: kompor lebar dengan dua wajan besar, kiri dan kanan
-  const kompor = { x: -7.55, z: bz };
+  const kompor = { x: -3.85, z: bz };
   { const a = perabot('penggorengan', kompor.x, kompor.z, 1.94, 0.9, 1.2);
     for (const dx of [-0.86, 0.86]) for (const dz of [-0.36, 0.36]) a.kotak(gelap, 0.11, 0.16, 0.11, dx, 0.08, dz);
     a.kotak(bajaTua, 1.88, 0.7, 0.84, 0, 0.51, 0);                                   // badan
@@ -2611,7 +2610,7 @@ function restoranKecil(g) {
     } }
 
   // 2. oven: lemari panggang berkaki dengan jendela kaca
-  { const a = perabot('oven', -5.8, bz, 1.04, 0.76, 1.75);
+  { const a = perabot('oven', -2.25, bz, 1.04, 0.76, 1.75);
     for (const dx of [-0.44, 0.44]) for (const dz of [-0.3, 0.3]) a.kotak(gelap, 0.07, 0.5, 0.07, dx, 0.25, dz);
     a.kotak(bajaTua, 0.94, 0.04, 0.66, 0, 0.2, 0);                                   // rak bawah
     a.kotak(baja, 1.02, 0.92, 0.72, 0, 0.96, 0);                                     // badan
@@ -2623,7 +2622,7 @@ function restoranKecil(g) {
     for (const y of [1.2, 1.0, 0.8]) a.pipa(gelap, 0.055, 0.05, 0.38, y, 0.38).rotation.x = Math.PI / 2; }
 
   // 3. meja dapur: meja potong dengan lemari kecil di bawahnya (talenan dan pisau), ujung kanannya untuk hidangan siap
-  const siap = { x: -3.8, z: bz };
+  const siap = { x: -0.7, z: bz };
   { const a = perabot('meja-dapur', siap.x, siap.z, 1.8, 0.8, 0.95);
     a.kotak(gelap, 1.66, 0.1, 0.62, 0, 0.05, -0.03);                                 // alas lemari (sedikit masuk)
     a.kotak(teal, 1.72, 0.74, 0.7, 0, 0.47, 0);                                      // lemari kecil di bawah meja
@@ -2638,7 +2637,7 @@ function restoranKecil(g) {
     a.kotak(gelap, 0.12, 0.025, 0.035, -0.48, 0.985, 0.04).rotation.y = 0.35;        // gagang pisau
   }
   // 3b. bak cuci piring di sebelah meja dapur: dua bak, keran, rak tiris (piringnya diatur di sistem cuci)
-  { const a = perabot('cuci-piring', -2.1, bz, 1.4, 0.8, 1.0);
+  { const a = perabot('cuci-piring', 1.05, bz, 1.4, 0.8, 1.0);
     a.kotak(gelap, 1.26, 0.1, 0.62, 0, 0.05, -0.03);                                 // alas
     a.kotak(teal, 1.32, 0.62, 0.7, 0, 0.41, 0);                                      // lemari bawah
     for (const dx of [-0.32, 0.32]) { a.kotak(M.kayu, 0.58, 0.48, 0.025, dx, 0.41, 0.358); a.kotak(bilah, 0.16, 0.03, 0.035, dx, 0.58, 0.385); }
@@ -2651,23 +2650,23 @@ function restoranKecil(g) {
     a.pipa(bilah, 0.02, 0.06, -0.11, 1.23, -0.09);                                   // ujung keran
     for (const dx of [-0.24, 0.02]) a.kotak(gelap, 0.09, 0.025, 0.025, dx, 0.975, -0.33);   // tuas air
     a.kotak(baja, 0.22, 0.22, 0.75, 0.59, 0.83, 0);                                  // papan tiris di kanan
-    RES.cuci = { x: -2.1, z: bz };
+    RES.cuci = { x: 1.05, z: bz };
     for (const dx of [0.5, 0.68]) a.kotak(gelap, 0.015, 0.05, 0.4, dx, 0.96, -0.06);  // rel rak tiris
     a.kotak(ochre, 0.12, 0.05, 0.08, 0.59, 0.965, 0.27);                             // spons
     a.kotak(baja, 1.4, 0.3, 0.04, 0, 1.09, -0.42);                                   // penahan cipratan
   }
 
   // 4. meja panjang tempat kertas pesanan: di dekat dapur, menghadap ruang makan, dengan kaca jendela saji dan bel
-  { const tx = -5.75, tz = Z0 + 3.6, panjang = 4.5;
+  { const tx = -2.9, tz = Z0 + 2.8, panjang = 3.4;
     const a2 = perabot('meja-tiket', tx, tz, panjang, 0.62, 1.0);
     for (const dx of [-panjang / 2 + 0.16, panjang / 2 - 0.16]) for (const dz of [-0.24, 0.24]) a2.kotak(gelap, 0.08, 0.9, 0.08, dx, 0.42, dz);
     a2.kotak(bajaTua, panjang - 0.3, 0.04, 0.5, 0, 0.24, 0);                          // rak bawah
     a2.kotak(teal, panjang, 0.8, 0.56, 0, 0.5, 0);                                   // badan meja
     a2.kotak(M.kayu, panjang + 0.08, 0.07, 0.66, 0, 0.94, 0);                        // papan atas
     // satu-satunya benda di atas meja: bel saji
-    a2.pipa(gelap, 0.11, 0.025, 1.9, 0.988, 0.08);                                     // alas bel
-    for (const [r, y] of [[0.095, 1.015], [0.085, 1.04], [0.065, 1.063], [0.038, 1.08]]) a2.pipa(bilah, r, 0.026, 1.9, y, 0.08);   // kubah
-    a2.pipa(bilah, 0.012, 0.03, 1.9, 1.105, 0.08); a2.pipa(ochre, 0.024, 0.016, 1.9, 1.127, 0.08);   // tombol
+    a2.pipa(gelap, 0.11, 0.025, panjang / 2 - 0.3, 0.988, 0.08);                                     // alas bel
+    for (const [r, y] of [[0.095, 1.015], [0.085, 1.04], [0.065, 1.063], [0.038, 1.08]]) a2.pipa(bilah, r, 0.026, panjang / 2 - 0.3, y, 0.08);   // kubah
+    a2.pipa(bilah, 0.012, 0.03, panjang / 2 - 0.3, 1.105, 0.08); a2.pipa(ochre, 0.024, 0.016, panjang / 2 - 0.3, 1.127, 0.08);   // tombol
     const kacaM = new THREE.MeshLambertMaterial({ color: 0xBFE3E8, transparent: true, opacity: 0.22, depthWrite: false });
     // tengah berlubang (jendela saji): hanya tiang kanan-kiri, kaca tempel kertas di bagian atas
     a2.kotak(kacaM, panjang - 0.3, 0.6, 0.025, 0, 1.91, -0.2);
@@ -2680,13 +2679,17 @@ function restoranKecil(g) {
     kompor: { x: kompor.x, z: kompor.z, y: 1.0 },
     berdiri: { x: kompor.x, z: Z0 + 1.83 },
     saji: { x: RES.tiket.x, z: RES.tiket.z - 0.02, y: 1.005 },   // hidangan siap di meja pesanan, di bawah kaca
-    area: { minX: X0 + 0.17, maxX: -2.4, minZ: Z0 + 0.35, maxZ: Z0 + 4.0 },
+    area: { minX: X0 + 0.17, maxX: 1.8, minZ: Z0 + 0.35, maxZ: Z0 + 3.2 },
   };
 
-  // atap limas (tidak digabung agar bisa dibuat transparan saat dilihat dari atas). Tinggi puncak 4.6 supaya bagian atas atap terlihat jelas.
+  // atap datar dengan bibir pinggir (tidak digabung agar bisa dibuat transparan saat menghalangi kamera)
   RES.matAtap = new THREE.MeshLambertMaterial({ color: 0x2E5D61, transparent: true, opacity: 1, side: THREE.DoubleSide });
-  const atap = new THREE.Mesh(hipGeo(w + 1.4, d + 1.4, 4.6), RES.matAtap);
-  atap.position.set(cx, h, cz); g.add(atap); RES.atap = atap;
+  const atap = new THREE.Group();
+  const papan = (pw, ph, pd, px, py, pz) => { const m = new THREE.Mesh(new THREE.BoxGeometry(pw, ph, pd), RES.matAtap); m.position.set(px, py, pz); atap.add(m); };
+  papan(w + 0.6, 0.2, d + 0.6, cx, h + 0.1, cz);
+  for (const sz of [-1, 1]) papan(w + 0.6, 0.3, 0.2, cx, h + 0.35, cz + sz * (d / 2 + 0.2));
+  for (const sx of [-1, 1]) papan(0.2, 0.3, d + 0.2, cx + sx * (w / 2 + 0.2), h + 0.35, cz);
+  g.add(atap); RES.atap = atap;
 }
 
 function build(scene) {
@@ -3086,7 +3089,7 @@ function mulai() {
   }
 
   /* ---- pelanggan ---- */
-  const dalamRestoran = (x, z) => x > -9.2 && x < 9.2 && z > -26.7 && z < -15.3;
+  const dalamRestoran = (x, z) => x > -5.2 && x < 5.2 && z > -23.7 && z < -15.3;
   let idPelanggan = 0;
   /* ---- kursi: jarak dari tengah meja (m). Rapi = masuk ke bawah meja. ---- */
   const K_RAPI = 0.52, K_DUDUK = 0.78, K_TARIK = 0.98, K_BERANTAKAN = 1.02, LAMA_TARIK = 0.8;
@@ -3104,10 +3107,10 @@ function mulai() {
     const m = meja[mi], k = m.kursi[ki], sisi = Math.random() < 0.5 ? -7 : 7;
     const J = [{ x: sisi, z: -6.5 }, { x: pintu.x, z: -6.5 }, { x: pintu.x, z: pintu.z + 1.2 }, { x: pintu.x, z: pintu.z - 0.9 }];
     if (k.hadap < 0) {                              // kursi sisi selatan (dekat pintu)
-      J.push({ x: k.x, z: -17.8 }, { x: k.x, z: k.z + 1.0 });
+      J.push({ x: k.x, z: -16.3 });
     } else {                                        // kursi sisi utara: lewat lorong di samping meja
-      const ax = m.x < 0 ? -2.4 : 2.4;
-      J.push({ x: ax, z: -17.8 }, { x: ax, z: k.z - 1.0 }, { x: k.x, z: k.z - 1.0 });
+      const ax = m.x - 1.5;                         // sisi meja yang menghadap pintu
+      J.push({ x: ax, z: -16.4 }, { x: ax, z: k.z - 1.0 }, { x: k.x, z: k.z - 1.0 });
     }
     J.push({ x: k.x, z: m.z - k.hadap * (kursiMeja[mi][ki].d + 0.4) });   // berdiri di belakang kursi, siap menariknya
     return J;
@@ -3326,7 +3329,7 @@ function mulai() {
   let ambilKertasAnim = null;
   window.RestoranKertasSibuk = () => ambilKertasAnim !== null || (!!window.RestoranCuci && window.RestoranCuci.sibuk());   // dibaca oleh gerak pemain di luar blok ini
   window.RestoranKertasUpdate = (dt) => { animasiKertas(dt); if (window.RestoranCuci) window.RestoranCuci.gerak(dt); if (window.RestoranRataBawaan) window.RestoranRataBawaan(dt); };   // setelah anim karakter
-  const slotKertas = (j) => new THREE.Vector3(tiketMeja.x - 1.5 + j * 1.0, 1.72, tiketMeja.z - 0.218);   // muka kaca sisi dapur
+  const slotKertas = (j) => new THREE.Vector3(tiketMeja.x - 1.2 + j * 0.8, 1.72, tiketMeja.z - 0.218);   // muka kaca sisi dapur
   function buatKertas() {
     const g2 = new THREE.Group();
     const kertas = new THREE.Mesh(KOTAK_KACA, kkKertas); kertas.scale.set(0.3, 0.2, 0.006); g2.add(kertas);
@@ -3335,7 +3338,7 @@ function mulai() {
     return g2;
   }
   // kertas hanya bisa diambil dari sisi dapur (sisi kompor) di depan meja tiket
-  const diSisiDapur = () => { const q = game.player; return q.z < tiketMeja.z - 0.3 && q.z > tiketMeja.z - 1.3 && Math.abs(q.x - tiketMeja.x) < 2.35; };
+  const diSisiDapur = () => { const q = game.player; return q.z < tiketMeja.z - 0.3 && q.z > tiketMeja.z - 1.3 && Math.abs(q.x - tiketMeja.x) < 1.8; };
   function susunKaca() { kertasKaca.forEach((k, j) => k.mesh.position.copy(slotKertas(j))); }
   function tempelKertas(i) {
     const mesh = buatKertas(); mesh.position.copy(slotKertas(kertasKaca.length)); scene.add(mesh);
@@ -3813,7 +3816,7 @@ addEventListener('keydown', (e) => { if ((e.code === 'KeyE' || e.code === 'Enter
 /* ================= LOOP ================= */
 const JALAN = 2.4, LARI = 5.5, GRAV = 20, LONCAT = 6.6;
 let jarakAktif = K.jarak, sebelumLompat = false;
-function dalamRestoran(x, z) { return x > -9.2 && x < 9.2 && z > -26.7 && z < -15.3; }
+function dalamRestoran(x, z) { return x > -5.2 && x < 5.2 && z > -23.7 && z < -15.3; }
 function bawaPiringDiTangan() { const sis = window.RestoranSistem; return !!sis && sis.bawa.hidangan.length + sis.bawa.kotor > 0; }   // membawa piring (1 atau senampan)
 
 /* ---- ambil piring: jalan ke ujung meja terdekat dari piring (memutar bila perlu), hadapkan bahu kanan, raih, angkat ---- */
@@ -3942,7 +3945,7 @@ function kamera(dt) {
   let aman = K.jarak;
   for (let i = 1; i <= 16; i++) {
     const t = K.jarak * i / 16;
-    if (titikDiDinding(tx + ax * t, tz + az * t) && ty + ay * t < 4.2) { aman = Math.max(1.0, t - K.jarak / 16 * 1.4); break; }
+    if (titikDiDinding(tx + ax * t, tz + az * t) && ty + ay * t < 4.5) { aman = Math.max(1.0, t - K.jarak / 16 * 1.4); break; }
   }
   jarakAktif += (aman - jarakAktif) * Math.min(1, dt * (aman < jarakAktif ? 18 : 4));
   cam.position.set(tx + ax * jarakAktif, Math.max(0.45, ty + ay * jarakAktif), tz + az * jarakAktif);
@@ -3950,24 +3953,11 @@ function kamera(dt) {
 }
 
 /* ---- atap restoran: tetap terlihat utuh, hanya memudar bila benar-benar menghalangi pandangan kamera ke player ---- */
-function tinggiAtap(x, z) {                              // tinggi permukaan atap di atas dinding (0 di luar atap)
-  const hx = 9.7, hz = 6.2, k = 3.5, tinggi = 4.6;       // setengah lebar atap, setengah dalam atap, setengah panjang bubungan, tinggi puncak
-  const ax = Math.abs(x), az = Math.abs(z + 21);
-  if (ax >= hx || az >= hz) return 0;
-  const sisiZ = tinggi * (1 - az / hz);
-  if (ax <= k) return sisiZ;
-  return Math.min(sisiZ, tinggi * (1 - (ax - k) / (hx - k)));
-}
-function atapMenghalangi() {                             // true bila garis dari kamera ke player menembus atap
-  const sx = cam.position.x, sy = cam.position.y, sz = cam.position.z;
-  const tx = P.x, ty = P.y + 1.2, tz = P.z;
-  let atas = false, bawah = false;
-  for (let i = 0; i <= 12; i++) {
-    const t = i / 12, x = sx + (tx - sx) * t, y = sy + (ty - sy) * t, z = sz + (tz - sz) * t;
-    if (Math.abs(x) >= 9.7 || Math.abs(z + 21) >= 6.2) continue;    // hanya titik di atas bangunan
-    if (y - (3.4 + tinggiAtap(x, z)) > 0) atas = true; else bawah = true;
-  }
-  return atas && bawah;
+function atapMenghalangi() {                             // true bila garis dari kamera ke player menembus atap datar
+  const atas = 4.4, sy = cam.position.y, ty = P.y + 1.2;
+  if (sy <= atas || ty >= atas) return false;
+  const t = (sy - atas) / (sy - ty), x = cam.position.x + (P.x - cam.position.x) * t, z = cam.position.z + (P.z - cam.position.z) * t;
+  return Math.abs(x) < 5.3 && Math.abs(z + 19.5) < 4.3;
 }
 
 /* ================= NAVIGASI: jalur panah di lantai menuju tujuan ================= */

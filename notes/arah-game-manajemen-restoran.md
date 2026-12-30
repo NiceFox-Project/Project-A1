@@ -289,6 +289,8 @@ Bagian ini adalah gambaran terbaru. Bila bertentangan dengan catatan lama di ata
 - Belum diputuskan: apakah meja yang belum dilap memengaruhi ulasan atau menahan pelanggan baru (sekarang tidak).
 - Rawan rusak: jalur pelanggan di sekitar kursi dan posisi pemain saat mengelap bergantung pada posisi meja dan kursi.
 - Rawan rusak: posisi sendi pemain dan NPC (mengubahnya berdampak ke animasi bawa nampan, ambil kertas, cuci, lap, duduk, makan). Performa di HP belum diuji.
+- **Resto diperkecil**: ruangan dari 18x11 menjadi 10x8, meja dari 2 menjadi 1 (4 kursi), atap datar menggantikan atap limas. Dapur ditata ulang di dinding belakang dan meja tiket diperpendek; semua alur layanan tetap sama.
+- Rawan rusak: posisi alat dapur, meja tiket, dan jalur pelanggan sekarang rapat; cek ulang bila menambah meja atau alat.
 
 ### Dihapus
 - **Alur hari, jam, EXP/level, dan rekap akhir hari** (`game/alur.html`, dibuat 22 Des 2026): tidak pernah digabung ke game dan dihapus atas perintah Alwi (29 Des 2026). Sistem hari dan level belum ada; tulisan Hari 1 dan Lv 1 di HUD masih angka tetap.
@@ -339,3 +341,4 @@ Bagian ini adalah gambaran terbaru. Bila bertentangan dengan catatan lama di ata
 
 - Perintah Alwi (29 Des 2026): setelah piring diangkat, meja harus dilap dan kursi dirapikan (player, nanti juga pelayan). Kursi default masuk ke bawah meja; pelanggan menarik kursi dengan animasi sebelum duduk.
 - Perintah Alwi (29 Des 2026): karakter Businessman (tanpa kacamata dan kumis) dijadikan karakter player; buat NPC bergaya sama, sekitar 50 penampilan dengan detail pakaian berbeda.
+- Perintah Alwi (30 Des 2026): perkecil ukuran resto (dari file lama yang belum sempat di-acc), disesuaikan dengan game terbaru.
