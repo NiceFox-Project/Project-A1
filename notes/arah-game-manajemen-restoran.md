@@ -348,3 +348,4 @@ Bagian ini adalah gambaran terbaru. Bila bertentangan dengan catatan lama di ata
 - Perintah Alwi (30 Des 2026): lari karakter disesuaikan untuk badan tinggi kurus: sedikit condong, ayunan lengan dikurangi, langkah kaki disesuaikan.
 - Perintah Alwi (30 Des 2026): animasi lari mengikuti video acuan (ayunan tangan, kaki, pantulan badan, putaran bahu, kepala, tekukan lutut).
 - Perintah Alwi (30 Des 2026): perpendek tangan karakter player, lalu diminta lebih pendek lagi.
+- Perintah Alwi (30 Des 2026): beri sendi pergelangan tangan pada karakter player, bisa menekuk sesuai posisi dan animasi (menunggu persetujuan).
