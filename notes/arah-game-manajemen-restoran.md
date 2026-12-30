@@ -294,6 +294,8 @@ Bagian ini adalah gambaran terbaru. Bila bertentangan dengan catatan lama di ata
 - Animasi lari player mengikuti video acuan: badan condong dan memantul, bahu memutar, kaki terlipat tinggi, siku ditekuk, kepala tetap ke depan.
 - Tangan player diperpendek (bahu ke pergelangan sekitar 32% lebih pendek, telapak tetap). Belum dicek visual: nampan isi 3 piring.
 - Sendi pergelangan tangan player: santai saat diam/jalan, tertinggal dari ayunan saat lari, telapak menghadap atas saat membawa piring, menghadap bawah saat mengambil/mengelap. Belum dicek visual: nampan isi 3 piring.
+- Kertas pesanan hilang setelah diambil dan dibaca (tidak lagi dipegang di depan dada).
+- Selama membawa pesanan, hidangan, atau piring kotor, player tidak bisa keluar lewat pintu restoran; tanpa barang bebas jalan.
 
 ### Dihapus
 - **Alur hari, jam, EXP/level, dan rekap akhir hari** (`game/alur.html`, dibuat 22 Des 2026): tidak pernah digabung ke game dan dihapus atas perintah Alwi (29 Des 2026). Sistem hari dan level belum ada; tulisan Hari 1 dan Lv 1 di HUD masih angka tetap.
@@ -350,5 +352,5 @@ Bagian ini adalah gambaran terbaru. Bila bertentangan dengan catatan lama di ata
 - Perintah Alwi (30 Des 2026): animasi lari mengikuti video acuan (ayunan tangan, kaki, pantulan badan, putaran bahu, kepala, tekukan lutut).
 - Perintah Alwi (30 Des 2026): perpendek tangan karakter player, lalu diminta lebih pendek lagi.
 - Perintah Alwi (30 Des 2026): beri sendi pergelangan tangan pada karakter player, bisa menekuk sesuai posisi dan animasi.
-- Perintah Alwi (30 Des 2026): kertas pesanan hilang setelah diambil di dapur (tidak melayang di dada); batas tak terlihat (menunggu persetujuan).
-- Perintah Alwi (30 Des 2026): batasnya di bangunan restoran, bukan lahan kosong; selama membawa pesanan, makanan, atau piring milik restoran player tidak bisa keluar, selain itu bebas jalan (menunggu persetujuan).
+- Perintah Alwi (30 Des 2026): kertas pesanan hilang setelah diambil di dapur (tidak melayang di dada); batas tak terlihat.
+- Perintah Alwi (30 Des 2026): batasnya di bangunan restoran, bukan lahan kosong; selama membawa pesanan, makanan, atau piring milik restoran player tidak bisa keluar, selain itu bebas jalan.

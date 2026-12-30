@@ -3043,12 +3043,9 @@ function mulai() {
   }
 
   /* ---- yang dibawa player: piring bertumpuk di depan badan, tiket bertumpuk di samping ---- */
-  const tumpukPiring = [], tumpukTiket = [];
+  const tumpukPiring = [];
   for (let i = 0; i < MAKS_BAWA; i++) {
     const p = hidanganMesh(true); p.position.set(i % 2 ? 0.02 : -0.02, 0.95 + i * 0.15, 0.42); p.visible = false; game.model.add(p); tumpukPiring.push(p);
-    const t = new THREE.Mesh(GEO.tiket, MK.kertas); t.position.set(0.24 + i * 0.03, 1.1, 0.3 - i * 0.012); t.rotation.y = 0.3 + i * 0.1; t.visible = false;
-    const garis = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.03, 0.012), MK.garis); garis.position.y = 0.06; t.add(garis);
-    game.model.add(t); tumpukTiket.push(t);
   }
   const nampanMesh = new THREE.Group();                     // alas piring saat membawa 2-3 dengan nampan
   const alasNampan = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.025, 0.48), bahan(0x8A5A36)); nampanMesh.add(alasNampan);
@@ -3105,7 +3102,6 @@ function mulai() {
     tumpukPiring.forEach((p, i) => { p.visible = nampanTerpakai && i < nh; });   // piring di atas nampan
     nampanMesh.visible = nampanTerpakai;
     posisiNampan();
-    tumpukTiket.forEach((t, i) => { t.visible = i < S.bawa.tiket.length; });
   }
 
   /* ---- dapur: asap di atas tungku saat memasak, hidangan siap di pembatas ---- */
@@ -3404,6 +3400,7 @@ function mulai() {
   const KOTAK_KACA = new THREE.BoxGeometry(1, 1, 1);
   const kkKertas = new THREE.MeshLambertMaterial({ color: 0xF2EDE0 }), kkGaris = new THREE.MeshLambertMaterial({ color: 0xD9A441 });
   let ambilKertasAnim = null;
+  window.RestoranMembawa = () => S.bawa.tiket.length + S.bawa.hidangan.length + S.bawa.kotor > 0;   // pesanan, hidangan, piring kotor
   window.RestoranKertasSibuk = () => ambilKertasAnim !== null || (!!window.RestoranCuci && window.RestoranCuci.sibuk());   // dibaca oleh gerak pemain di luar blok ini
   window.RestoranKertasUpdate = (dt) => { animasiKertas(dt); if (window.RestoranCuci) window.RestoranCuci.gerak(dt); if (window.RestoranRataBawaan) window.RestoranRataBawaan(dt); };   // setelah anim karakter
   const slotKertas = (j) => new THREE.Vector3(tiketMeja.x - 1.2 + j * 0.8, 1.72, tiketMeja.z - 0.218);   // muka kaca sisi dapur
@@ -3738,6 +3735,7 @@ MAP.build(scene);
 
 const pemain = KAR.build();
 scene.add(pemain);
+const PINTU_Z = -15.75;                                   // sisi dalam pintu bangunan restoran
 const P = { x: MAP.spawn.x, y: 0, z: MAP.spawn.z, vy: 0, tanah: true, hadap: 0, kecepatan: 0 };
 window.RestoranPemainState = { P, pemain };   // dibaca animasi kertas di dalam mulai()
 
@@ -3992,6 +3990,7 @@ function langkah(dt) {
   const lari = !piring && !tugas && (mag > 0.88 || tombol.has('ShiftLeft') || tombol.has('ShiftRight'));
   const target = mag < 0.05 ? 0 : (lari ? LARI : JALAN) * Math.max(0.4, Math.min(1, mag));
   P.kecepatan += (target - P.kecepatan) * Math.min(1, dt * 12);
+  const diDalam = Math.abs(P.x) < 5 && P.z > -23.5 && P.z <= PINTU_Z + 0.01;   // posisi sebelum bergerak
   if (mag > 0.05) {
     const sasaran = Math.atan2(dx, dz);                    // model menghadap +z
     let d = sasaran - P.hadap; d = Math.atan2(Math.sin(d), Math.cos(d));
@@ -4005,6 +4004,8 @@ function langkah(dt) {
   P.vy -= GRAV * dt; P.y += P.vy * dt;
   selesaikanTabrakan();
   MAP.clamp(P);
+  // batas tak terlihat di pintu bangunan restoran: selama membawa milik restoran, player yang di dalam tidak bisa keluar
+  if (diDalam && window.RestoranMembawa && window.RestoranMembawa()) P.z = Math.min(P.z, PINTU_Z);
   let dasar = MAP.groundAt(P.x, P.z); if (dalamRestoran(P.x, P.z)) dasar = 0.08;
   if (P.y <= dasar) { P.y = dasar; P.vy = 0; P.tanah = true; } else if (P.y > dasar + 0.02) P.tanah = false;
   pemain.position.set(P.x, P.y, P.z);
