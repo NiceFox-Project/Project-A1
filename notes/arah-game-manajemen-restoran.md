@@ -355,3 +355,4 @@ Bagian ini adalah gambaran terbaru. Bila bertentangan dengan catatan lama di ata
 - Perintah Alwi (30 Des 2026): kertas pesanan hilang setelah diambil di dapur (tidak melayang di dada); batas tak terlihat.
 - Perintah Alwi (30 Des 2026): batasnya di bangunan restoran, bukan lahan kosong; selama membawa pesanan, makanan, atau piring milik restoran player tidak bisa keluar, selain itu bebas jalan.
 - Perintah Alwi (30 Des 2026): efek partikel GPU untuk menghilangkan benda yang menghalangi kamera. Benda ber-collider tidak boleh hilang, kecuali karakter player saat kamera terhimpit; muncul lagi saat kamera bebas (dibatalkan Alwi, tidak dipakai).
+- Perintah Alwi (31 Des 2026): hapus tas yang ditenteng di tangan pada semua NPC; ransel dan tas selempang tetap (menunggu persetujuan).
