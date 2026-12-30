@@ -1252,11 +1252,12 @@ function build() {
   const neck = bone(hips, 'neck', 0, 0.66, 0);
   const head = bone(neck, 'head', 0, 0.04, 0);
   // Lengan: bahu -> siku. Kaki: pinggul -> lutut -> pergelangan. Indeks 0 = sisi x negatif.
-  const shoulders = [], elbows = [], hipsL = [], knees = [], ankles = [];
+  const shoulders = [], elbows = [], wrists = [], hipsL = [], knees = [], ankles = [];
   for (const s of [-1, 1]) {
     const n = s < 0 ? 'L' : 'R';
     const sh = bone(hips, 'shoulder' + n, s * 0.21, 0.55, 0);
     shoulders.push(sh); elbows.push(bone(sh, 'elbow' + n, 0, -LENGAN_ATAS, 0));
+    wrists.push(bone(elbows[elbows.length - 1], 'wrist' + n, 0, -(PERGELANGAN * SKALA_LENGAN - LENGAN_ATAS), 0));
     const hp = bone(hips, 'hip' + n, s * 0.11, 0, 0);
     const kn = bone(hp, 'knee' + n, 0, -0.43, 0);
     hipsL.push(hp); knees.push(kn); ankles.push(bone(kn, 'ankle' + n, 0, -0.38, 0));
@@ -1273,6 +1274,14 @@ function build() {
     let w = 0;
     for (let q = 0; q < 4; q++) if (sendi[v * 4 + q] >= 3 && sendi[v * 4 + q] <= 6) w += bobot[v * 4 + q];
     const jarak = 1.43 - pos[v * 3 + 1];
+    const telapak = Math.min(1, Math.max(0, (jarak - 0.565) / 0.035));    // bagian telapak ikut tulang pergelangan (13, 14)
+    for (let q = 0; telapak > 0 && q < 4; q++) {
+      const j = sendi[v * 4 + q], kosong = [0, 1, 2, 3].find((i) => bobot[v * 4 + i] === 0);
+      if ((j !== 5 && j !== 6) || bobot[v * 4 + q] === 0) continue;
+      if (telapak < 1 && kosong !== undefined) {
+        sendi[v * 4 + kosong] = j + 8; bobot[v * 4 + kosong] = bobot[v * 4 + q] * telapak; bobot[v * 4 + q] *= 1 - telapak;
+      } else if (telapak > 0.5) sendi[v * 4 + q] = j + 8;
+    }
     if (w > 0 && jarak > 0) pos[v * 3 + 1] += Math.min(jarak, PERGELANGAN) * (1 - SKALA_LENGAN) * w;
   }
   const geo = new THREE.BufferGeometry();
@@ -1288,9 +1297,9 @@ function build() {
   kulit.frustumCulled = false;
   root.add(kulit);
   root.updateMatrixWorld(true);
-  kulit.bind(new THREE.Skeleton([hips, neck, head, ...shoulders, ...elbows, ...hipsL, ...knees, ...ankles]));
+  kulit.bind(new THREE.Skeleton([hips, neck, head, ...shoulders, ...elbows, ...hipsL, ...knees, ...ankles, ...wrists]));
 
-  return { root, hips, neck, head, shoulders, elbows, hipsL, knees, ankles, mat: M };
+  return { root, hips, neck, head, shoulders, elbows, wrists, hipsL, knees, ankles, mat: M };
 }
 
 /* ================= ITEM BAJU (default + bisa diganti warna) =================
@@ -1382,6 +1391,23 @@ const RK = {
     rig.hips.rotation.z = 0.04 * Math.sin(Math.PI * 2 * u) * w;
     rig.neck.rotation.x = (-CONDONG * 0.7 + 0.05 * Math.cos(Math.PI * 4 * (u - 0.25))) * w;   // kepala tetap menghadap depan, mengangguk telat
     rig.neck.rotation.y = -putar * 0.8 * w;
+  },
+
+  /* Pergelangan: telapak menekuk santai ke arah badan dan tertinggal sedikit dari ayunan lengan (pegas);
+     saat membawa piring telapak diputar menghadap ke atas. */
+  gerakPergelangan(dt, wp) {
+    const h = Math.min(dt, 0.05);
+    this.lentur ??= [0, 1].map(() => ({ sudut: 0, laju: 0, lengan: 0 }));
+    for (let i = 0; i < 2; i++) {
+      const s = i ? 1 : -1, p = this.lentur[i], lengan = rig.shoulders[i].rotation.x + rig.elbows[i].rotation.x;
+      const ayun = h > 0 ? (lengan - p.lengan) / h : 0;
+      p.lengan = lengan;
+      const tuju = Math.max(-0.45, Math.min(0.45, -ayun * 0.07));
+      p.laju += ((tuju - p.sudut) * 160 - p.laju * 16) * h;
+      p.sudut += p.laju * h;
+      const bebas = i === 0 ? 1 - wp : 1;                      // tangan pembawa piring tidak berayun
+      rig.wrists[i].rotation.set(p.sudut * bebas, i === 0 ? -Math.PI / 2 * wp : 0, -s * (0.16 + 0.12 * this.lari) * bebas);
+    }
   },
 
   anim(dt, { moving = false, run = false, air = false, vy = 0, piring = false } = {}) {
@@ -1511,12 +1537,14 @@ const RK = {
     rig.shoulders[0].rotation.z = bl(rig.shoulders[0].rotation.z, POSE_PIRING.bahuZ, wp);
     rig.elbows[0].rotation.x = bl(rig.elbows[0].rotation.x, POSE_PIRING.siku, wp);
     pegangan.rotation.x = -(POSE_PIRING.bahu + POSE_PIRING.siku) * wp;     // meluruskan kembali benda di telapak
+    pegangan.position.z = -0.035 * wp;                                     // telapak menghadap atas lebih tipis: benda diturunkan sedikit
+    this.gerakPergelangan(dt, wp);
     rig.head.rotation.y = Math.sin(this.t * 0.7) * 0.08;
   },
 };
 
 /* ---- meraih benda: badan condong seperlunya, lengan kanan dihitung (IK dua ruas) ke titik target ---- */
-const BAGIAN_RAIH = [rig.hipsL[0], rig.hipsL[1], rig.shoulders[0], rig.elbows[0], rig.neck, rig.shoulders[1], rig.elbows[1]];
+const BAGIAN_RAIH = [rig.hipsL[0], rig.hipsL[1], rig.shoulders[0], rig.elbows[0], rig.neck, rig.shoulders[1], rig.elbows[1], rig.wrists[0], rig.wrists[1]];
 let asli = null;
 const pulihkan = () => { if (asli) { BAGIAN_RAIH.forEach((b, i) => b.quaternion.copy(asli[i])); asli = null; } };
 function raih(target, w) {                      // target: titik dunia, w: 0..1. Dipanggil setelah anim().
@@ -1538,6 +1566,11 @@ function raih(target, w) {                      // target: titik dunia, w: 0..1.
   const qB = new THREE.Quaternion().setFromUnitVectors(bawah, E.clone().normalize());
   const qS = new THREE.Quaternion().setFromUnitVectors(bawah, n.clone().multiplyScalar(j).sub(E).normalize()).premultiply(qB.clone().invert());
   rig.shoulders[0].quaternion.slerp(qB, w); rig.elbows[0].quaternion.slerp(qS, w);
+  // telapak kanan diputar menghadap ke bawah saat memegang atau mengelap
+  rig.root.updateMatrixWorld(true);
+  const bawahLokal = new THREE.Vector3(0, -1, 0).applyQuaternion(rig.elbows[0].getWorldQuaternion(new THREE.Quaternion()).invert());
+  const putar = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, Math.atan2(-bawahLokal.z, bawahLokal.x), 0));
+  rig.wrists[0].quaternion.slerp(putar, w);
   rig.root.updateMatrixWorld(true);
 }
 

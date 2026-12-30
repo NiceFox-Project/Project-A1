@@ -293,6 +293,7 @@ Bagian ini adalah gambaran terbaru. Bila bertentangan dengan catatan lama di ata
 - Rawan rusak: posisi alat dapur, meja tiket, dan jalur pelanggan sekarang rapat; cek ulang bila menambah meja atau alat.
 - Animasi lari player mengikuti video acuan: badan condong dan memantul, bahu memutar, kaki terlipat tinggi, siku ditekuk, kepala tetap ke depan.
 - Tangan player diperpendek (bahu ke pergelangan sekitar 32% lebih pendek, telapak tetap). Belum dicek visual: nampan isi 3 piring.
+- Sendi pergelangan tangan player: santai saat diam/jalan, tertinggal dari ayunan saat lari, telapak menghadap atas saat membawa piring, menghadap bawah saat mengambil/mengelap. Belum dicek visual: nampan isi 3 piring.
 
 ### Dihapus
 - **Alur hari, jam, EXP/level, dan rekap akhir hari** (`game/alur.html`, dibuat 22 Des 2026): tidak pernah digabung ke game dan dihapus atas perintah Alwi (29 Des 2026). Sistem hari dan level belum ada; tulisan Hari 1 dan Lv 1 di HUD masih angka tetap.
@@ -348,4 +349,4 @@ Bagian ini adalah gambaran terbaru. Bila bertentangan dengan catatan lama di ata
 - Perintah Alwi (30 Des 2026): lari karakter disesuaikan untuk badan tinggi kurus: sedikit condong, ayunan lengan dikurangi, langkah kaki disesuaikan.
 - Perintah Alwi (30 Des 2026): animasi lari mengikuti video acuan (ayunan tangan, kaki, pantulan badan, putaran bahu, kepala, tekukan lutut).
 - Perintah Alwi (30 Des 2026): perpendek tangan karakter player, lalu diminta lebih pendek lagi.
-- Perintah Alwi (30 Des 2026): beri sendi pergelangan tangan pada karakter player, bisa menekuk sesuai posisi dan animasi (menunggu persetujuan).
+- Perintah Alwi (30 Des 2026): beri sendi pergelangan tangan pada karakter player, bisa menekuk sesuai posisi dan animasi.
