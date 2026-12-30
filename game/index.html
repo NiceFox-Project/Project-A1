@@ -1234,6 +1234,36 @@ const WARNA_MODEL = { jas: 0x0C0C0C, revers: 0x181818, kemeja: 0xF5F5F5, dasi: 0
 const SKALA_LENGAN = 0.68, PERGELANGAN = 0.57;
 const LENGAN_ATAS = 0.3 * SKALA_LENGAN, LENGAN_BAWAH = 0.345 - (PERGELANGAN - 0.3) * (1 - SKALA_LENGAN);
 
+// gerakan selingan saat diam. sisi 0 = tangan kanan, 1 = tangan kiri; minus pada x = ke depan; z: kanan minus / kiri plus = ke samping luar
+const SELINGAN = [
+  { nama: 'toleh', lama: 3.8, pose(t, ke, r) {                 // menoleh kiri lalu kanan
+      const arah = Math.sin((t - 0.3) / 3.2 * Math.PI * 2);
+      ke(r.neck, 'y', 0.95 * Math.max(-1, Math.min(1, arah * 1.6))); ke(r.neck, 'x', -0.04);
+    } },
+  { nama: 'regang', lama: 3.6, pose(t, ke, r) {                // peregangan: kedua lengan ke atas, kepala mendongak
+      const tarik = Math.sin(t * 2.4) * 0.08;
+      for (let i = 0; i < 2; i++) { const s = i ? 1 : -1; ke(r.shoulders[i], 'x', -0.1); ke(r.shoulders[i], 'z', s * (2.65 + tarik)); ke(r.elbows[i], 'x', -0.35 - tarik); }
+      ke(r.neck, 'x', -0.28);
+    } },
+  { nama: 'jam', lama: 3.2, pose(t, ke, r) {                   // melihat jam di tangan kiri
+      ke(r.shoulders[1], 'x', -0.4); ke(r.shoulders[1], 'z', 0.12); ke(r.shoulders[1], 'y', -0.55); ke(r.elbows[1], 'x', -1.7);
+      ke(r.neck, 'x', 0.34); ke(r.neck, 'y', 0.22);
+    } },
+  { nama: 'garuk', lama: 3.2, pose(t, ke, r) {                 // menggaruk belakang kepala dengan tangan kanan
+      const gosok = Math.sin(t * 16) * 0.12;
+      ke(r.shoulders[0], 'x', -2.55); ke(r.shoulders[0], 'z', -0.35); ke(r.elbows[0], 'x', -1.85 + gosok);
+      ke(r.neck, 'x', 0.14); ke(r.neck, 'z', 0.1);
+    } },
+  { nama: 'dasi', lama: 3.0, pose(t, ke, r) {                  // merapikan dasi
+      const geser = Math.sin(t * 7) * 0.07;
+      for (let i = 0; i < 2; i++) { const s = i ? 1 : -1; ke(r.shoulders[i], 'x', -0.3 + s * geser); ke(r.shoulders[i], 'z', s * 0.14); ke(r.shoulders[i], 'y', -s * 0.75); ke(r.elbows[i], 'x', -1.85 - s * geser); }
+      ke(r.neck, 'x', 0.2);
+    } },
+  { nama: 'leher', lama: 3.4, pose(t, ke, r) {                 // meregangkan leher
+      ke(r.neck, 'z', Math.sin(t / 3.4 * Math.PI * 4) * 0.3); ke(r.neck, 'x', 0.08);
+    } },
+];
+
 const uNapas = { value: 0 };                       // 0..1, dipakai shader badan player
 
 function build() {
@@ -1435,7 +1465,32 @@ const RK = {
     rig.neck.rotation.x -= 0.025 * n;
   },
 
-  anim(dt, { moving = false, run = false, air = false, vy = 0, piring = false } = {}) {
+  /* Selingan saat diam: tiap jeda 5 detik player melakukan satu gerakan acak; batal begitu ia bergerak atau bekerja. */
+  iseng(dt, boleh) {
+    const S = (this.keadaanSelingan ??= { jeda: 0, aktif: null, t: 0, kuat: 0, lalu: -1 });
+    for (const sh of rig.shoulders) sh.rotation.y = 0;
+    rig.neck.rotation.z = 0;
+    if (!boleh) S.jeda = 0;
+    if (boleh && !S.aktif) {
+      S.jeda += dt;
+      if (S.jeda >= 5) {
+        let n = Math.floor(Math.random() * (SELINGAN.length - 1));
+        if (n >= S.lalu && S.lalu >= 0) n++;                                   // tidak mengulang yang barusan
+        else if (S.lalu < 0) n = Math.floor(Math.random() * SELINGAN.length);
+        S.aktif = SELINGAN[n]; S.lalu = n; S.t = 0; S.kuat = 1; S.jeda = 0;
+      }
+    }
+    if (!S.aktif) return;
+    S.t += dt;
+    if (!boleh) S.kuat = Math.max(0, S.kuat - dt * 6);                         // dibatalkan: memudar cepat
+    const halus = (x) => { const c = Math.max(0, Math.min(1, x)); return c * c * (3 - 2 * c); };
+    const w = halus(S.t / 0.6) * halus((S.aktif.lama - S.t) / 0.6) * S.kuat;
+    const ke = (bagian, sumbu, nilai) => { bagian.rotation[sumbu] += (nilai - bagian.rotation[sumbu]) * w; };
+    S.aktif.pose(S.t, ke, rig);
+    if (S.t >= S.aktif.lama || S.kuat === 0) S.aktif = null;
+  },
+
+  anim(dt, { moving = false, run = false, air = false, vy = 0, piring = false, santai = true } = {}) {
     this.t += dt;
     // status lompat: pose udara baru aktif setelah 0,08 detik supaya turun trotoar tidak terlihat melompat
     if (air) { this.lamaUdara += dt; this.vyAkhir = vy; }
@@ -1565,6 +1620,7 @@ const RK = {
     pegangan.position.z = -0.035 * wp;                                     // telapak menghadap atas lebih tipis: benda diturunkan sedikit
     this.gerakPergelangan(dt, wp);
     this.napas(dt, !moving && !air);
+    this.iseng(dt, santai && !moving && !air && !piring);
     rig.head.rotation.y = Math.sin(this.t * 0.7) * 0.08;
   },
 };
@@ -1615,6 +1671,7 @@ function raihKiri(target, w) {                 // lengan kiri; panggil setelah r
 }
 
 window.RestoranKarakter = {
+  selingan: SELINGAN,                              // dipakai uji
   build() { return rig.root; },
   anim(dt, opsi) { pulihkan(); RK.anim(dt, opsi); },
   raih,
@@ -4033,7 +4090,8 @@ function langkah(dt) {
   if (P.y <= dasar) { P.y = dasar; P.vy = 0; P.tanah = true; } else if (P.y > dasar + 0.02) P.tanah = false;
   pemain.position.set(P.x, P.y, P.z);
   pemain.rotation.y = P.hadap;
-  KAR.anim(dt, { moving: P.kecepatan > 0.4 && P.tanah, run: !piring && P.kecepatan > (JALAN + LARI) / 2, air: !P.tanah, vy: P.vy, piring });
+  KAR.anim(dt, { moving: P.kecepatan > 0.4 && P.tanah, run: !piring && P.kecepatan > (JALAN + LARI) / 2, air: !P.tanah, vy: P.vy, piring,
+    santai: !tugas && !(window.RestoranKertasSibuk && window.RestoranKertasSibuk()) });
   animasiAmbil(dt);
   if (window.RestoranKertasUpdate) window.RestoranKertasUpdate(dt);
 }
