@@ -297,6 +297,7 @@ Bagian ini adalah gambaran terbaru. Bila bertentangan dengan catatan lama di ata
 - Kertas pesanan hilang setelah diambil dan dibaca (tidak lagi dipegang di depan dada).
 - Selama membawa pesanan, hidangan, atau piring kotor, player tidak bisa keluar lewat pintu restoran; tanpa barang bebas jalan.
 - NPC tidak menenteng tas di tangan; ransel di punggung dan tas selempang tetap.
+- Saat diam karakter player bernapas: dada, bahu, dan kepala naik turun, lengan membuka saat tarik napas dan menutup saat buang napas (sekitar 3,5 detik).
 
 ### Dihapus
 - **Alur hari, jam, EXP/level, dan rekap akhir hari** (`game/alur.html`, dibuat 22 Des 2026): tidak pernah digabung ke game dan dihapus atas perintah Alwi (29 Des 2026). Sistem hari dan level belum ada; tulisan Hari 1 dan Lv 1 di HUD masih angka tetap.
@@ -357,4 +358,4 @@ Bagian ini adalah gambaran terbaru. Bila bertentangan dengan catatan lama di ata
 - Perintah Alwi (30 Des 2026): batasnya di bangunan restoran, bukan lahan kosong; selama membawa pesanan, makanan, atau piring milik restoran player tidak bisa keluar, selain itu bebas jalan.
 - Perintah Alwi (30 Des 2026): efek partikel GPU untuk menghilangkan benda yang menghalangi kamera. Benda ber-collider tidak boleh hilang, kecuali karakter player saat kamera terhimpit; muncul lagi saat kamera bebas (dibatalkan Alwi, tidak dipakai).
 - Perintah Alwi (31 Des 2026): hapus tas yang ditenteng di tangan pada semua NPC; ransel dan tas selempang tetap.
-- Perintah Alwi (31 Des 2026): karakter player tidak diam 100% saat berdiri, beri efek bernapas (menunggu persetujuan).
+- Perintah Alwi (31 Des 2026): karakter player tidak diam 100% saat berdiri, beri efek bernapas.
