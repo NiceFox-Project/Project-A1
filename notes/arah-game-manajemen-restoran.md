@@ -291,6 +291,8 @@ Bagian ini adalah gambaran terbaru. Bila bertentangan dengan catatan lama di ata
 - Rawan rusak: posisi sendi pemain dan NPC (mengubahnya berdampak ke animasi bawa nampan, ambil kertas, cuci, lap, duduk, makan). Performa di HP belum diuji.
 - **Resto diperkecil**: ruangan dari 18x11 menjadi 10x8, meja dari 2 menjadi 1 (4 kursi), atap datar menggantikan atap limas. Dapur ditata ulang di dinding belakang dan meja tiket diperpendek; semua alur layanan tetap sama.
 - Rawan rusak: posisi alat dapur, meja tiket, dan jalur pelanggan sekarang rapat; cek ulang bila menambah meja atau alat.
+- Animasi lari player mengikuti video acuan: badan condong dan memantul, bahu memutar, kaki terlipat tinggi, siku ditekuk, kepala tetap ke depan.
+- Tangan player diperpendek (bahu ke pergelangan sekitar 32% lebih pendek, telapak tetap). Belum dicek visual: nampan isi 3 piring.
 
 ### Dihapus
 - **Alur hari, jam, EXP/level, dan rekap akhir hari** (`game/alur.html`, dibuat 22 Des 2026): tidak pernah digabung ke game dan dihapus atas perintah Alwi (29 Des 2026). Sistem hari dan level belum ada; tulisan Hari 1 dan Lv 1 di HUD masih angka tetap.
@@ -342,7 +344,7 @@ Bagian ini adalah gambaran terbaru. Bila bertentangan dengan catatan lama di ata
 - Perintah Alwi (29 Des 2026): setelah piring diangkat, meja harus dilap dan kursi dirapikan (player, nanti juga pelayan). Kursi default masuk ke bawah meja; pelanggan menarik kursi dengan animasi sebelum duduk.
 - Perintah Alwi (29 Des 2026): karakter Businessman (tanpa kacamata dan kumis) dijadikan karakter player; buat NPC bergaya sama, sekitar 50 penampilan dengan detail pakaian berbeda.
 - Perintah Alwi (30 Des 2026): perkecil ukuran resto (dari file lama yang belum sempat di-acc), disesuaikan dengan game terbaru.
-- Perintah Alwi (30 Des 2026): badan karakter player tidak condong ke depan saat lari (menunggu persetujuan).
-- Perintah Alwi (30 Des 2026): lari karakter disesuaikan untuk badan tinggi kurus: sedikit condong, ayunan lengan dikurangi, langkah kaki disesuaikan (menunggu persetujuan).
-- Perintah Alwi (30 Des 2026): animasi lari mengikuti video acuan (ayunan tangan, kaki, pantulan badan, putaran bahu, kepala, tekukan lutut) (menunggu persetujuan).
-- Perintah Alwi (30 Des 2026): perpendek tangan karakter player, lalu diminta lebih pendek lagi (menunggu persetujuan).
+- Perintah Alwi (30 Des 2026): badan karakter player tidak condong ke depan saat lari.
+- Perintah Alwi (30 Des 2026): lari karakter disesuaikan untuk badan tinggi kurus: sedikit condong, ayunan lengan dikurangi, langkah kaki disesuaikan.
+- Perintah Alwi (30 Des 2026): animasi lari mengikuti video acuan (ayunan tangan, kaki, pantulan badan, putaran bahu, kepala, tekukan lutut).
+- Perintah Alwi (30 Des 2026): perpendek tangan karakter player, lalu diminta lebih pendek lagi.
