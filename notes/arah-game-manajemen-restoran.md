@@ -361,3 +361,4 @@ Bagian ini adalah gambaran terbaru. Bila bertentangan dengan catatan lama di ata
 - Perintah Alwi (31 Des 2026): hapus tas yang ditenteng di tangan pada semua NPC; ransel dan tas selempang tetap.
 - Perintah Alwi (31 Des 2026): karakter player tidak diam 100% saat berdiri, beri efek bernapas.
 - Perintah Alwi (31 Des 2026): tambah beberapa animasi idle (peregangan, menoleh, dan lainnya), dijalankan tiap jeda 5 detik.
+- Perintah Alwi (31 Des 2026): seluruh area restoran (lahan) jadi rumput hijau (menunggu persetujuan).
