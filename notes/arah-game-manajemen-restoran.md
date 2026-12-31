@@ -363,3 +363,4 @@ Bagian ini adalah gambaran terbaru. Bila bertentangan dengan catatan lama di ata
 - Perintah Alwi (31 Des 2026): karakter player tidak diam 100% saat berdiri, beri efek bernapas.
 - Perintah Alwi (31 Des 2026): tambah beberapa animasi idle (peregangan, menoleh, dan lainnya), dijalankan tiap jeda 5 detik.
 - Perintah Alwi (31 Des 2026): seluruh area restoran (lahan) jadi rumput hijau.
+- Perintah Alwi (31 Des 2026): saat zoom out dan kamera menembus atap, atap hilang total seperti uji partikel tetapi tanpa GPU particle (menunggu persetujuan).
