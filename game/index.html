@@ -2628,15 +2628,23 @@ function halte(x, z) {
 }
 
 /* ================= BANGUN MAP ================= */
-function teksturLantai() {
-  const cv = document.createElement('canvas'); cv.width = cv.height = 128;
+function teksturLantai() {                            // rumput lahan restoran: polos, hanya helai-helai kecil
+  const cv = document.createElement('canvas'); cv.width = cv.height = 256;
   const c = cv.getContext('2d');
-  c.fillStyle = '#4F5A5C'; c.fillRect(0, 0, 128, 128);
-  c.fillStyle = '#57636A'; c.fillRect(0, 0, 64, 64); c.fillRect(64, 64, 64, 64);
+  c.fillStyle = '#4C7F3F'; c.fillRect(0, 0, 256, 256);
+  let benih = 7;
+  const acak = () => (benih = (benih * 16807) % 2147483647) / 2147483647;
+  c.lineWidth = 2; c.lineCap = 'round';
+  for (let i = 0; i < 1400; i++) {
+    const x = acak() * 256, y = acak() * 256;
+    c.strokeStyle = ['#3F6E34', '#65994E', '#47783A', '#74A657'][i % 4];
+    c.beginPath(); c.moveTo(x, y); c.lineTo(x + (acak() - 0.5) * 4, y - 3 - acak() * 4); c.stroke();
+  }
   const t = new THREE.CanvasTexture(cv);
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.repeat.set((LOT.maxX - LOT.minX) / 4, (LOT.maxZ - LOT.minZ) / 4);
   t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 4;
   return t;
 }
 
@@ -2878,12 +2886,6 @@ function build(scene) {
   const lantai = new THREE.Mesh(new THREE.PlaneGeometry(LOT.maxX - LOT.minX, LOT.maxZ - LOT.minZ), new THREE.MeshLambertMaterial({ map: teksturLantai() }));
   lantai.rotation.x = -PI / 2; lantai.position.set((LOT.minX + LOT.maxX) / 2, 0.025, (LOT.minZ + LOT.maxZ) / 2);
   g.add(lantai);
-  const tp = 0.12, lw = LOT.maxX - LOT.minX, ld = LOT.maxZ - LOT.minZ;
-  for (const [w, d, x, z] of [[lw + tp, tp, 0, LOT.minZ], [lw + tp, tp, 0, LOT.maxZ], [tp, ld + tp, LOT.minX, 0], [tp, ld + tp, LOT.maxX, 0]]) {
-    const cz = z === 0 ? (LOT.minZ + LOT.maxZ) / 2 : z;
-    const m = new THREE.Mesh(new THREE.BoxGeometry(w, 0.02, d), new THREE.MeshBasicMaterial({ color: 0xD9A441 }));
-    m.position.set(x, 0.03, cz); g.add(m);
-  }
 
   /* ---- rumah ---- */
   let n = 0;
