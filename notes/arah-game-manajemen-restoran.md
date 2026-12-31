@@ -300,6 +300,7 @@ Bagian ini adalah gambaran terbaru. Bila bertentangan dengan catatan lama di ata
 - Saat diam karakter player bernapas: dada, bahu, dan kepala naik turun, lengan membuka saat tarik napas dan menutup saat buang napas (sekitar 3,5 detik).
 - Selingan saat diam (acak tiap jeda 5 detik): menoleh, peregangan, melihat jam, menggaruk kepala, merapikan dasi, meregangkan leher. Batal saat bergerak atau bekerja.
 - Lahan restoran berupa rumput hijau polos (tanpa kotak-kotak dan tanpa garis kuning di tepi).
+- Atap restoran hilang total saat menghalangi kamera (tanpa partikel).
 
 ### Dihapus
 - **Alur hari, jam, EXP/level, dan rekap akhir hari** (`game/alur.html`, dibuat 22 Des 2026): tidak pernah digabung ke game dan dihapus atas perintah Alwi (29 Des 2026). Sistem hari dan level belum ada; tulisan Hari 1 dan Lv 1 di HUD masih angka tetap.
@@ -363,4 +364,4 @@ Bagian ini adalah gambaran terbaru. Bila bertentangan dengan catatan lama di ata
 - Perintah Alwi (31 Des 2026): karakter player tidak diam 100% saat berdiri, beri efek bernapas.
 - Perintah Alwi (31 Des 2026): tambah beberapa animasi idle (peregangan, menoleh, dan lainnya), dijalankan tiap jeda 5 detik.
 - Perintah Alwi (31 Des 2026): seluruh area restoran (lahan) jadi rumput hijau.
-- Perintah Alwi (31 Des 2026): saat zoom out dan kamera menembus atap, atap hilang total seperti uji partikel tetapi tanpa GPU particle (menunggu persetujuan).
+- Perintah Alwi (31 Des 2026): saat zoom out dan kamera menembus atap, atap hilang total seperti uji partikel tetapi tanpa GPU particle.

@@ -2971,7 +2971,7 @@ window.RestoranMap = {
     get dapur() { return RES.dapur; },
     get tiket() { return RES.tiket; },
     get cuci() { return RES.cuci; },
-    setAtapTransparan(t) { if (RES.matAtap) { RES.matAtap.opacity = t ? 0.12 : 1; RES.matAtap.depthWrite = !t; } },
+    setAtapTransparan(t) { if (RES.atap) RES.atap.visible = !t; },   // atap hilang total saat menghalangi kamera
   },
   npcs: NPC,                           // pejalan kaki: { x, z }
   buatPelanggan,                       // orang untuk restoran (lihat kontrak di atas)
