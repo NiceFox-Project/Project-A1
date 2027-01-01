@@ -285,6 +285,7 @@ Perintah Alwi: daftar menu di tombol Menu; yang belum di-unlock tampil abu-abu (
 Bagian ini adalah gambaran terbaru. Bila bertentangan dengan catatan lama di atas, yang di bawah ini yang berlaku. Diperbarui setiap ada fitur baru atau perubahan.
 
 ### Sudah jadi (disetujui Alwi)
+- **Pohon dengan helai daun dan kulit batang** (1 Jan 2027, disetujui Yufi): tajuk dari rumpun helai daun bertekstur, batang dan cabang bertekstur kulit kayu. Tekstur dibuat lewat kode, tanpa file gambar. Perlu dicek performa di HP karena helai daun transparan.
 - **Toko bisa dimasuki** (1 Jan 2027, disetujui Yufi): lihat barang di meja pajang lewat tombol interaksi, dan beli Nampan. Wajan, panci, dan pisau masih pajangan. Atap toko hilang saat player di dalam.
 - **Perluasan map ke timur dan Toko Perkakas** (1 Jan 2027, disetujui Yufi): map sampai x=104. Toko di sisi utara jalan, dibuka dengan tombol "Belanja upgrade" di depan meja layanan, membuka menu Upgrade. Bagian dalam toko belum bisa dimasuki.
 - **Putaran layanan**: pelanggan datang, membaca buku menu sendiri (4–10 detik), player mengambil pesanan, kertas pesanan menempel di kaca meja tiket, kertas diambil dari sisi dapur, masak, hidangan siap ditaruh di meja pesanan (dengan bel di pinggir), diantar, pelanggan makan, membayar, pulang.
