@@ -47,6 +47,7 @@ Status: draft, belum final (perlu dikonfirmasi)
   - Pelanggan memakai model NPC yang bisa berjalan dan duduk.
 - **Pesanan bisa ditumpuk** (2026-12-16): player bisa mengambil pesanan dari beberapa meja (tiket bertumpuk), memasaknya bersamaan (sampai 4 tungku), mengambil beberapa hidangan sekaligus, lalu mengantar ke meja masing-masing. Batas bawaan 4 tiket dan 4 hidangan.
 - **HUD** (2026-12-16): panel kecil di kiri atas: kas, hari ke-, level, rating. Kas naik atau turun dengan animasi dan selisihnya muncul sebentar. Baru kas yang tersambung ke sistem. Hari, level, dan rating menunggu `alur.html`, diisi lewat `RestoranGUI.hud.set({ hari, level, rating })`.
+- Perintah Alwi (1 Jan 2027): langit dibuat realistis (photo realistic).
 
 ## Sistem
 - Menu dan resep: tiap menu punya resep (bahan dan waktu masak); menu baru dibuka lewat level. Saat ini baru satu menu.
@@ -301,6 +302,7 @@ Bagian ini adalah gambaran terbaru. Bila bertentangan dengan catatan lama di ata
 - Selingan saat diam (acak tiap jeda 5 detik): menoleh, peregangan, melihat jam, menggaruk kepala, merapikan dasi, meregangkan leher. Batal saat bergerak atau bekerja.
 - Lahan restoran berupa rumput hijau polos (tanpa kotak-kotak dan tanpa garis kuning di tepi).
 - Atap restoran hilang total saat menghalangi kamera (tanpa partikel).
+- Langit realistis buatan kode (bukan foto): gradasi atmosfer, kabut cakrawala, matahari, awan bergerak (1 Jan 2027).
 
 ### Dihapus
 - **Alur hari, jam, EXP/level, dan rekap akhir hari** (`game/alur.html`, dibuat 22 Des 2026): tidak pernah digabung ke game dan dihapus atas perintah Alwi (29 Des 2026). Sistem hari dan level belum ada; tulisan Hari 1 dan Lv 1 di HUD masih angka tetap.
