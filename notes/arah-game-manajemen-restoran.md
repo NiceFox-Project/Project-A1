@@ -393,3 +393,4 @@ Bagian ini adalah gambaran terbaru. Bila bertentangan dengan catatan lama di ata
 - Perintah Alwi (2 Jan 2027): fitur utama berikutnya tombol Build di profil, dikerjakan bertahap. Tahap 1: kamera tegak lurus dari atas restoran dengan atap terbuka, bisa zoom in / out dan digeser, titik tengah kamera paling jauh di pinggir bangunan restoran.
 - Perintah Alwi (2 Jan 2027): perpindahan kamera third person ke tampak atas mode Build (dan sebaliknya) pakai animasi transisi cepat.
 - Perintah Alwi (2 Jan 2027): di mode Build ada tombol grid nyala / mati di pojok kiri atas (menunggu persetujuan).
+- Perintah Alwi (2 Jan 2027): aturan grid mode Build: saat grid nyala, barang menempel seperti magnet ke tengah kotak (bukan ke sudut kotak); saat grid mati, penempatan bebas (belum dikerjakan, menunggu fitur memindahkan barang).
