@@ -390,3 +390,4 @@ Bagian ini adalah gambaran terbaru. Bila bertentangan dengan catatan lama di ata
 - Perintah Alwi (2 Jan 2027): menu Restoran punya input nama restoran, maksimal 20 karakter (spasi, angka, semua dihitung).
 - Perintah Alwi (2 Jan 2027): di menu Restoran ada saklar status restoran Buka / Tutup; saat Tutup tidak ada pelanggan baru, yang sudah di dalam tetap dilayani.
 - Perintah Alwi (2 Jan 2027): fitur utama berikutnya tombol Build di profil, dikerjakan bertahap. Tahap 1: kamera tegak lurus dari atas restoran dengan atap terbuka, bisa zoom in / out dan digeser, titik tengah kamera paling jauh di pinggir bangunan restoran (menunggu persetujuan).
+- Perintah Alwi (2 Jan 2027): perpindahan kamera third person ke tampak atas mode Build (dan sebaliknya) pakai animasi transisi cepat (menunggu persetujuan).
