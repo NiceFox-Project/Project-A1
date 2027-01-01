@@ -275,6 +275,9 @@ Perintah Alwi: daftar menu di tombol Menu; yang belum di-unlock tampil abu-abu (
 ## Perluasan map dan toko upgrade (1 Jan 2027)
 - Perintah user: perluas map, dan buat toko/mall untuk upgrade barang.
 
+## Toko bisa dimasuki (1 Jan 2027)
+- Perintah user: player bisa masuk toko, melihat peralatan, dan berinteraksi untuk melihat serta membeli.
+
 ## Status fitur (bahan wiki, per 30 Des 2026)
 Bagian ini adalah gambaran terbaru. Bila bertentangan dengan catatan lama di atas, yang di bawah ini yang berlaku. Diperbarui setiap ada fitur baru atau perubahan.
 
