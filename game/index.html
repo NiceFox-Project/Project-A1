@@ -375,6 +375,12 @@
   .upgrade-kartu button:active { transform: scale(0.96); }
   .upgrade-kartu button:disabled { border-color: rgba(200,200,200,0.2); background: rgba(140,140,140,0.12); color: #9AA0A0; cursor: default; transform: none; }
   #layar.putar #menu-panel { touch-action: none; }   /* layar diputar: geseran dihitung sendiri (lihat "geser panel") */
+  /* nama restoran */
+  #nama-resto-label { display: block; font-size: 13px; opacity: .8; margin-bottom: 6px; }
+  #nama-resto { box-sizing: border-box; width: 100%; font: 600 16px system-ui, sans-serif; color: #E8E2D4; background: rgba(232,226,212,.08);
+    border: 1px solid rgba(232,226,212,.3); border-radius: 10px; padding: 10px 12px; outline: none; user-select: text; -webkit-user-select: text; touch-action: manipulation; }
+  #nama-resto:focus { border-color: #D9A441; }
+  #nama-resto-hitung { text-align: right; font-size: 12px; opacity: .7; margin-top: 4px; }
 </style>
 </head>
 <body>
@@ -503,7 +509,9 @@
     <p class="menu-teks">button click pekerja</p>
   </div>
   <div id="halaman-restoran" class="menu-halaman hidden">
-    <p class="menu-teks">button click restoran</p>
+    <label id="nama-resto-label" for="nama-resto">Nama restoran</label>
+    <input id="nama-resto" type="text" maxlength="20" autocomplete="off" spellcheck="false" enterkeyhint="done" placeholder="Restoran">
+    <div id="nama-resto-hitung">0/20</div>
   </div>
   <div id="halaman-skill" class="menu-halaman hidden">
     <p class="menu-teks">button click skill</p>
@@ -1054,6 +1062,19 @@ aturLayar();
       hentikanAnimasi();
     };
   }
+  // nama restoran: maksimal 20 karakter, semua karakter (spasi, angka, simbol) dihitung
+  var namaInput = document.getElementById("nama-resto"), namaHitung = document.getElementById("nama-resto-hitung");
+  function tampilHitung() { namaHitung.textContent = namaInput.value.length + "/20"; }
+  try { namaInput.value = (localStorage.getItem("restoran:nama") || "").slice(0, 20); } catch (e) {}
+  tampilHitung();
+  namaInput.addEventListener("input", function () {
+    tampilHitung();
+    try { localStorage.setItem("restoran:nama", namaInput.value); } catch (e) {}
+    if (window.RestoranPapanNama) window.RestoranPapanNama(namaInput.value);
+  });
+  // tombol yang diketik tidak boleh menggerakkan player atau membuka menu lain
+  namaInput.addEventListener("keydown", function (e) { e.stopPropagation(); if (e.key === "Enter" || e.key === "Escape") namaInput.blur(); });
+
   var upgradeTab = document.getElementById("upgrade-tab");
   upgradeTab.addEventListener("click", function (e) {
     var tombol = e.target.closest("button[data-kategori]");
@@ -2822,8 +2843,18 @@ function restoranKecil(g) {
   // papan nama di atas pintu (teks dari canvas) + kanopi bergaris
   { const cv = document.createElement('canvas'); cv.width = 512; cv.height = 128; const c = cv.getContext('2d');
     c.fillStyle = '#2E5D61'; c.fillRect(0, 0, 512, 128); c.strokeStyle = '#D9A441'; c.lineWidth = 6; c.strokeRect(6, 6, 500, 116);
-    c.fillStyle = '#E8E2D4'; c.font = 'bold 66px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('RESTORAN', 256, 68);
     const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace;
+    window.RestoranPapanNama = (nama) => {                 // tulisan papan mengikuti nama restoran, mengecil bila panjang
+      const teks = nama.trim() ? nama : 'RESTORAN';
+      c.fillStyle = '#2E5D61'; c.fillRect(10, 10, 492, 108);
+      c.fillStyle = '#E8E2D4'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      let px = 68;
+      do { px -= 2; c.font = 'bold ' + px + 'px sans-serif'; } while (c.measureText(teks).width > 470 && px > 20);
+      c.fillText(teks, 256, 68); tx.needsUpdate = true;
+    };
+    let tersimpan = '';
+    try { tersimpan = (localStorage.getItem('restoran:nama') || '').slice(0, 20); } catch (e) { /* penyimpanan tidak tersedia */ }
+    window.RestoranPapanNama(tersimpan);
     const pl = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 0.9), new THREE.MeshBasicMaterial({ map: tx })); pl.position.set(0, 3.2, Z1 + T / 2 + 0.02); g.add(pl); }
   for (const sx of [-1, 1]) for (let i = 0; i < 3; i++) put(BOX, i % 2 ? krem : teal, sx * (1.1 + i + 0.5), 2.62, Z1 + 0.62, 1.0, 0.06, 1.4, 0.32, 0, 0);
 

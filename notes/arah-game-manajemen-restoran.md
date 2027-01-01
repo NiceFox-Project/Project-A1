@@ -320,6 +320,7 @@ Bagian ini adalah gambaran terbaru. Bila bertentangan dengan catatan lama di ata
 - Atap restoran hilang total saat menghalangi kamera (tanpa partikel).
 - Langit realistis buatan kode (bukan foto): gradasi atmosfer, kabut cakrawala, matahari, awan bergerak (1 Jan 2027).
 - **Pohon lebih realistis** (1 Jan 2027, disetujui Yufi): batang meruncing, cabang, tajuk dari gumpalan daun tak beraturan, pinus bertingkat. Perintah user: buat pohon jadi realistis.
+- Menu Restoran: input nama restoran (maksimal 20 karakter), tampil di papan nama, disimpan di perangkat (bisa hilang bila peramban tidak menyimpan data). Keyboard HP belum diuji.
 
 ### Dihapus
 - **Alur hari, jam, EXP/level, dan rekap akhir hari** (`game/alur.html`, dibuat 22 Des 2026): tidak pernah digabung ke game dan dihapus atas perintah Alwi (29 Des 2026). Sistem hari dan level belum ada; tulisan Hari 1 dan Lv 1 di HUD masih angka tetap.
@@ -385,4 +386,4 @@ Bagian ini adalah gambaran terbaru. Bila bertentangan dengan catatan lama di ata
 - Perintah Alwi (31 Des 2026): tambah beberapa animasi idle (peregangan, menoleh, dan lainnya), dijalankan tiap jeda 5 detik.
 - Perintah Alwi (31 Des 2026): seluruh area restoran (lahan) jadi rumput hijau.
 - Perintah Alwi (31 Des 2026): saat zoom out dan kamera menembus atap, atap hilang total seperti uji partikel tetapi tanpa GPU particle.
-- Perintah Alwi (2 Jan 2027): menu Restoran punya input nama restoran, maksimal 20 karakter (spasi, angka, semua dihitung) (menunggu persetujuan).
+- Perintah Alwi (2 Jan 2027): menu Restoran punya input nama restoran, maksimal 20 karakter (spasi, angka, semua dihitung).
