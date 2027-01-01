@@ -272,6 +272,9 @@ Perintah Alwi: daftar menu di tombol Menu; yang belum di-unlock tampil abu-abu (
 - Perintah Alwi (29 Des 2026): ulasan berupa teks yang bervariasi: ada yang sangat singkat, singkat (hanya 1 keluhan walau banyak), detail (beberapa keluhan plus pujian untuk hal yang tidak dikeluhkan), dan kritik plus saran. Sistem baru yang dinilai harus ikut masuk ke ulasan.
 - Perintah Alwi (29 Des 2026): teks ulasan saat ini hanya sementara. Ke depan harus lebih natural, rangkaian katanya lebih baik, dan tidak terasa seperti template.
 
+## Perluasan map dan toko upgrade (1 Jan 2027)
+- Perintah user: perluas map, dan buat toko/mall untuk upgrade barang.
+
 ## Status fitur (bahan wiki, per 30 Des 2026)
 Bagian ini adalah gambaran terbaru. Bila bertentangan dengan catatan lama di atas, yang di bawah ini yang berlaku. Diperbarui setiap ada fitur baru atau perubahan.
 
