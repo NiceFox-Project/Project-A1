@@ -387,3 +387,4 @@ Bagian ini adalah gambaran terbaru. Bila bertentangan dengan catatan lama di ata
 - Perintah Alwi (31 Des 2026): seluruh area restoran (lahan) jadi rumput hijau.
 - Perintah Alwi (31 Des 2026): saat zoom out dan kamera menembus atap, atap hilang total seperti uji partikel tetapi tanpa GPU particle.
 - Perintah Alwi (2 Jan 2027): menu Restoran punya input nama restoran, maksimal 20 karakter (spasi, angka, semua dihitung).
+- Perintah Alwi (2 Jan 2027): di menu Restoran ada saklar status restoran Buka / Tutup; saat Tutup tidak ada pelanggan baru, yang sudah di dalam tetap dilayani (menunggu persetujuan).
