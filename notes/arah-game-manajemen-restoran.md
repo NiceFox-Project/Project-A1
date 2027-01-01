@@ -303,6 +303,7 @@ Bagian ini adalah gambaran terbaru. Bila bertentangan dengan catatan lama di ata
 - Lahan restoran berupa rumput hijau polos (tanpa kotak-kotak dan tanpa garis kuning di tepi).
 - Atap restoran hilang total saat menghalangi kamera (tanpa partikel).
 - Langit realistis buatan kode (bukan foto): gradasi atmosfer, kabut cakrawala, matahari, awan bergerak (1 Jan 2027).
+- **Pohon lebih realistis** (1 Jan 2027, disetujui Yufi): batang meruncing, cabang, tajuk dari gumpalan daun tak beraturan, pinus bertingkat. Perintah user: buat pohon jadi realistis.
 
 ### Dihapus
 - **Alur hari, jam, EXP/level, dan rekap akhir hari** (`game/alur.html`, dibuat 22 Des 2026): tidak pernah digabung ke game dan dihapus atas perintah Alwi (29 Des 2026). Sistem hari dan level belum ada; tulisan Hari 1 dan Lv 1 di HUD masih angka tetap.
@@ -324,6 +325,7 @@ Bagian ini adalah gambaran terbaru. Bila bertentangan dengan catatan lama di ata
 - **Aturan aksi mati** (`bolehAksi`): memakai id titik interaksi. Aksi baru harus didaftarkan di sana.
 - **Posisi benda di dapur** (meja tiket, kaca, bel, bak cuci): tombol dan jarak interaksi bergantung pada posisinya.
 - **Belum ada sistem simpan**: uang, nampan, dan ulasan hilang saat game dimuat ulang.
+- Geometri yang digabung per bahan harus seformat (semua tanpa index, pakai `nb()`). Bila campur, seluruh kelompok warna itu tidak digambar (pernah membuat semua daun hijau hilang).
 
 ## Riwayat fitur yang belum tercatat lengkap (disusun 29 Des 2026 dari riwayat perubahan)
 ### 15–20 Des 2026
