@@ -2109,22 +2109,34 @@ function poseKendaraan(v, ds, dt) {
 }
 /* ---- 7 tipe kendaraan: sedan, hatchback, SUV, pickup, truk bak, angkot, van. Bentuk pakai prisma profil (kap miring, kaca miring), bukan kotak mentah ---- */
 const WARNA_MOBIL = [0xF2EEE4, 0x8E2420, 0x6B7F8A, 0x2F3E57, 0x5C8F55, 0xB5532F, 0xD9A441, 0x3A6F73, 0x4A4F5A, 0xE8E2D4, 0xA9532E, 0x7A8F6A];
-function prismaGeo(pts, w) {                    // profil (x,y) diekstrusi searah z, lebar w
+function prismaGeo(pts, w, halus = true) {      // profil (x,y) diekstrusi searah z, lebar w; tepinya dibulatkan
   const sh = new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(x, y)));
-  const g = new THREE.ExtrudeGeometry(sh, { depth: w, bevelEnabled: false });
-  g.translate(0, 0, -w / 2);
+  const b = halus ? 0.05 : 0, d = w - b * 2;
+  const g = new THREE.ExtrudeGeometry(sh, { depth: d, bevelEnabled: halus, bevelThickness: b, bevelSize: b, bevelOffset: -b, bevelSegments: 3 });
+  g.translate(0, 0, -d / 2);
   return g;
 }
+/* ---- roda: ban bulat, velg berpalang, dan lengkung spatbor (geometri dipakai bersama) ---- */
+const BAN = mergeGeometries([new THREE.TorusGeometry(0.265, 0.095, 10, 24), new THREE.CylinderGeometry(0.2, 0.2, 0.08, 20).rotateX(PI / 2)]);
+const VELG = mergeGeometries([new THREE.TorusGeometry(0.19, 0.022, 6, 24).translate(0, 0, 0.07), new THREE.TorusGeometry(0.19, 0.022, 6, 24).translate(0, 0, -0.07),
+  new THREE.CylinderGeometry(0.065, 0.065, 0.2, 12).rotateX(PI / 2),
+  ...[0, 1, 2, 3, 4].flatMap((i) => [-0.065, 0.065].map((z) => new THREE.BoxGeometry(0.045, 0.19, 0.02).translate(0, 0.095, z).rotateZ(i * PI * 2 / 5)))]);
+const SPATBOR = new THREE.TorusGeometry(0.42, 0.05, 6, 20, PI);
+const catMobil = (c) => new THREE.MeshPhongMaterial({ color: c, shininess: 90, specular: 0x777777 });
+const KACA_MOBIL = new THREE.MeshPhongMaterial({ color: 0x24424F, shininess: 140, specular: 0xBBD6E0 });
+const KROM_MOBIL = new THREE.MeshPhongMaterial({ color: 0xC4C9C6, shininess: 120, specular: 0xFFFFFF });
+
 function buatKendaraan(g, tipe, J, s0, vmax) {
   const rn = () => R(), pick = (a) => a[Math.floor(rn() * a.length)];
   const grp = new THREE.Group(), wheels = [];
-  const cBody = nm(pick(WARNA_MOBIL)), cAks = nm(pick(WARNA_MOBIL)), kaca = M.kacaGelap, gelap = nm(0x20262A), kromm = nm(0xB4B8B2), kayu = M.kayu;
+  const cBody = catMobil(pick(WARNA_MOBIL)), cAks = catMobil(pick(WARNA_MOBIL)), kaca = KACA_MOBIL, gelap = nm(0x20262A), kromm = KROM_MOBIL, kayu = M.kayu;
   const bm = (mat, sx, sy, sz, px, py, pz) => { const me = new THREE.Mesh(BOXU, mat); me.scale.set(sx, sy, sz); me.position.set(px, py, pz); grp.add(me); return me; };
   const pr = (mat, pts, w, px = 0, pz = 0) => { const me = new THREE.Mesh(prismaGeo(pts, w), mat); me.position.set(px, 0, pz); grp.add(me); return me; };
   const roda = (x, z, r, lebar) => {
     const wg = new THREE.Group(); wg.position.set(x, r, z); grp.add(wg);
-    const t = new THREE.Mesh(WHEELG, M.ban); t.scale.set(r / 0.36, r / 0.36, lebar / 0.3); wg.add(t);
-    const h = new THREE.Mesh(WHEELG, kromm); h.scale.set(r / 0.36 * 0.5, r / 0.36 * 0.5, (lebar + 0.04) / 0.3); wg.add(h);
+    const t = new THREE.Mesh(BAN, M.ban); t.scale.set(r / 0.36, r / 0.36, lebar / 0.19); wg.add(t);
+    const h = new THREE.Mesh(VELG, kromm); h.scale.set(r / 0.36, r / 0.36, lebar / 0.19); wg.add(h);
+    const sp = new THREE.Mesh(SPATBOR, gelap); sp.scale.set(r / 0.36, r / 0.36, 1); sp.position.set(x, r, z + Math.sign(z) * (lebar / 2 - 0.03)); grp.add(sp);
     wg.userData.r = r; wheels.push(wg);
   };
   // perlengkapan umum: bumper, grill, lampu, plat, spion, garis pintu
@@ -2222,7 +2234,7 @@ function buatKendaraan(g, tipe, J, s0, vmax) {
   } else {                                                  // van
     L = 4.9; W = 1.9;
     pr(cBody, [[-L / 2, 0.35], [L / 2, 0.35], [L / 2, 0.88], [2.0, 1.0], [1.15, 1.05], [0.75, 2.0], [-L / 2, 2.0]], W);
-    pr(kaca, [[1.14, 1.1], [1.19, 1.1], [0.81, 1.92], [0.76, 1.92]], W - 0.2);
+    const kd = new THREE.Mesh(prismaGeo([[1.14, 1.1], [1.19, 1.1], [0.81, 1.92], [0.76, 1.92]], W - 0.2, false), kaca); grp.add(kd);
     bm(kaca, 0.85, 0.55, W + 0.02, 0.25, 1.35, 0);
     bm(cAks, L * 0.95, 0.12, W + 0.012, 0, 0.78, 0);
     bm(gelap, 0.02, 1.0, 0.02, -0.9, 1.0, W / 2 + 0.005); bm(gelap, 0.02, 1.0, 0.02, -0.9, 1.0, -W / 2 - 0.005);
