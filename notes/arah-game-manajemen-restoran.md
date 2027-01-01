@@ -288,6 +288,7 @@ Perintah Alwi: daftar menu di tombol Menu; yang belum di-unlock tampil abu-abu (
 Bagian ini adalah gambaran terbaru. Bila bertentangan dengan catatan lama di atas, yang di bawah ini yang berlaku. Diperbarui setiap ada fitur baru atau perubahan.
 
 ### Sudah jadi (disetujui Alwi)
+- Saklar status restoran Buka / Tutup di menu Restoran (tersimpan); saat Tutup tidak ada pelanggan baru.
 - **Kendaraan lebih realistis** (1 Jan 2027, disetujui Yufi): bodi dengan tepi membulat, cat dan kaca mengilap, ban bulat dengan velg berpalang, dan lengkung spatbor. Perlu dicek performa di HP.
 - **Pohon dengan helai daun dan kulit batang** (1 Jan 2027, disetujui Yufi): tajuk dari rumpun helai daun bertekstur, batang dan cabang bertekstur kulit kayu. Tekstur dibuat lewat kode, tanpa file gambar. Perlu dicek performa di HP karena helai daun transparan.
 - **Toko bisa dimasuki** (1 Jan 2027, disetujui Yufi): lihat barang di meja pajang lewat tombol interaksi, dan beli Nampan. Wajan, panci, dan pisau masih pajangan. Atap toko hilang saat player di dalam.
@@ -387,4 +388,4 @@ Bagian ini adalah gambaran terbaru. Bila bertentangan dengan catatan lama di ata
 - Perintah Alwi (31 Des 2026): seluruh area restoran (lahan) jadi rumput hijau.
 - Perintah Alwi (31 Des 2026): saat zoom out dan kamera menembus atap, atap hilang total seperti uji partikel tetapi tanpa GPU particle.
 - Perintah Alwi (2 Jan 2027): menu Restoran punya input nama restoran, maksimal 20 karakter (spasi, angka, semua dihitung).
-- Perintah Alwi (2 Jan 2027): di menu Restoran ada saklar status restoran Buka / Tutup; saat Tutup tidak ada pelanggan baru, yang sudah di dalam tetap dilayani (menunggu persetujuan).
+- Perintah Alwi (2 Jan 2027): di menu Restoran ada saklar status restoran Buka / Tutup; saat Tutup tidak ada pelanggan baru, yang sudah di dalam tetap dilayani.

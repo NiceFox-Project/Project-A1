@@ -381,6 +381,11 @@
     border: 1px solid rgba(232,226,212,.3); border-radius: 10px; padding: 10px 12px; outline: none; user-select: text; -webkit-user-select: text; touch-action: manipulation; }
   #nama-resto:focus { border-color: #D9A441; }
   #nama-resto-hitung { text-align: right; font-size: 12px; opacity: .7; margin-top: 4px; }
+  #status-resto-baris { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; font-size: 14px; }
+  #status-resto { position: relative; width: 58px; height: 32px; flex: none; border-radius: 16px; border: 1px solid rgba(232,226,212,.35); background: rgba(232,226,212,.14); padding: 0; cursor: pointer; transition: background .2s; }
+  #status-resto i { position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #E8E2D4; transition: transform .2s; }
+  #status-resto[aria-checked="true"] { background: #3E8A66; }
+  #status-resto[aria-checked="true"] i { transform: translateX(26px); }
 </style>
 </head>
 <body>
@@ -512,6 +517,10 @@
     <label id="nama-resto-label" for="nama-resto">Nama restoran</label>
     <input id="nama-resto" type="text" maxlength="20" autocomplete="off" spellcheck="false" enterkeyhint="done" placeholder="Restoran">
     <div id="nama-resto-hitung">0/20</div>
+    <div id="status-resto-baris">
+      <span>Status restoran: <b id="status-resto-teks">Buka</b></span>
+      <button id="status-resto" type="button" role="switch" aria-checked="true" aria-label="Restoran buka"><i></i></button>
+    </div>
   </div>
   <div id="halaman-skill" class="menu-halaman hidden">
     <p class="menu-teks">button click skill</p>
@@ -1074,6 +1083,21 @@ aturLayar();
   });
   // tombol yang diketik tidak boleh menggerakkan player atau membuka menu lain
   namaInput.addEventListener("keydown", function (e) { e.stopPropagation(); if (e.key === "Enter" || e.key === "Escape") namaInput.blur(); });
+
+  // saklar buka / tutup: saat tutup tidak ada pelanggan baru, yang sudah di dalam tetap dilayani
+  var saklar = document.getElementById("status-resto"), statusTeks = document.getElementById("status-resto-teks");
+  function aturBuka(buka) {
+    window.RestoranTutup = !buka;
+    saklar.setAttribute("aria-checked", buka ? "true" : "false");
+    statusTeks.textContent = buka ? "Buka" : "Tutup";
+  }
+  var tutupTersimpan = false;
+  try { tutupTersimpan = localStorage.getItem("restoran:tutup") === "1"; } catch (e) {}
+  aturBuka(!tutupTersimpan);
+  saklar.addEventListener("click", function () {
+    aturBuka(window.RestoranTutup);
+    try { localStorage.setItem("restoran:tutup", window.RestoranTutup ? "1" : "0"); } catch (e) {}
+  });
 
   var upgradeTab = document.getElementById("upgrade-tab");
   upgradeTab.addEventListener("click", function (e) {
@@ -3992,7 +4016,7 @@ function mulai() {
     const dt = Math.min(0.05, (now - akhir) / 1000); akhir = now; waktu += dt;
     window.RestoranNavigasi.tujuan(tujuanNavigasi());
     // pelanggan datang otomatis selama ada meja kosong
-    if (S.meja.some((m) => m.status === 'kosong')) {
+    if (!window.RestoranTutup && S.meja.some((m) => m.status === 'kosong')) {
       S.timerDatang -= dt;
       if (S.timerDatang <= 0) { datang(); S.timerDatang = JEDA_DATANG[0] + Math.random() * (JEDA_DATANG[1] - JEDA_DATANG[0]); }
     }
