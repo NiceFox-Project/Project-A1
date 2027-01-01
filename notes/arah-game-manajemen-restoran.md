@@ -288,6 +288,7 @@ Perintah Alwi: daftar menu di tombol Menu; yang belum di-unlock tampil abu-abu (
 Bagian ini adalah gambaran terbaru. Bila bertentangan dengan catatan lama di atas, yang di bawah ini yang berlaku. Diperbarui setiap ada fitur baru atau perubahan.
 
 ### Sudah jadi (disetujui Alwi)
+- Mode Build tahap 1 (Profil > Build): kamera tampak atas dengan atap terbuka, geser (mentok di pinggir bangunan), zoom, tombol Selesai, transisi kamera cepat. Fitur membangunnya sendiri belum ada.
 - Saklar status restoran Buka / Tutup di menu Restoran (tersimpan); saat Tutup tidak ada pelanggan baru.
 - **Kendaraan lebih realistis** (1 Jan 2027, disetujui Yufi): bodi dengan tepi membulat, cat dan kaca mengilap, ban bulat dengan velg berpalang, dan lengkung spatbor. Perlu dicek performa di HP.
 - **Pohon dengan helai daun dan kulit batang** (1 Jan 2027, disetujui Yufi): tajuk dari rumpun helai daun bertekstur, batang dan cabang bertekstur kulit kayu. Tekstur dibuat lewat kode, tanpa file gambar. Perlu dicek performa di HP karena helai daun transparan.
@@ -389,5 +390,5 @@ Bagian ini adalah gambaran terbaru. Bila bertentangan dengan catatan lama di ata
 - Perintah Alwi (31 Des 2026): saat zoom out dan kamera menembus atap, atap hilang total seperti uji partikel tetapi tanpa GPU particle.
 - Perintah Alwi (2 Jan 2027): menu Restoran punya input nama restoran, maksimal 20 karakter (spasi, angka, semua dihitung).
 - Perintah Alwi (2 Jan 2027): di menu Restoran ada saklar status restoran Buka / Tutup; saat Tutup tidak ada pelanggan baru, yang sudah di dalam tetap dilayani.
-- Perintah Alwi (2 Jan 2027): fitur utama berikutnya tombol Build di profil, dikerjakan bertahap. Tahap 1: kamera tegak lurus dari atas restoran dengan atap terbuka, bisa zoom in / out dan digeser, titik tengah kamera paling jauh di pinggir bangunan restoran (menunggu persetujuan).
-- Perintah Alwi (2 Jan 2027): perpindahan kamera third person ke tampak atas mode Build (dan sebaliknya) pakai animasi transisi cepat (menunggu persetujuan).
+- Perintah Alwi (2 Jan 2027): fitur utama berikutnya tombol Build di profil, dikerjakan bertahap. Tahap 1: kamera tegak lurus dari atas restoran dengan atap terbuka, bisa zoom in / out dan digeser, titik tengah kamera paling jauh di pinggir bangunan restoran.
+- Perintah Alwi (2 Jan 2027): perpindahan kamera third person ke tampak atas mode Build (dan sebaliknya) pakai animasi transisi cepat.
