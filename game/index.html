@@ -6,7 +6,7 @@
 <title>Restoran</title>
 <!--
   index.html: gabungan SEMUA kode game dalam satu file (landscape). Menggantikan main.html.
-  Developer: Alwi
+  Developer: Yufi
 
   Isi, berurutan di satu <script type="module"> (tiap bagian dibungkus blok sendiri agar nama tidak bentrok):
     1. Orientasi layar (HP portrait diputar 90 derajat supaya selalu landscape)
@@ -3323,7 +3323,7 @@ function mulai() {
 
   /* ---- bahan visual ---- */
   const bahan = (c) => new THREE.MeshLambertMaterial({ color: c });
-  const MK = { piring: bahan(0xF6F4EC), piringKotor: bahan(0xA89A7C), cincin: bahan(0x2F7D74), saus: bahan(0x6B3416), sendok: bahan(0x8C9499), nasi: bahan(0xD9A441), tomat: bahan(0xB5532F), kertas: bahan(0xE8E2D4), garis: bahan(0xD9A441) };
+  const MK = { piring: bahan(0xF6F4EC), piringKotor: bahan(0xA89A7C), cincin: bahan(0x2F7D74), saus: bahan(0x6B3416), sendok: bahan(0x8C9499), nasi: bahan(0xD9A441), nasiGoreng: bahan(0xB9772B), putihTelur: bahan(0xF7F3E6), kuningTelur: new THREE.MeshPhongMaterial({ color: 0xF2A81D, shininess: 80 }), timun: bahan(0xCFE3A1), kulitTimun: bahan(0x3F7A3A), daunSayur: bahan(0x4E8B3A), tomat: bahan(0xB5532F), kertas: bahan(0xE8E2D4), garis: bahan(0xD9A441) };
   /* ---- float card di atas kepala pelanggan: dilukis di canvas, selalu menghadap kamera ---- */
   const KARTU_W = 1.5, KARTU_H = 1.5 * 144 / 384;
   function lukisKartu(cv, judul, aksen, ikon) {
@@ -3361,7 +3361,11 @@ function mulai() {
   const KARTU = { pesan: buatKartu('Ambil pesanan', '#D9A441', 'tiket'), antar: buatKartu('Antar hidangan', '#D9A441', 'piring'), tunggu: buatKartu('Menunggu hidangan', '#5FB3A8', 'jam') };
   const asap = new THREE.MeshBasicMaterial({ color: 0xF4F1EA, transparent: true, opacity: 0.4, depthWrite: false });
   const GEO = {
-    piring: new THREE.CylinderGeometry(0.2, 0.18, 0.03, 16),
+    piring: new THREE.CylinderGeometry(0.2, 0.18, 0.03, 24),
+    butir: new THREE.SphereGeometry(0.009, 6, 4),
+    telur: new THREE.SphereGeometry(0.075, 14, 8),
+    kuning: new THREE.SphereGeometry(0.029, 12, 8),
+    irisan: new THREE.CylinderGeometry(0.034, 0.034, 0.009, 14),
     cincin: new THREE.TorusGeometry(0.168, 0.011, 6, 24),
     nasi: new THREE.SphereGeometry(0.13, 10, 8, 0, Math.PI * 2, 0, Math.PI / 2),
     tomat: new THREE.SphereGeometry(0.035, 8, 6),
@@ -3372,8 +3376,19 @@ function mulai() {
     const g = new THREE.Group();
     const alas = denganPiring ? new THREE.Mesh(GEO.piring, MK.piring) : null;
     if (alas) g.add(alas);
-    const nasi = new THREE.Mesh(GEO.nasi, MK.nasi); nasi.position.y = denganPiring ? 0.015 : 0; g.add(nasi);
-    const t = new THREE.Mesh(GEO.tomat, MK.tomat); t.position.set(0.05, (denganPiring ? 0.015 : 0) + 0.11, 0.02); g.add(t);
+    const dasar = denganPiring ? 0.015 : 0;
+    const nasi = new THREE.Group(); nasi.position.y = dasar; g.add(nasi);          // nasi goreng dan telur mata sapi
+    const pasang = (induk, geo, mat, x, y, z, sx = 1, sy = 1, sz = 1) => { const o = new THREE.Mesh(geo, mat); o.position.set(x, y, z); o.scale.set(sx, sy, sz); induk.add(o); return o; };
+    pasang(nasi, GEO.nasi, MK.nasiGoreng, 0, 0, 0, 1, 0.65, 1);
+    for (let i = 0; i < 16; i++) { const a = i * 2.4, r = 0.025 + (i % 5) * 0.022; pasang(nasi, GEO.butir, i % 4 ? MK.nasi : i % 8 ? MK.daunSayur : MK.saus, Math.cos(a) * r, 0.085 * (1 - r * r / 0.018) + 0.004, Math.sin(a) * r, 1, 0.6, 1.5).rotation.y = a; }
+    pasang(nasi, GEO.telur, MK.putihTelur, -0.012, 0.09, -0.012, 1, 0.16, 0.86);
+    pasang(nasi, GEO.kuning, MK.kuningTelur, -0.012, 0.1, -0.012, 1, 0.6, 1);
+    const lauk = new THREE.Group(); lauk.position.y = dasar; g.add(lauk);          // irisan timun dan tomat di tepi
+    for (let i = 0; i < 3; i++) {
+      pasang(lauk, GEO.irisan, MK.kulitTimun, 0.125, 0.008 + i * 0.008, -0.04 + i * 0.038).rotation.z = 0.2;
+      pasang(lauk, GEO.irisan, MK.timun, 0.125, 0.012 + i * 0.008, -0.04 + i * 0.038, 0.8, 1, 0.8).rotation.z = 0.2;
+    }
+    for (const z of [0.105, 0.125]) pasang(lauk, GEO.irisan, MK.tomat, z === 0.105 ? -0.05 : 0.005, 0.014, z, 1.15, 1.4, 1.15);
     if (alas) { const lis = new THREE.Mesh(GEO.cincin, MK.cincin); lis.rotation.x = Math.PI / 2; lis.position.y = 0.016; g.add(lis, buatNoda()); }
     return g;
   }
@@ -3540,6 +3555,33 @@ function mulai() {
     J.push({ x: k.x, z: m.z - k.hadap * (kursiMeja[mi][ki].d + 0.4) });   // berdiri di belakang kursi, siap menariknya
     return J;
   }
+  /* ---- balon ucapan pelanggan saat makan ---- */
+  const UCAPAN = ['Enak sekali!', 'Nasinya gurih.', 'Telurnya pas.', 'Wah, mantap!', 'Pedasnya pas.', 'Timunnya segar.'];
+  const balonTeks = {};
+  function teksBalon(teks) {
+    if (balonTeks[teks]) return balonTeks[teks];
+    const cv = document.createElement('canvas'); cv.width = 384; cv.height = 96; const c = cv.getContext('2d');
+    c.fillStyle = '#E8E2D4'; c.fillRect(0, 0, 384, 96); c.fillStyle = '#1B2B2D'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.font = '700 38px system-ui, sans-serif'; c.fillText(teks, 192, 50);
+    const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; return (balonTeks[teks] = tx);
+  }
+  function ucap(c, teks, lama) { c.ucapan = teks; c.lamaUcap = lama; }
+  function perbaruiBalon(c, m, dt) {
+    if (m.pelanggan === c && m.status === 'makan') {
+      const maju = 1 - c.tmr / MENU.waktuMakan, tahap = maju > 0.6 ? 2 : maju > 0.15 ? 1 : 0;
+      if (tahap > (c.tahapUcap || 0)) { c.tahapUcap = tahap; ucap(c, UCAPAN[(c.mi * 2 + tahap + (c.fase | 0)) % UCAPAN.length], 2.2); }
+      if (m.hidangan) { const sisa = Math.max(0.3, 1 - maju * 0.7); m.hidangan.children[1].scale.set(sisa, sisa, sisa); }   // porsi berkurang
+    }
+    c.lamaUcap = Math.max(0, (c.lamaUcap || 0) - dt);
+    c.balon.visible = c.lamaUcap > 0;
+    if (c.balon.visible) {
+      if (c.balon.material.map !== teksBalon(c.ucapan)) { c.balon.material.map = teksBalon(c.ucapan); c.balon.material.needsUpdate = true; }
+      c.balon.position.set(c.x, 2.05, c.z);
+    }
+  }
+  for (let i = 0; i < meja.length; i++) INT.daftar({ id: 'rasa' + i, x: meja[i].x, z: meja[i].z, radius: 2.3, label: 'Tanya rasa',
+    aktif: () => S.meja[i].status === 'makan' && !S.bawa.hidangan.length,
+    aksi: () => { const c = S.meja[i].pelanggan; if (c) ucap(c, UCAPAN[Math.floor(Math.random() * UCAPAN.length)], 2.2); } });
   function datang() {
     const bebas = S.meja.map((m, i) => i).filter((i) => S.meja[i].status === 'kosong');
     if (!bebas.length) return false;
@@ -3553,6 +3595,7 @@ function mulai() {
     c.penanda = new THREE.Sprite(new THREE.SpriteMaterial({ map: KARTU.pesan, transparent: true, depthWrite: false })); c.penanda.scale.set(KARTU_W, KARTU_H, 1); c.penanda.visible = false; scene.add(c.penanda);
     c.hit = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, opacity: 0, depthWrite: false })); c.hit.scale.set(KARTU_W * 1.5, KARTU_H * 2.2, 1); scene.add(c.hit);   // area sentuh lebih besar dari kartu
     scene.add(p.root);
+    c.balon = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, depthWrite: false })); c.balon.scale.set(1.3, 0.33, 1); c.balon.visible = false; scene.add(c.balon);
     c.id = 'plg' + (++idPelanggan);
     INT.daftarSentuh({
       id: c.id, objek: () => [c.p.root, c.hit],
@@ -3579,7 +3622,7 @@ function mulai() {
     GUI.hud.set({ kas: S.kas });
     window.dispatchEvent(new CustomEvent('restoran:kas', { detail: { kas: S.kas, tambah: MENU.harga } }));
     GUI.pesan('Meja ' + (c.mi + 1) + ' membayar ' + rp(MENU.harga) + '. Kas: ' + rp(S.kas));
-    c.state = 'berdiri'; c.tmr = 0.5;
+    c.state = 'berdiri'; c.tmr = 0.5; ucap(c, 'Terima kasih!', 2.5);
     m.pelanggan = null;
     m.status = 'kosong';                               // meja langsung siap untuk tamu berikutnya, piring kotor menyusul diambil
     if (m.hidangan) tinggalkanPiring(c.mi, c.ki);
@@ -3726,10 +3769,11 @@ function mulai() {
       } else if (c.state === 'pergi') {
         jalan = true;
         if (!c.sudahUlas && c.z > pintu.z + 0.3) { c.sudahUlas = true; beriUlasan(c); }   // begitu keluar pintu
-        if (ikuti(c, dt)) { scene.remove(c.p.root); scene.remove(c.penanda); scene.remove(c.hit); c.penanda.material.dispose(); c.hit.material.dispose(); INT.hapusSentuh(c.id); S.pelanggan.splice(n, 1); continue; }
+        if (ikuti(c, dt)) { scene.remove(c.p.root); scene.remove(c.penanda); scene.remove(c.hit); scene.remove(c.balon); c.balon.material.dispose(); c.penanda.material.dispose(); c.hit.material.dispose(); INT.hapusSentuh(c.id); S.pelanggan.splice(n, 1); continue; }
       }
       c.p.root.position.x = c.x; c.p.root.position.z = c.z; c.p.root.rotation.y = c.yaw;
       const lantai = dalamRestoran(c.x, c.z) ? 0.08 : MAP.groundAt(c.x, c.z);
+      perbaruiBalon(c, m, dt);
       c.p.pose(dt, { jalan, duduk, makan: c.state === 'duduk' && m.status === 'makan', baca: m.status === 'membaca' && c.state === 'duduk' ? c.baca : null, tarik: c.state === 'tarik' ? Math.min(1, (LAMA_TARIK - c.tmr) / 0.25) : 0, kecepatan: KEC, lantai });
       // float card di atas kepala: "Ambil pesanan" atau "Antar hidangan" (bisa diketuk), atau "Menunggu hidangan" (hanya penanda)
       const tampil = c.state === 'duduk' && (m.status === 'menunggu_pesan' || m.status === 'menunggu_hidangan');
