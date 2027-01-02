@@ -303,6 +303,7 @@ Perintah Alwi: daftar menu di tombol Menu; yang belum di-unlock tampil abu-abu (
 Bagian ini adalah gambaran terbaru. Bila bertentangan dengan catatan lama di atas, yang di bawah ini yang berlaku. Diperbarui setiap ada fitur baru atau perubahan.
 
 ### Sudah jadi (disetujui Alwi)
+- Tombol grid nyala / mati di mode Build (pojok kiri atas, kotak 0,5). Efek magnet belum ada karena barang belum bisa dipindah.
 - **Upgrade wajan** (2 Jan 2027, disetujui Yufi): Rp50.000 di menu Upgrade atau Toko Perkakas. Waktu masak turun dari 5 detik ke 3 detik, dan wajan berubah menjadi tembaga dengan bibir kuningan, gagang kayu, dan dua telinga. Upgrade belum tersimpan setelah game dimuat ulang.
 - **Gerakan memasak oseng dan aduk** (2 Jan 2027, disetujui Yufi): isi wajan bergerak sesuai gaya masak. Nasi goreng memakai oseng (bahan dilempar dan sudip maju-mundur), sedangkan gaya aduk siap untuk menu berkuah. Gaya per menu diatur di GAYA_MASAK.
 - **Koki datang lewat depan restoran** (2 Jan 2027, disetujui Yufi): setelah direkrut, koki berjalan lewat trotoar, bertanya "Permisi, ini tempatnya?" di depan pintu, lalu masuk ke dapur setelah player menjawab "Ya, di sini". Jalur dalam restoran belum diuji, perlu dicek apakah koki menembus meja.
@@ -412,5 +413,5 @@ Bagian ini adalah gambaran terbaru. Bila bertentangan dengan catatan lama di ata
 - Perintah Alwi (2 Jan 2027): di menu Restoran ada saklar status restoran Buka / Tutup; saat Tutup tidak ada pelanggan baru, yang sudah di dalam tetap dilayani.
 - Perintah Alwi (2 Jan 2027): fitur utama berikutnya tombol Build di profil, dikerjakan bertahap. Tahap 1: kamera tegak lurus dari atas restoran dengan atap terbuka, bisa zoom in / out dan digeser, titik tengah kamera paling jauh di pinggir bangunan restoran.
 - Perintah Alwi (2 Jan 2027): perpindahan kamera third person ke tampak atas mode Build (dan sebaliknya) pakai animasi transisi cepat.
-- Perintah Alwi (2 Jan 2027): di mode Build ada tombol grid nyala / mati di pojok kiri atas (menunggu persetujuan).
+- Perintah Alwi (2 Jan 2027): di mode Build ada tombol grid nyala / mati di pojok kiri atas.
 - Perintah Alwi (2 Jan 2027): aturan grid mode Build: saat grid nyala, barang menempel seperti magnet ke tengah kotak (bukan ke sudut kotak); saat grid mati, penempatan bebas (belum dikerjakan, menunggu fitur memindahkan barang).

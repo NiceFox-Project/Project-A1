@@ -397,6 +397,13 @@
   #build-selesai:active { transform: scale(.96); }
   #build-selesai.hidden { display: none; }
   #layar.mode-build :is(#profil-btn, #joystick-wrap, #jump-btn, #aksi-btn, #batal-btn, #kartu-toko) { display: none !important; }
+  #build-grid { position: absolute; left: max(12px, env(safe-area-inset-left)); top: 12px; z-index: 5; display: flex; align-items: center; gap: 8px; font: 600 15px system-ui, sans-serif; color: #E8E2D4;
+    background: rgba(27,43,45,.7); border: 1px solid rgba(232,226,212,.35); border-radius: 12px; padding: 10px 16px; cursor: pointer; }
+  #build-grid svg { width: 20px; height: 20px; }
+  #build-grid[aria-pressed="true"] { background: #3E8A66; }
+  #build-grid:active { transform: scale(.96); }
+  #build-grid.hidden { display: none; }
+  #layar.mode-build #hud { display: none !important; }   /* pojok kiri atas dipakai tombol grid */
 </style>
 </head>
 <body>
@@ -632,6 +639,10 @@
   </div>
 </div>
 
+<button id="build-grid" class="hidden" type="button" aria-pressed="false">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 4h16v16H4zM9.33 4v16M14.67 4v16M4 9.33h16M4 14.67h16" /></svg>
+  <span>Grid: Mati</span>
+</button>
 <button id="build-selesai" class="hidden" type="button">Selesai</button>
 
 <div id="muat">Memuat restoran...</div>
@@ -4330,6 +4341,23 @@ const ptr = new Map(); let pinch0 = 0, jarak0 = 0;
 const BUILD = { aktif: false, x: 0, z: 0, tinggi: 13, min: 6.5, maks: 28, t: 0, lama: 0.55 };   // t: 0 = third person, 1 = dari atas
 const posAtas = new THREE.Vector3(), putarAtas = new THREE.Quaternion(), matAtas = new THREE.Matrix4(), titikAtas = new THREE.Vector3(), atasLayar = new THREE.Vector3(0, 0, -1);
 const tombolSelesai = document.getElementById('build-selesai');
+// grid lantai (kotak 0,5 unit), hanya tampil di mode build saat dinyalakan
+const tombolGrid = document.getElementById('build-grid');
+let gridNyala = false;
+const grid = (() => {
+  const R = MAP.restoran, x0 = R.cx - R.w / 2, x1 = R.cx + R.w / 2, z0 = R.cz - R.d / 2, z1 = R.cz + R.d / 2, y = 0.115, titik = [];
+  for (let x = x0; x <= x1 + 1e-6; x += 0.5) titik.push(x, y, z0, x, y, z1);
+  for (let z = z0; z <= z1 + 1e-6; z += 0.5) titik.push(x0, y, z, x1, y, z);
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(titik, 3));
+  const garis = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color: 0xE8E2D4, transparent: true, opacity: 0.45 }));
+  garis.visible = false; scene.add(garis); return garis;
+})();
+function aturGrid(nyala) {
+  gridNyala = nyala; grid.visible = nyala && BUILD.aktif;
+  tombolGrid.setAttribute('aria-pressed', nyala ? 'true' : 'false');
+  tombolGrid.querySelector('span').textContent = nyala ? 'Grid: Nyala' : 'Grid: Mati';
+}
+tombolGrid.addEventListener('click', () => aturGrid(!gridNyala));
 function geserBuild(dx, dy) {                              // geseran jari (piksel layar game): lantai ikut jari
   const R = MAP.restoran, per = 2 * BUILD.tinggi * Math.tan(cam.fov * Math.PI / 360) / (putar ? innerWidth : innerHeight);
   BUILD.x = Math.max(R.cx - R.w / 2, Math.min(R.cx + R.w / 2, BUILD.x - dx * per));
@@ -4341,6 +4369,7 @@ function aturBuild(aktif) {
   if (aktif) { BUILD.x = MAP.restoran.cx; BUILD.z = MAP.restoran.cz; BUILD.tinggi = 13; GUI.menu.tutup(); }
   document.getElementById('layar').classList.toggle('mode-build', aktif);
   tombolSelesai.classList.toggle('hidden', !aktif);
+  tombolGrid.classList.toggle('hidden', !aktif); grid.visible = aktif && gridNyala;
 }
 addEventListener('restoran:build', () => aturBuild(true));
 tombolSelesai.addEventListener('click', () => aturBuild(false));
