@@ -296,6 +296,9 @@ Perintah Alwi: daftar menu di tombol Menu; yang belum di-unlock tampil abu-abu (
 ## Gerakan memasak (2 Jan 2027)
 - Perintah user: saat memasak, masakan terlihat dioseng atau diaduk sesuai tipe makanannya.
 
+## Upgrade wajan (2 Jan 2027)
+- Perintah user: tambahkan upgrade wajan seharga Rp50.000 yang membuat masakan cepat matang.
+
 ## Status fitur (bahan wiki, per 30 Des 2026)
 Bagian ini adalah gambaran terbaru. Bila bertentangan dengan catatan lama di atas, yang di bawah ini yang berlaku. Diperbarui setiap ada fitur baru atau perubahan.
 
