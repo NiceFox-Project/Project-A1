@@ -291,6 +291,7 @@ Perintah Alwi: daftar menu di tombol Menu; yang belum di-unlock tampil abu-abu (
 Bagian ini adalah gambaran terbaru. Bila bertentangan dengan catatan lama di atas, yang di bawah ini yang berlaku. Diperbarui setiap ada fitur baru atau perubahan.
 
 ### Sudah jadi (disetujui Alwi)
+- **Makanan realistis dan reaksi saat makan** (1 Jan 2027, disetujui Yufi): nasi goreng dengan butiran, telur mata sapi, dan irisan sayur. Porsi berkurang saat makan, pelanggan bicara lewat balon ucapan, dan player bisa tekan "Tanya rasa". Perlu dicek performa di HP.
 - Mode Build tahap 1 (Profil > Build): kamera tampak atas dengan atap terbuka, geser (mentok di pinggir bangunan), zoom, tombol Selesai, transisi kamera cepat. Fitur membangunnya sendiri belum ada.
 - Saklar status restoran Buka / Tutup di menu Restoran (tersimpan); saat Tutup tidak ada pelanggan baru.
 - **Kendaraan lebih realistis** (1 Jan 2027, disetujui Yufi): bodi dengan tepi membulat, cat dan kaca mengilap, ban bulat dengan velg berpalang, dan lengkung spatbor. Perlu dicek performa di HP.
