@@ -421,3 +421,4 @@ Bagian ini adalah gambaran terbaru. Bila bertentangan dengan catatan lama di ata
 - Perintah Alwi (2 Jan 2027): barang yang dipilih di mode Build diberi penanda border 3D di tiap sudutnya.
 - Perintah Alwi (2 Jan 2027): di kanan tombol grid ada tombol 3D: kamera dari samping mengunci barang terpilih, geser satu jari memutar mendatar, bisa zoom in / out; tombol mati bila tidak ada yang dipilih.
 - Perintah Alwi (2 Jan 2027): saat mode 3D, tulisan tombol menjadi 2D.
+- Perintah Alwi (2 Jan 2027): barang terpilih bisa diputar (mengganti aturan sebelumnya yang tanpa putar): tombol ikon di kanan tengah, putar halus (tahan panah kiri / kanan) dan putar kunci 90 derajat (menunggu persetujuan).
