@@ -424,3 +424,4 @@ Bagian ini adalah gambaran terbaru. Bila bertentangan dengan catatan lama di ata
 - Perintah Alwi (2 Jan 2027): barang terpilih bisa diputar (mengganti aturan sebelumnya yang tanpa putar): tombol ikon di kanan tengah, putar halus (tahan panah kiri / kanan) dan putar kunci 90 derajat (menunggu persetujuan).
 - Perintah Alwi (2 Jan 2027): tombol putar utama dihapus; tombol putar kiri / kanan langsung tampil (menunggu persetujuan).
 - Perintah Alwi (2 Jan 2027): ikon putar kunci berupa panah melingkar 360 derajat dengan tulisan 90° di pojok, dibuat sebagai PNG dan masuk aset game (menunggu persetujuan).
+- Perintah Alwi (2 Jan 2027): tulisan 90° pada ikon putar kunci dipindah ke pojok kanan atas; gambar lama dihapus dari aset (menunggu persetujuan).
