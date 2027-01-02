@@ -418,3 +418,4 @@ Bagian ini adalah gambaran terbaru. Bila bertentangan dengan catatan lama di ata
 - Perintah Alwi (2 Jan 2027): aturan grid mode Build: saat grid nyala, barang menempel seperti magnet ke tengah kotak (bukan ke sudut kotak); saat grid mati, penempatan bebas (belum dikerjakan, menunggu fitur memindahkan barang).
 - Perintah Alwi (2 Jan 2027): semua barang milik restoran bisa dipindah di mode Build, termasuk tembok; tidak ada fitur memutar arah barang.
 - Perintah Alwi (2 Jan 2027): barang yang dipilih di mode Build diberi penanda border 3D di tiap sudutnya.
+- Perintah Alwi (2 Jan 2027): di kanan tombol grid ada tombol 3D: kamera dari samping mengunci barang terpilih, geser satu jari memutar mendatar, bisa zoom in / out; tombol mati bila tidak ada yang dipilih (menunggu persetujuan).
