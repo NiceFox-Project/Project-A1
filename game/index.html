@@ -3508,6 +3508,38 @@ function mulai() {
     const m = new THREE.Mesh(GEO.asap, asap.clone()); m.visible = false; scene.add(m); return { m, fase: i / 2 };
   }));
 
+  /* ---- isi wajan saat memasak: 'oseng' = bahan dilempar dan dibalik, 'aduk' = diputar pelan; sudip ikut bergerak ---- */
+  const GAYA_MASAK = { 'Nasi goreng': 'oseng' };   // hidangan lain (mis. berkuah) yang tidak terdaftar memakai 'aduk'
+  const isiWajan = TUNGKU.map(([dx]) => {
+    const grup = new THREE.Group(); grup.position.set(dapur.kompor.x + dx, 1.1, dapur.kompor.z); grup.visible = false; scene.add(grup);
+    const bahanMasak = [MK.nasiGoreng, MK.nasiGoreng, MK.nasi, MK.daunSayur, MK.tomat, MK.putihTelur];
+    const butir = [];
+    for (let i = 0; i < 36; i++) {
+      const m = new THREE.Mesh(GEO.butir, bahanMasak[i % bahanMasak.length]); m.scale.set(2.6, 1.8, 3.2); grup.add(m);
+      butir.push({ m, a: i * 2.4, r: 0.04 + (i % 7) * 0.03, beda: (i % 6) / 6 });
+    }
+    const sudip = new THREE.Group(); grup.add(sudip);
+    const gagang = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.025, 0.42), MK.sendok); gagang.position.set(0, 0.14, 0.24); gagang.rotation.x = -0.45; sudip.add(gagang);
+    const bilah = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.018, 0.1), MK.sendok); bilah.position.set(0, 0.05, 0.02); sudip.add(bilah);
+    return { grup, butir, sudip, t: 0 };
+  });
+  function gerakWajan(tg, memasak, dt) {
+    const w = isiWajan[tg];
+    w.grup.visible = memasak;
+    if (!memasak) { w.t = 0; return; }
+    w.t += dt;
+    const oseng = (GAYA_MASAK[MENU.nama] || 'aduk') === 'oseng';
+    const lempar = (w.t * 1.1 + tg * 0.5) % 1;        // 0..0,5 = bahan melayang, sisanya diaduk di dasar
+    for (const b of w.butir) {
+      const p = lempar * 2 - b.beda * 0.25, naik = oseng && p > 0 && p < 1 ? Math.sin(p * Math.PI) : 0;
+      const a = b.a + (oseng ? w.t * 0.8 : w.t * 2.6);
+      b.m.position.set(Math.cos(a) * b.r, b.r * 0.25 + naik * (0.32 + b.beda * 0.14), Math.sin(a) * b.r - naik * 0.08);
+      b.m.rotation.set(naik * 6 + b.a, a, naik * 4);
+    }
+    if (oseng) { w.sudip.rotation.y = Math.sin(w.t * 7) * 0.25; w.sudip.position.set(0, 0, Math.sin(w.t * 7) * 0.09); }
+    else { w.sudip.rotation.y = Math.sin(w.t * 3) * 0.5; w.sudip.position.set(Math.cos(w.t * 3) * 0.09, 0, Math.sin(w.t * 3) * 0.09); }
+  }
+
   /* ---- buku menu: tertutup di meja kosong, diambil dan dibaca pelanggan, hilang setelah pesanan ditentukan ---- */
   const BACA_MIN = 4, BACA_MAKS = 10, BUKA_SELESAI = 1.1;   // detik; lama membaca dihitung sejak buku sudah terbuka
   const sampul = bahan(0xB5532F);
@@ -4200,6 +4232,7 @@ function mulai() {
     piringSiap.forEach((m, i) => { m.visible = sudahSiap().some((j) => j.piring === i); });
     TUNGKU.forEach(([dx, dz, tinggi], tg) => {
       const memasak = sedangMasak().some((j) => j.tungku === tg);
+      gerakWajan(tg, memasak, dt);
       for (const u of kepul[tg]) {
         u.m.visible = memasak;
         if (!memasak) continue;
