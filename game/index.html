@@ -266,6 +266,11 @@
   #kartu-toko button[hidden] { display: none; }
   #kartu-toko button:active { transform: scale(0.95); }
   #kartu-toko button:disabled { opacity: 0.55; }
+  .kartu-pekerja { display: flex; gap: 14px; align-items: flex-start; color: rgba(245,245,245,0.92); font-family: system-ui, sans-serif; }
+  .kartu-pekerja .potret { width: 96px; height: 112px; flex: none; }
+  #rekrut-koki { min-height: 48px; padding: 0 20px; border-radius: 24px; border: 1px solid var(--abu-garis); background: var(--abu-tipis);
+    color: rgba(245,245,245,0.92); font: 600 14px/1.2 system-ui, sans-serif; cursor: pointer; }
+  #rekrut-koki:disabled { opacity: 0.55; }
   #aksi-btn {
     position: fixed;
     right: 24px;
@@ -516,7 +521,30 @@
     <div id="daftar-grid"></div>
   </div>
   <div id="halaman-pekerja" class="menu-halaman hidden">
-    <p class="menu-teks">button click pekerja</p>
+    <div class="kartu-pekerja">
+      <svg class="potret" viewBox="0 0 120 140" role="img" aria-label="Potret koki">
+        <rect width="120" height="140" rx="12" fill="#2F5A58"/>
+        <path d="M14 140C16 112 32 100 60 100s44 12 46 40Z" fill="#F4F1EA"/>
+        <path d="M60 104 44 104 60 132 76 104Z" fill="#DCD6C8"/>
+        <path d="M46 100 60 114 74 100 68 96H52Z" fill="#B5532F"/>
+        <g fill="#1B2B2D"><circle cx="46" cy="122" r="2.6"/><circle cx="74" cy="122" r="2.6"/><circle cx="49" cy="134" r="2.6"/><circle cx="71" cy="134" r="2.6"/></g>
+        <rect x="52" y="84" width="16" height="16" fill="#C98F68"/>
+        <ellipse cx="36" cy="68" rx="5" ry="7" fill="#D9A079"/><ellipse cx="84" cy="68" rx="5" ry="7" fill="#D9A079"/>
+        <ellipse cx="60" cy="66" rx="24" ry="27" fill="#E0AC84"/>
+        <path d="M36 62C36 42 46 40 60 40s24 2 24 22l-4-8c-12 2-30 2-40 0Z" fill="#3A2A20"/>
+        <g stroke="#3A2A20" stroke-width="2.4" stroke-linecap="round" fill="none"><path d="M45 59h10M65 59h10"/></g>
+        <g fill="#1B2B2D"><circle cx="50" cy="66" r="2.8"/><circle cx="70" cy="66" r="2.8"/></g>
+        <path d="M60 68v8h-4" stroke="#B9825C" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M49 82q11 8 22 0" stroke="#8A4A38" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+        <path d="M38 46V32C24 30 26 10 42 14 46 2 74 2 78 14c16-4 18 16 4 18v14Z" fill="#F4F1EA"/>
+        <path d="M38 40h44" stroke="#DCD6C8" stroke-width="2"/>
+      </svg>
+      <div>
+        <b>Koki</b>
+        <p class="menu-teks">Memasak sendiri pesanan yang kamu bawa ke dapur.</p>
+        <button type="button" id="rekrut-koki">Rekrut koki Rp100.000</button>
+      </div>
+    </div>
   </div>
   <div id="halaman-restoran" class="menu-halaman hidden">
     <label id="nama-resto-label" for="nama-resto">Nama restoran</label>
@@ -3272,6 +3300,7 @@ const KEC = 1.4;                   // kecepatan jalan pelanggan (m/detik)
 const JEDA_PERTAMA = 1;            // detik sebelum pelanggan pertama
 const JEDA_DATANG = [7, 13];       // jeda antar pelanggan (detik), acak di antara dua nilai
 const MAKS_BAWA = 4;               // tiket dan hidangan yang bisa dibawa sekaligus (masing-masing)
+const HARGA_KOKI = 100000;         // rekrut koki pertama (dipotong dari kas)
 const HARGA_NAMPAN = 45000;        // upgrade: membawa sampai 3 piring (tanpa nampan hanya 1)
 const kapasitasPiring = () => (S.nampan ? 3 : 1);
 const TUNGKU = [[-0.45, 0, 0.15], [0.45, 0, 0.15]];   // [dx, dz, tinggi asap] terhadap kompor
@@ -3731,6 +3760,7 @@ function mulai() {
     GUI.ulasan.tambah(nilai, teksUlasan(nilai, c.keluhan));
   }
   function perbaruiPelanggan(dt, waktu) {
+    perbaruiKoki(dt);
     gerakKursi(dt);
     for (let n = S.pelanggan.length - 1; n >= 0; n--) {
       const c = S.pelanggan[n], m = S.meja[c.mi], k = meja[c.mi].kursi[c.ki];
@@ -3987,9 +4017,39 @@ function mulai() {
   const tungkuBebas = () => TUNGKU.length - sedangMasak().length;
   const bisaMulai = () => S.bawa.tiket.length > 0 && tungkuBebas() > 0;
   const bisaAmbil = () => sudahSiap().length > 0 && S.bawa.hidangan.length < kapasitasPiring() && !S.bawa.kotor;
-  function mulaiMasak() {                           // dipanggil dari float card di atas kompor atau tombol tengah bawah
-    if (!bisaMulai()) return;
-    if (Math.hypot(game.player.x - dapur.kompor.x, game.player.z - dapur.berdiri.z) > 2.8) { GUI.pesan('Dekati kompor dulu.'); return; }
+  /* ---- pekerja: koki. Direkrut di Profil > Pekerja; menerima pesanan saat player dekat dapur ---- */
+  let koki = null, waktuKoki = 0;
+  const tombolKoki = document.getElementById('rekrut-koki');
+  function buatKoki() {
+    const p = MAP.buatPelanggan(0), z = (dapur.kompor.z + dapur.berdiri.z) / 2;
+    const tinggi = new THREE.Box3().setFromObject(p.root).max.y - p.root.position.y;
+    const putih = new THREE.MeshLambertMaterial({ color: 0xF4F1EA });
+    const pasang = (geo, x, y, zz) => { const o = new THREE.Mesh(geo, putih); o.position.set(x, y, zz); p.root.add(o); };
+    pasang(new THREE.CylinderGeometry(0.15, 0.15, 0.12, 16), 0, tinggi + 0.02, 0);     // topi koki
+    pasang(new THREE.SphereGeometry(0.19, 16, 10), 0, tinggi + 0.17, 0);
+    pasang(new THREE.BoxGeometry(0.03, 0.55, 0.34), 0.16, tinggi * 0.48, 0);           // celemek
+    p.root.position.set(dapur.kompor.x - 0.5, 0, z);
+    p.root.rotation.y = Math.atan2(-(dapur.kompor.z - z), 0);
+    scene.add(p.root);
+    return p;
+  }
+  function perbaruiKoki(dt) {
+    if (!koki) return;
+    const sibuk = sedangMasak().length > 0;
+    waktuKoki += dt;
+    koki.pose(dt, { lantai: 0.08, tarik: sibuk ? 0.7 + Math.sin(waktuKoki * 9) * 0.15 : 0 });   // mengaduk saat memasak
+    if (S.bawa.tiket.length && tungkuBebas() > 0 && Math.hypot(game.player.x - dapur.kompor.x, game.player.z - dapur.berdiri.z) < 4.5) {
+      masakTiket(); GUI.pesan('Koki menerima pesanan.');
+    }
+  }
+  tombolKoki.addEventListener('click', () => {
+    if (koki) return;
+    if (S.kas < HARGA_KOKI) { GUI.pesan('Uang belum cukup untuk merekrut koki.'); return; }
+    S.kas -= HARGA_KOKI; GUI.hud.set({ kas: S.kas });
+    window.dispatchEvent(new CustomEvent('restoran:kas', { detail: { kas: S.kas, tambah: -HARGA_KOKI } }));
+    koki = buatKoki(); tombolKoki.textContent = 'Koki sudah bekerja'; tombolKoki.disabled = true;
+  });
+  function masakTiket() {
     const n = Math.min(S.bawa.tiket.length, tungkuBebas());
     const dipakai = new Set(sedangMasak().map((j) => j.tungku));
     for (let k = 0; k < n; k++) {
@@ -3997,8 +4057,14 @@ function mulai() {
       dipakai.add(tg);
       jobs().push({ meja: S.bawa.tiket.shift(), sisa: MENU.waktuMasak, siap: false, tungku: tg, piring: -1 });
     }
-    GUI.pesan(n > 1 ? 'Memasak ' + n + ' pesanan...' : 'Memasak ' + MENU.nama + '...');
     tampilkanBawaan();
+    return n;
+  }
+  function mulaiMasak() {                           // dipanggil dari float card di atas kompor atau tombol tengah bawah
+    if (!bisaMulai()) return;
+    if (Math.hypot(game.player.x - dapur.kompor.x, game.player.z - dapur.berdiri.z) > 2.8) { GUI.pesan('Dekati kompor dulu.'); return; }
+    const n = masakTiket();
+    GUI.pesan(n > 1 ? 'Memasak ' + n + ' pesanan...' : 'Memasak ' + MENU.nama + '...');
   }
   function ambilHidangan() {                        // dipanggil dari float card di atas meja saji atau tombol tengah bawah
     if (!bisaAmbil()) return;
