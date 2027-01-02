@@ -297,6 +297,7 @@ Perintah Alwi: daftar menu di tombol Menu; yang belum di-unlock tampil abu-abu (
 Bagian ini adalah gambaran terbaru. Bila bertentangan dengan catatan lama di atas, yang di bawah ini yang berlaku. Diperbarui setiap ada fitur baru atau perubahan.
 
 ### Sudah jadi (disetujui Alwi)
+- **Koki datang lewat depan restoran** (2 Jan 2027, disetujui Yufi): setelah direkrut, koki berjalan lewat trotoar, bertanya "Permisi, ini tempatnya?" di depan pintu, lalu masuk ke dapur setelah player menjawab "Ya, di sini". Jalur dalam restoran belum diuji, perlu dicek apakah koki menembus meja.
 - **Pekerja koki** (2 Jan 2027, disetujui Yufi): direkrut di menu Pekerja seharga Rp100.000, dengan potret setengah badan. Koki berdiri di depan kompor, mengaduk saat memasak, dan otomatis memasak pesanan yang dibawa player ke dapur. Status koki belum disimpan, jadi harus direkrut lagi setelah game dimuat ulang.
 - **Makanan realistis dan reaksi saat makan** (1 Jan 2027, disetujui Yufi): nasi goreng dengan butiran, telur mata sapi, dan irisan sayur. Porsi berkurang saat makan, pelanggan bicara lewat balon ucapan, dan player bisa tekan "Tanya rasa". Perlu dicek performa di HP.
 - Mode Build tahap 1 (Profil > Build): kamera tampak atas dengan atap terbuka, geser (mentok di pinggir bangunan), zoom, tombol Selesai, transisi kamera cepat. Fitur membangunnya sendiri belum ada.
