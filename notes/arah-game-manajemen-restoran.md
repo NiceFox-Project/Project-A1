@@ -303,6 +303,7 @@ Perintah Alwi: daftar menu di tombol Menu; yang belum di-unlock tampil abu-abu (
 Bagian ini adalah gambaran terbaru. Bila bertentangan dengan catatan lama di atas, yang di bawah ini yang berlaku. Diperbarui setiap ada fitur baru atau perubahan.
 
 ### Sudah jadi (disetujui Alwi)
+- Mode Build: semua barang restoran (termasuk tembok) bisa digeser, tanpa putar; grid nyala menempel ke tengah kotak; barang terpilih diberi siku 3D; posisi tersimpan. Belum: tamu menghindari barang, tombol kembalikan tata letak.
 - Tombol grid nyala / mati di mode Build (pojok kiri atas, kotak 0,5). Efek magnet belum ada karena barang belum bisa dipindah.
 - **Upgrade wajan** (2 Jan 2027, disetujui Yufi): Rp50.000 di menu Upgrade atau Toko Perkakas. Waktu masak turun dari 5 detik ke 3 detik, dan wajan berubah menjadi tembaga dengan bibir kuningan, gagang kayu, dan dua telinga. Upgrade belum tersimpan setelah game dimuat ulang.
 - **Gerakan memasak oseng dan aduk** (2 Jan 2027, disetujui Yufi): isi wajan bergerak sesuai gaya masak. Nasi goreng memakai oseng (bahan dilempar dan sudip maju-mundur), sedangkan gaya aduk siap untuk menu berkuah. Gaya per menu diatur di GAYA_MASAK.
@@ -415,5 +416,5 @@ Bagian ini adalah gambaran terbaru. Bila bertentangan dengan catatan lama di ata
 - Perintah Alwi (2 Jan 2027): perpindahan kamera third person ke tampak atas mode Build (dan sebaliknya) pakai animasi transisi cepat.
 - Perintah Alwi (2 Jan 2027): di mode Build ada tombol grid nyala / mati di pojok kiri atas.
 - Perintah Alwi (2 Jan 2027): aturan grid mode Build: saat grid nyala, barang menempel seperti magnet ke tengah kotak (bukan ke sudut kotak); saat grid mati, penempatan bebas (belum dikerjakan, menunggu fitur memindahkan barang).
-- Perintah Alwi (2 Jan 2027): semua barang milik restoran bisa dipindah di mode Build, termasuk tembok; tidak ada fitur memutar arah barang (menunggu persetujuan).
-- Perintah Alwi (2 Jan 2027): barang yang dipilih di mode Build diberi penanda border 3D di tiap sudutnya (menunggu persetujuan).
+- Perintah Alwi (2 Jan 2027): semua barang milik restoran bisa dipindah di mode Build, termasuk tembok; tidak ada fitur memutar arah barang.
+- Perintah Alwi (2 Jan 2027): barang yang dipilih di mode Build diberi penanda border 3D di tiap sudutnya.
