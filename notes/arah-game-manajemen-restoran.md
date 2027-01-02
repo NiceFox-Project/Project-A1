@@ -303,6 +303,7 @@ Perintah Alwi: daftar menu di tombol Menu; yang belum di-unlock tampil abu-abu (
 Bagian ini adalah gambaran terbaru. Bila bertentangan dengan catatan lama di atas, yang di bawah ini yang berlaku. Diperbarui setiap ada fitur baru atau perubahan.
 
 ### Sudah jadi (disetujui Alwi)
+- Mode Build: tombol 3D / 2D, tampak samping mengunci barang terpilih, putar mendatar dan zoom; tembok penghalang disembunyikan sementara.
 - Mode Build: semua barang restoran (termasuk tembok) bisa digeser, tanpa putar; grid nyala menempel ke tengah kotak; barang terpilih diberi siku 3D; posisi tersimpan. Belum: tamu menghindari barang, tombol kembalikan tata letak.
 - Tombol grid nyala / mati di mode Build (pojok kiri atas, kotak 0,5). Efek magnet belum ada karena barang belum bisa dipindah.
 - **Upgrade wajan** (2 Jan 2027, disetujui Yufi): Rp50.000 di menu Upgrade atau Toko Perkakas. Waktu masak turun dari 5 detik ke 3 detik, dan wajan berubah menjadi tembaga dengan bibir kuningan, gagang kayu, dan dua telinga. Upgrade belum tersimpan setelah game dimuat ulang.
@@ -418,4 +419,5 @@ Bagian ini adalah gambaran terbaru. Bila bertentangan dengan catatan lama di ata
 - Perintah Alwi (2 Jan 2027): aturan grid mode Build: saat grid nyala, barang menempel seperti magnet ke tengah kotak (bukan ke sudut kotak); saat grid mati, penempatan bebas (belum dikerjakan, menunggu fitur memindahkan barang).
 - Perintah Alwi (2 Jan 2027): semua barang milik restoran bisa dipindah di mode Build, termasuk tembok; tidak ada fitur memutar arah barang.
 - Perintah Alwi (2 Jan 2027): barang yang dipilih di mode Build diberi penanda border 3D di tiap sudutnya.
-- Perintah Alwi (2 Jan 2027): di kanan tombol grid ada tombol 3D: kamera dari samping mengunci barang terpilih, geser satu jari memutar mendatar, bisa zoom in / out; tombol mati bila tidak ada yang dipilih (menunggu persetujuan).
+- Perintah Alwi (2 Jan 2027): di kanan tombol grid ada tombol 3D: kamera dari samping mengunci barang terpilih, geser satu jari memutar mendatar, bisa zoom in / out; tombol mati bila tidak ada yang dipilih.
+- Perintah Alwi (2 Jan 2027): saat mode 3D, tulisan tombol menjadi 2D.

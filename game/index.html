@@ -397,7 +397,13 @@
   #build-selesai:active { transform: scale(.96); }
   #build-selesai.hidden { display: none; }
   #layar.mode-build :is(#profil-btn, #joystick-wrap, #jump-btn, #aksi-btn, #batal-btn, #kartu-toko) { display: none !important; }
-  #build-grid { position: absolute; left: max(12px, env(safe-area-inset-left)); top: 12px; z-index: 5; display: flex; align-items: center; gap: 8px; font: 600 15px system-ui, sans-serif; color: #E8E2D4;
+  #build-kiri { position: absolute; left: max(12px, env(safe-area-inset-left)); top: 12px; z-index: 5; display: flex; gap: 10px; }
+  #build-3d { font: 700 15px system-ui, sans-serif; color: #E8E2D4; background: rgba(27,43,45,.7); border: 1px solid rgba(232,226,212,.35); border-radius: 12px; padding: 10px 18px; cursor: pointer; }
+  #build-3d[aria-pressed="true"] { background: #3E8A66; }
+  #build-3d:active { transform: scale(.96); }
+  #build-3d:disabled { color: #8A9292; border-color: rgba(200,200,200,.18); background: rgba(90,96,96,.45); cursor: default; transform: none; }
+  #build-3d.hidden { display: none; }
+  #build-grid { display: flex; align-items: center; gap: 8px; font: 600 15px system-ui, sans-serif; color: #E8E2D4;
     background: rgba(27,43,45,.7); border: 1px solid rgba(232,226,212,.35); border-radius: 12px; padding: 10px 16px; cursor: pointer; }
   #build-grid svg { width: 20px; height: 20px; }
   #build-grid[aria-pressed="true"] { background: #3E8A66; }
@@ -639,10 +645,13 @@
   </div>
 </div>
 
+<div id="build-kiri">
 <button id="build-grid" class="hidden" type="button" aria-pressed="false">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 4h16v16H4zM9.33 4v16M14.67 4v16M4 9.33h16M4 14.67h16" /></svg>
   <span>Grid: Mati</span>
 </button>
+<button id="build-3d" class="hidden" type="button" aria-pressed="false" aria-label="Lihat 3D" disabled>3D</button>
+</div>
 <button id="build-selesai" class="hidden" type="button">Selesai</button>
 
 <div id="muat">Memuat restoran...</div>
@@ -4437,7 +4446,38 @@ function gambarPenanda() {
     m.position.set(...pos); m.scale.set(...ukur);
   }
 }
-function pilih(b) { terpilih = b; gambarPenanda(); }
+/* ---- tampak samping (3D): kamera mengunci barang terpilih, geser mendatar untuk memutari, cubit / roda untuk zoom ---- */
+const tombol3d = document.getElementById('build-3d');
+const SAMPING = { aktif: false, t: 0, yaw: 0, jarak: 5, min: 1.6, maks: 16, pitch: 0.42, titik: new THREE.Vector3() };
+const posSamping = new THREE.Vector3(), putarSamping = new THREE.Quaternion(), tegak = new THREE.Vector3(0, 1, 0), raySamping = new THREE.Raycaster(), arahSamping = new THREE.Vector3();
+let tersembunyi = [];
+function aturSamping(aktif) {
+  if (aktif && !terpilih) return;
+  if (aktif) {
+    akhiriSeret();
+    kotakPilih.getCenter(SAMPING.titik);
+    const uk = kotakPilih.getSize(arahSamping);
+    SAMPING.yaw = 0; SAMPING.jarak = Math.max(3, Math.min(SAMPING.maks, Math.max(uk.x, uk.y, uk.z) * 1.9));
+  }
+  SAMPING.aktif = aktif;
+  tombol3d.setAttribute('aria-pressed', aktif ? 'true' : 'false');
+  tombol3d.textContent = aktif ? '2D' : '3D';              // tulisan = tampilan yang dituju
+  tombol3d.setAttribute('aria-label', aktif ? 'Lihat 2D' : 'Lihat 3D');
+}
+function perbaruiTombol3d() { tombol3d.disabled = !terpilih; if (!terpilih) aturSamping(false); }
+tombol3d.addEventListener('click', () => aturSamping(!SAMPING.aktif));
+function tembus(aktif) {                                   // tembok / tiang yang menghalangi pandangan ke barang disembunyikan sementara
+  for (const r of tersembunyi) r.visible = true;
+  tersembunyi = [];
+  if (!aktif) return;
+  arahSamping.subVectors(SAMPING.titik, cam.position); const jauh = arahSamping.length();
+  raySamping.set(cam.position, arahSamping.normalize()); raySamping.far = jauh; raySamping.camera = cam;
+  for (const b of MAP.restoran.benda) {
+    if (b === terpilih || !/^(dinding|tiang)/.test(b.id)) continue;
+    if (raySamping.intersectObject(b.root, true).length) { b.root.visible = false; tersembunyi.push(b.root); }
+  }
+}
+function pilih(b) { terpilih = b; gambarPenanda(); perbaruiTombol3d(); }
 function mulaiSeret(qx, qy) {
   sinar(qx, qy);
   let terdekat = null;
@@ -4486,13 +4526,16 @@ function geserBuild(dx, dy) {                              // geseran jari (piks
   BUILD.x = Math.max(R.cx - R.w / 2, Math.min(R.cx + R.w / 2, BUILD.x - dx * per));
   BUILD.z = Math.max(R.cz - R.d / 2, Math.min(R.cz + R.d / 2, BUILD.z - dy * per));
 }
-function zoomBuild(tinggi) { BUILD.tinggi = Math.max(BUILD.min, Math.min(BUILD.maks, tinggi)); }
+function zoomBuild(v) {
+  if (SAMPING.aktif) SAMPING.jarak = Math.max(SAMPING.min, Math.min(SAMPING.maks, v));
+  else BUILD.tinggi = Math.max(BUILD.min, Math.min(BUILD.maks, v));
+}
 function aturBuild(aktif) {
   akhiriSeret(); BUILD.aktif = aktif; ptr.clear(); tapAwal = null; pilih(null);
   if (aktif) { BUILD.x = MAP.restoran.cx; BUILD.z = MAP.restoran.cz; BUILD.tinggi = 13; GUI.menu.tutup(); }
   document.getElementById('layar').classList.toggle('mode-build', aktif);
   tombolSelesai.classList.toggle('hidden', !aktif);
-  tombolGrid.classList.toggle('hidden', !aktif); grid.visible = aktif && gridNyala;
+  tombolGrid.classList.toggle('hidden', !aktif); tombol3d.classList.toggle('hidden', !aktif); grid.visible = aktif && gridNyala;
 }
 addEventListener('restoran:build', () => aturBuild(true));
 tombolSelesai.addEventListener('click', () => aturBuild(false));
@@ -4501,15 +4544,16 @@ let tapAwal = null;                                      // ketukan: tap singkat
 canvas.addEventListener('pointerdown', (e) => {
   const q = GUI.konversi(e.clientX, e.clientY); ptr.set(e.pointerId, { x: q[0], y: q[1] }); canvas.setPointerCapture(e.pointerId);
   tapAwal = ptr.size === 1 ? { id: e.pointerId, x: q[0], y: q[1], t: performance.now() } : null;
-  if (BUILD.aktif) { if (ptr.size === 1) seret = mulaiSeret(q[0], q[1]); else akhiriSeret(); }
-  if (ptr.size === 2) { const [a, b] = [...ptr.values()]; pinch0 = Math.hypot(a.x - b.x, a.y - b.y); jarak0 = BUILD.aktif ? BUILD.tinggi : K.jarak; }
+  if (BUILD.aktif) { if (ptr.size === 1 && !SAMPING.aktif) seret = mulaiSeret(q[0], q[1]); else akhiriSeret(); }
+  if (ptr.size === 2) { const [a, b] = [...ptr.values()]; pinch0 = Math.hypot(a.x - b.x, a.y - b.y); jarak0 = BUILD.aktif ? (SAMPING.aktif ? SAMPING.jarak : BUILD.tinggi) : K.jarak; }
 });
 canvas.addEventListener('pointermove', (e) => {
   const p = ptr.get(e.pointerId); if (!p) return;
   const q = GUI.konversi(e.clientX, e.clientY);
   if (tapAwal && tapAwal.id === e.pointerId && Math.hypot(q[0] - tapAwal.x, q[1] - tapAwal.y) > 7) tapAwal = null;
   if (BUILD.aktif) {
-    if (seret) gerakSeret(q[0], q[1]);
+    if (SAMPING.aktif) { if (ptr.size === 1) SAMPING.yaw -= (q[0] - p.x) * 0.0085; }
+    else if (seret) gerakSeret(q[0], q[1]);
     else if (ptr.size === 1) geserBuild(q[0] - p.x, q[1] - p.y);
   } else if (ptr.size === 1) {
     K.yaw -= (q[0] - p.x) * 0.0065;
@@ -4520,7 +4564,7 @@ canvas.addEventListener('pointermove', (e) => {
 });
 canvas.addEventListener('pointerup', (e) => {
   const t = tapAwal; tapAwal = null; ptr.delete(e.pointerId); akhiriSeret();
-  if (BUILD.aktif && t && t.id === e.pointerId) { sinar(t.x, t.y); if (!MAP.restoran.benda.some((b) => raySeret.intersectObjects([b.root, ...b.lepas], true).length)) pilih(null); }   // ketuk area kosong: batal pilih
+  if (BUILD.aktif && !SAMPING.aktif && t && t.id === e.pointerId) { sinar(t.x, t.y); if (!MAP.restoran.benda.some((b) => raySeret.intersectObjects([b.root, ...b.lepas], true).length)) pilih(null); }   // ketuk area kosong: batal pilih
   if (!BUILD.aktif && t && t.id === e.pointerId && performance.now() - t.t < 350) sentuhDunia(t.x, t.y);
 });
 canvas.addEventListener('pointercancel', (e) => { tapAwal = null; ptr.delete(e.pointerId); akhiriSeret(); });
@@ -4528,7 +4572,7 @@ addEventListener('restoran:geserkamera', (e) => {           // geseran yang bera
   K.yaw -= e.detail.dx * 0.0065;
   K.pitch = Math.max(0.05, Math.min(1.3, K.pitch + e.detail.dy * 0.0045));
 });
-canvas.addEventListener('wheel', (e) => { e.preventDefault(); if (BUILD.aktif) return zoomBuild(BUILD.tinggi + e.deltaY * 0.012); K.jarak = Math.max(K.jarakMin, Math.min(K.jarakMax, K.jarak + e.deltaY * 0.005)); }, { passive: false });
+canvas.addEventListener('wheel', (e) => { e.preventDefault(); if (BUILD.aktif) return zoomBuild((SAMPING.aktif ? SAMPING.jarak : BUILD.tinggi) + e.deltaY * 0.012); K.jarak = Math.max(K.jarakMin, Math.min(K.jarakMax, K.jarak + e.deltaY * 0.005)); }, { passive: false });
 
 /* ================= TABRAKAN ================= */
 const R_PEMAIN = 0.35;
@@ -4791,12 +4835,20 @@ function kamera(dt) {
   kameraIkut(dt);
   // transisi cepat antara third person dan tampak atas (mode build): posisi dan arah pandang dicampur bersama
   BUILD.t = Math.max(0, Math.min(1, BUILD.t + (BUILD.aktif ? dt : -dt) / BUILD.lama));
-  if (!BUILD.t) return;
+  SAMPING.t = Math.max(0, Math.min(1, SAMPING.t + (SAMPING.aktif ? dt : -dt) / BUILD.lama));
+  if (!BUILD.t) { SAMPING.t = 0; tembus(false); return; }
   const w = BUILD.t * BUILD.t * (3 - 2 * BUILD.t);
   posAtas.set(BUILD.x, BUILD.tinggi, BUILD.z); titikAtas.set(BUILD.x, 0, BUILD.z);
   putarAtas.setFromRotationMatrix(matAtas.lookAt(posAtas, titikAtas, atasLayar));
+  if (SAMPING.t) {                                         // campur tampak atas dengan tampak samping
+    const u = SAMPING.t * SAMPING.t * (3 - 2 * SAMPING.t), datar = Math.cos(SAMPING.pitch) * SAMPING.jarak, T = SAMPING.titik;
+    posSamping.set(T.x + Math.sin(SAMPING.yaw) * datar, T.y + Math.sin(SAMPING.pitch) * SAMPING.jarak, T.z + Math.cos(SAMPING.yaw) * datar);
+    putarSamping.setFromRotationMatrix(matAtas.lookAt(posSamping, T, tegak));
+    posAtas.lerp(posSamping, u); putarAtas.slerp(putarSamping, u);
+  }
   cam.position.lerp(posAtas, w);
   cam.quaternion.slerp(putarAtas, w);
+  tembus(SAMPING.aktif);
 }
 function kameraIkut(dt) {
   const tx = P.x, ty = P.y + 1.45, tz = P.z;
