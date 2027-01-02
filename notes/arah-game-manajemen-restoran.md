@@ -303,6 +303,7 @@ Perintah Alwi: daftar menu di tombol Menu; yang belum di-unlock tampil abu-abu (
 Bagian ini adalah gambaran terbaru. Bila bertentangan dengan catatan lama di atas, yang di bawah ini yang berlaku. Diperbarui setiap ada fitur baru atau perubahan.
 
 ### Sudah jadi (disetujui Alwi)
+- **Upgrade wajan** (2 Jan 2027, disetujui Yufi): Rp50.000 di menu Upgrade atau Toko Perkakas. Waktu masak turun dari 5 detik ke 3 detik, dan wajan berubah menjadi tembaga dengan bibir kuningan, gagang kayu, dan dua telinga. Upgrade belum tersimpan setelah game dimuat ulang.
 - **Gerakan memasak oseng dan aduk** (2 Jan 2027, disetujui Yufi): isi wajan bergerak sesuai gaya masak. Nasi goreng memakai oseng (bahan dilempar dan sudip maju-mundur), sedangkan gaya aduk siap untuk menu berkuah. Gaya per menu diatur di GAYA_MASAK.
 - **Koki datang lewat depan restoran** (2 Jan 2027, disetujui Yufi): setelah direkrut, koki berjalan lewat trotoar, bertanya "Permisi, ini tempatnya?" di depan pintu, lalu masuk ke dapur setelah player menjawab "Ya, di sini". Jalur dalam restoran belum diuji, perlu dicek apakah koki menembus meja.
 - **Pekerja koki** (2 Jan 2027, disetujui Yufi): direkrut di menu Pekerja seharga Rp100.000, dengan potret setengah badan. Koki berdiri di depan kompor, mengaduk saat memasak, dan otomatis memasak pesanan yang dibawa player ke dapur. Status koki belum disimpan, jadi harus direkrut lagi setelah game dimuat ulang.
