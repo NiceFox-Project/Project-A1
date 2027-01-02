@@ -410,6 +410,16 @@
   #build-grid:active { transform: scale(.96); }
   #build-grid.hidden { display: none; }
   #layar.mode-build #hud { display: none !important; }   /* pojok kiri atas dipakai tombol grid */
+  /* tombol putar: muncul di kanan tengah saat ada barang terpilih */
+  #build-kanan { position: absolute; right: max(12px, env(safe-area-inset-right)); top: 50%; transform: translateY(-50%); z-index: 5; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+  #build-kanan.hidden { display: none; }
+  #putar-arah { display: flex; gap: 10px; }
+  #build-kanan button { width: 52px; height: 52px; padding: 0; display: flex; align-items: center; justify-content: center; color: #E8E2D4; background: rgba(27,43,45,.7);
+    border: 1px solid rgba(232,226,212,.35); border-radius: 50%; cursor: pointer; touch-action: none; }
+  #build-kanan button svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  #putar-arah button.tahan { background: #3E8A66; }
+  #build-kanan button:active { transform: scale(.94); }
+  #putar-kunci img { width: 36px; height: 36px; pointer-events: none; }
 </style>
 </head>
 <body>
@@ -651,6 +661,16 @@
   <span>Grid: Mati</span>
 </button>
 <button id="build-3d" class="hidden" type="button" aria-pressed="false" aria-label="Lihat 3D" disabled>3D</button>
+</div>
+<div id="build-kanan" class="hidden">
+  <div id="putar-arah">
+    <button id="putar-kiri" type="button" aria-label="Putar ke kiri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10a8 8 0 1 1 1.5 8" /><path d="M4 4.5V10.500h6" /></svg></button>
+    <button id="putar-kanan" type="button" aria-label="Putar ke kanan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 10a8 8 0 1 0-1.5 8" /><path d="M20 4.500V10.500h-6" /></svg></button>
+  </div>
+  <button id="putar-kunci" type="button" aria-label="Putar terkunci 90 derajat">
+    <!-- salinan game/aset/putar-90.png, ditanam agar index.html tetap berdiri sendiri -->
+    <img alt="" draggable="false" width="36" height="36" src="data:image/png;base64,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">
+  </button>
 </div>
 <button id="build-selesai" class="hidden" type="button">Selesai</button>
 
@@ -2891,21 +2911,36 @@ function benda(g, id, isi, lepas) {                       // lepas: larik yang d
   for (const [m, geos] of buckets) { const gab = mergeGeometries(geos, false); if (gab) root.add(new THREE.Mesh(gab, m)); }
   buckets = simpan; g.add(root);
   const kotak = new THREE.Box3().setFromObject(root), t = kotak.getCenter(new THREE.Vector3());
-  RES.benda.push({ id, root, lepas: lepas || [], cols: COL.slice(c0), ox: 0, oz: 0, cx: t.x, cz: t.z });
+  RES.benda.push({ id, root, lepas: lepas || [], cols: COL.slice(c0), ox: 0, oz: 0, sudut: 0, cx: t.x, cz: t.z });
 }
-function geserBenda(b, ox, oz) {                           // pindahkan ke selisih (ox, oz) dari posisi asal
-  const dx = ox - b.ox, dz = oz - b.oz;
-  if (!dx && !dz) return;
-  b.ox = ox; b.oz = oz; b.root.position.x = ox; b.root.position.z = oz;
-  for (const o of b.lepas) { o.position.x += dx; o.position.z += dz; }
-  for (const c of b.cols) { c.x += dx; c.z += dz; }
-  const t = (a) => { a.x += dx; a.z += dz; };
+function putarTitik(x, z, cx, cz, a) {                   // putar (x,z) mengelilingi (cx,cz), searah rotation.y
+  const c = Math.cos(a), n = Math.sin(a), dx = x - cx, dz = z - cz;
+  return { x: cx + dx * c + dz * n, z: cz - dx * n + dz * c };
+}
+const cariBenda = (id) => RES.benda.find((b) => b.id === id);
+/* titik "tegak" (kerangka benda sebelum diputar, sudah digeser) <-> titik dunia */
+function ke(id, x, z) { const b = cariBenda(id); return b && b.sudut ? putarTitik(x, z, b.cx + b.ox, b.cz + b.oz, b.sudut) : { x, z }; }
+function dari(id, p) { const b = cariBenda(id); return b && b.sudut ? putarTitik(p.x, p.z, b.cx + b.ox, b.cz + b.oz, -b.sudut) : { x: p.x, z: p.z }; }
+function geserBenda(b, ox, oz, sudut = b.sudut) {          // selisih (ox, oz) dari posisi asal dan sudut putar
+  const dx = ox - b.ox, dz = oz - b.oz, da = sudut - b.sudut;
+  if (!dx && !dz && !da) return;
+  const lx = b.cx + b.ox, lz = b.cz + b.oz;
+  b.ox = ox; b.oz = oz; b.sudut = sudut;
+  const ubah = (x, z) => { const q = putarTitik(x, z, lx, lz, da); return { x: q.x + dx, z: q.z + dz }; };
+  const nol = putarTitik(0, 0, b.cx, b.cz, sudut);         // grup asalnya di (0,0), diputar mengelilingi tengah benda
+  b.root.position.x = nol.x + ox; b.root.position.z = nol.z + oz; b.root.rotation.y = sudut;
+  for (const o of b.lepas) { const q = ubah(o.position.x, o.position.z); o.position.x = q.x; o.position.z = q.z; o.rotation.y += da; }
+  for (const c of b.cols) {
+    const q = ubah(c.x, c.z); c.x = q.x; c.z = q.z;
+    if (c.t !== 'c') { const a = Math.atan2(c.sn, c.cs) + da; c.cs = Math.cos(a); c.sn = Math.sin(a); }
+  }
+  const t = (a) => { a.x += dx; a.z += dz; };              // titik acuan disimpan tegak: hanya ikut digeser
   if (b.id === 'meja0') { t(RES.meja[0]); RES.meja[0].kursi.forEach(t); }
   if (b.id === 'penggorengan') { t(RES.dapur.kompor); t(RES.dapur.berdiri); }
   if (b.id === 'meja-tiket') { t(RES.tiket); t(RES.dapur.saji); }
   if (b.id === 'cuci-piring') t(RES.cuci);
   if (b.id === 'dinding-depan') t(RES.pintu);
-  window.dispatchEvent(new CustomEvent('restoran:geser', { detail: { id: b.id, dx, dz } }));
+  window.dispatchEvent(new CustomEvent('restoran:geser', { detail: { id: b.id, ubah, da } }));
 }
 
 function restoranKecil(g) {
@@ -3326,7 +3361,7 @@ window.RestoranMap = {
   colliders: COL,
   vehicles: VEH,                       // kendaraan bergerak: { x, z, tx, tz, speed, hx, hz }
   restoran: {                          // restoran kecil: meja dan kursi, pintu, atap
-    get benda() { return RES.benda; }, geser: geserBenda, lot: LOT,
+    get benda() { return RES.benda; }, geser: geserBenda, ke, dari, sudut: (id) => { const b = cariBenda(id); return b ? b.sudut : 0; }, lot: LOT,
     cx: RES.cx, cz: RES.cz, w: RES.w, d: RES.d,   // ukuran bangunan (batas geser kamera mode build)
     get meja() { return RES.meja; }, pintu: RES.pintu, get perabot() { return RES.perabot; },
     get dapur() { return RES.dapur; },
@@ -3423,6 +3458,7 @@ function mulai() {
   berjalan = true;
   const scene = game.scene;
   const res = MAP.restoran, meja = res.meja, dapur = res.dapur, pintu = res.pintu;
+  const jarakKe = (id, p, x, z) => { const q = res.dari(id, p); return Math.hypot(q.x - x, q.z - z); };   // jarak di kerangka benda (ikut putaran)
   for (let i = 0; i < meja.length; i++) S.meja.push({ status: 'kosong', pelanggan: null, hidangan: null, kotor: [] });
 
   /* ---- bahan visual ---- */
@@ -3663,7 +3699,7 @@ function mulai() {
     for (let i = 0; i < meja.length; i++) {
       const ms = S.meja[i], b = BUKU[i], c = ms.pelanggan;
       b.root.visible = ms.status === 'kosong' || ms.status === 'masuk' || ms.status === 'membaca';
-      b.root.position.set(meja[i].x, 0.778, meja[i].z); b.root.quaternion.copy(qMeja); aturBuku(b, 0);
+      b.root.position.set(meja[i].x, 0.778, meja[i].z); b.root.quaternion.setFromAxisAngle(poros, Math.PI / 2 + res.sudut('meja' + i)); aturBuku(b, 0);
       if (ms.status !== 'membaca') continue;
       const t = c.baca, pindah = mulus((t - 0.3) / 0.5), buka = mulus((t - 0.75) / 0.35) * mulus((c.lamaBaca - t) / 0.3);
       pPegang.set(c.x + Math.cos(c.yaw) * 0.45, 1.1, c.z - Math.sin(c.yaw) * 0.45);
@@ -3690,13 +3726,14 @@ function mulai() {
     kursiMeja.forEach((baris, mi) => baris.forEach((q) => {
       const u = Math.min(1, dt * 5);
       q.d += (q.td - q.d) * u; q.yaw += (q.tyaw - q.yaw) * u;
-      q.k.obj.position.z = meja[mi].z - q.k.hadap * q.d; q.k.obj.rotation.y = q.yaw;
+      const w = res.ke('meja' + mi, q.k.x, meja[mi].z - q.k.hadap * q.d); q.k.obj.position.set(w.x, q.k.obj.position.y, w.z); q.k.obj.rotation.y = q.yaw + res.sudut('meja' + mi);
     }));
   }
   const sisiLuar = (mi, k) => k.x + Math.sign(k.x - meja[mi].x) * 0.38;       // sisi kursi yang lapang untuk lewat
   function buatJalur(mi, ki) {
     const m = meja[mi], k = m.kursi[ki], sisi = Math.random() < 0.5 ? -7 : 7;
     const J = [{ x: sisi, z: -6.5 }, { x: pintu.x, z: -6.5 }, { x: pintu.x, z: pintu.z + 1.2 }, { x: pintu.x, z: pintu.z - 0.9 }];
+    const awalMeja = J.length;
     if (k.hadap < 0) {                              // kursi sisi selatan (dekat pintu)
       J.push({ x: k.x, z: k.z + 0.92 });
     } else {                                        // kursi sisi utara: lewat lorong di samping meja
@@ -3704,6 +3741,7 @@ function mulai() {
       J.push({ x: ax, z: pintu.z - 0.9 }, { x: ax, z: k.z - 1.0 }, { x: k.x, z: k.z - 1.0 });
     }
     J.push({ x: k.x, z: m.z - k.hadap * (kursiMeja[mi][ki].d + 0.4) });   // berdiri di belakang kursi, siap menariknya
+    for (let i = awalMeja; i < J.length; i++) J[i] = res.ke('meja' + mi, J[i].x, J[i].z);
     return J;
   }
   /* ---- balon ucapan pelanggan saat makan ---- */
@@ -3780,7 +3818,7 @@ function mulai() {
     aturKursi(c.mi, c.ki, K_BERANTAKAN, (c.ki % 2 ? 1 : -1) * 0.28); perluLap(c.mi);
     const sx = sisiLuar(c.mi, meja[c.mi].kursi[c.ki]), kz = meja[c.mi].kursi[c.ki], belakang = meja[c.mi].z - kz.hadap * 1.45;
     const awal = buatJalur(c.mi, c.ki).slice(0, -1).reverse(); awal[0] = { x: awal[0].x, z: awal[0].z };
-    c.jalur = [{ x: sx, z: kz.z - kz.hadap * 0.12 }, { x: sx, z: belakang }, ...awal]; c.i = 0;
+    c.jalur = [res.ke('meja' + c.mi, sx, kz.z - kz.hadap * 0.12), res.ke('meja' + c.mi, sx, belakang), ...awal]; c.i = 0;
   }
   /* ---- piring kotor: tetap di meja (S.meja[i].kotor) sampai diambil player, tidak menahan tamu baru ---- */
   let idPiring = 0;
@@ -3892,11 +3930,11 @@ function mulai() {
         if (ikuti(c, dt)) { c.state = 'tarik'; c.tmr = LAMA_TARIK; aturKursi(c.mi, c.ki, K_TARIK); }
       } else if (c.state === 'tarik') {                     // menarik kursi sambil mundur sedikit
         c.tmr -= dt;
-        let dy = Math.atan2(k.hadap > 0 ? -1 : 1, 0) - c.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); c.yaw += dy * Math.min(1, dt * 8);
-        c.z = meja[c.mi].z - k.hadap * (kursiMeja[c.mi][c.ki].d + 0.4);
+        let dy = Math.atan2(k.hadap > 0 ? -1 : 1, 0) + res.sudut('meja' + c.mi) - c.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); c.yaw += dy * Math.min(1, dt * 8);
+        { const w = res.ke('meja' + c.mi, k.x, meja[c.mi].z - k.hadap * (kursiMeja[c.mi][c.ki].d + 0.4)); c.x = w.x; c.z = w.z; }
         if (c.tmr <= 0) {                                   // memutar lewat samping kursi lalu ke depan dudukan
           const sx = sisiLuar(c.mi, k), depan = k.z + k.hadap * 0.12;
-          c.jalur = [{ x: sx, z: c.z }, { x: sx, z: depan }, { x: k.x, z: k.z - k.hadap * 0.12 }]; c.i = 0; c.state = 'samping';
+          const id = 'meja' + c.mi; c.jalur = [res.ke(id, sx, res.dari(id, c).z), res.ke(id, sx, depan), res.ke(id, k.x, k.z - k.hadap * 0.12)]; c.i = 0; c.state = 'samping';
         }
       } else if (c.state === 'samping') {
         jalan = true;
@@ -3904,7 +3942,7 @@ function mulai() {
       } else if (c.state === 'duduk') {
         duduk = true;
         if (m.kotor.length) c.keluhan.add('piringKotor');   // piring kotor di meja yang sedang ia duduki
-        let dy = Math.atan2(-k.hadap, 0) - c.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); c.yaw += dy * Math.min(1, dt * 6);   // menghadap meja
+        let dy = Math.atan2(-k.hadap, 0) + res.sudut('meja' + c.mi) - c.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); c.yaw += dy * Math.min(1, dt * 6);   // menghadap meja
         if (m.status === 'membaca') { c.baca += dt; if (c.baca >= c.lamaBaca) m.status = 'menunggu_pesan'; }   // pilihan sudah ditentukan
         if (m.status === 'makan') {
           c.tmr -= dt;
@@ -3951,16 +3989,16 @@ function mulai() {
   window.RestoranMembawa = () => S.bawa.tiket.length + S.bawa.hidangan.length + S.bawa.kotor > 0;   // pesanan, hidangan, piring kotor
   window.RestoranKertasSibuk = () => ambilKertasAnim !== null || (!!window.RestoranCuci && window.RestoranCuci.sibuk());   // dibaca oleh gerak pemain di luar blok ini
   window.RestoranKertasUpdate = (dt) => { animasiKertas(dt); if (window.RestoranCuci) window.RestoranCuci.gerak(dt); if (window.RestoranRataBawaan) window.RestoranRataBawaan(dt); };   // setelah anim karakter
-  const slotKertas = (j) => new THREE.Vector3(tiketMeja.x - 1.2 + j * 0.8, 1.72, tiketMeja.z - 0.218);   // muka kaca sisi dapur
+  const slotKertas = (j) => { const w = res.ke('meja-tiket', tiketMeja.x - 1.2 + j * 0.8, tiketMeja.z - 0.218); return new THREE.Vector3(w.x, 1.72, w.z); };   // muka kaca sisi dapur
   function buatKertas() {
     const g2 = new THREE.Group();
     const kertas = new THREE.Mesh(KOTAK_KACA, kkKertas); kertas.scale.set(0.3, 0.2, 0.006); g2.add(kertas);
     for (let k = 0; k < 2; k++) { const garis = new THREE.Mesh(KOTAK_KACA, kkGaris); garis.scale.set(0.2, 0.012, 0.004); garis.position.set(0, 0.04 - k * 0.05, 0.004); g2.add(garis); }
-    g2.rotation.y = Math.PI;                                  // tulisan menghadap sisi dapur
+    g2.rotation.order = 'YXZ'; g2.rotation.y = Math.PI + res.sudut('meja-tiket');   // tulisan menghadap sisi dapur
     return g2;
   }
   // kertas hanya bisa diambil dari sisi dapur (sisi kompor) di depan meja tiket
-  const diSisiDapur = () => { const q = game.player; return q.z < tiketMeja.z - 0.3 && q.z > tiketMeja.z - 1.3 && Math.abs(q.x - tiketMeja.x) < 1.8; };
+  const diSisiDapur = () => { const q = res.dari('meja-tiket', game.player); return q.z < tiketMeja.z - 0.3 && q.z > tiketMeja.z - 1.3 && Math.abs(q.x - tiketMeja.x) < 1.8; };
   function susunKaca() { kertasKaca.forEach((k, j) => k.mesh.position.copy(slotKertas(j))); }
   function tempelKertas(i) {
     const mesh = buatKertas(); mesh.userData.milik = 'meja-tiket'; mesh.position.copy(slotKertas(kertasKaca.length)); scene.add(mesh);
@@ -3970,7 +4008,7 @@ function mulai() {
     if (ambilKertasAnim || !kertasKaca.length || !diSisiDapur()) return;
     if (S.bawa.tiket.length >= MAKS_BAWA) { GUI.pesan('Tangan penuh. Masak dulu.'); return; }
     // ambil kertas yang paling dekat dengan pemain
-    let n = 0; kertasKaca.forEach((k, j) => { if (Math.abs(k.mesh.position.x - game.player.x) < Math.abs(kertasKaca[n].mesh.position.x - game.player.x)) n = j; });
+    let n = 0; kertasKaca.forEach((k, j) => { if (k.mesh.position.distanceTo(new THREE.Vector3(game.player.x, k.mesh.position.y, game.player.z)) < kertasKaca[n].mesh.position.distanceTo(new THREE.Vector3(game.player.x, kertasKaca[n].mesh.position.y, game.player.z))) n = j; });
     const k = kertasKaca.splice(n, 1)[0]; S.kaca.splice(n, 1);
     const P = window.RestoranPemainState.P;
     ambilKertasAnim = { k, t: 0, dari: k.mesh.position.clone(), meja: k.meja, awal: { x: P.x, z: P.z },
@@ -3985,15 +4023,16 @@ function mulai() {
     const { P, pemain } = window.RestoranPemainState, KAR = window.RestoranKarakter;
     // berdiri di depan kertas, sedikit digeser supaya kertas tepat di depan bahu kanan
     const m = ease(a.t / MAJU);
-    P.x = a.awal.x + (a.dari.x + 0.17 - a.awal.x) * m; P.z = a.awal.z + (tiketMeja.z - 0.68 - a.awal.z) * m; P.kecepatan = 0;
-    let d = -P.hadap; d = Math.atan2(Math.sin(d), Math.cos(d));       // hadap 0 = menghadap kaca (+z)
+    const sd = res.sudut('meja-tiket'), muka = res.ke('meja-tiket', res.dari('meja-tiket', a.dari).x + 0.17, tiketMeja.z - 0.68);
+    P.x = a.awal.x + (muka.x - a.awal.x) * m; P.z = a.awal.z + (muka.z - a.awal.z) * m; P.kecepatan = 0;
+    let d = sd - P.hadap; d = Math.atan2(Math.sin(d), Math.cos(d));       // hadap 0 = menghadap kaca (+z)
     P.hadap += d * Math.min(1, dt * 12);
     pemain.position.set(P.x, P.y, P.z); pemain.rotation.y = P.hadap;
     // kamera bergeser ke samping kanan pemain supaya tangan dan kertas terlihat
     const K = game.kamera, c = Math.min(1, dt * 6);
-    let dy = -1.9 - K.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
+    let dy = -1.9 + sd - K.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
     K.yaw += dy * c; K.pitch += (0.3 - K.pitch) * c; K.jarak += (2.3 - K.jarak) * c;
-    const baca = new THREE.Vector3(P.x - 0.1, P.y + 1.3, P.z + 0.36);  // di depan dada, sedikit di bawah mata
+    const baca = new THREE.Vector3(P.x - 0.1 * Math.cos(sd) + 0.36 * Math.sin(sd), P.y + 1.3, P.z + 0.1 * Math.sin(sd) + 0.36 * Math.cos(sd));  // di depan dada, sedikit di bawah mata
     const t1 = a.t - MAJU, t2 = t1 - RAIH, t3 = t2 - ANGKAT;
     if (t1 < 0) return;
     if (t2 < 0) {                                                 // tangan terulur ke kaca, kertas masih menempel
@@ -4022,7 +4061,7 @@ function mulai() {
   const LAMA_CUCI = 3;                                       // detik per piring
   const piringPolos = () => { const m = hidanganMesh(true); m.children[1].visible = m.children[2].visible = false; m.visible = false; scene.add(m); return m; };
   const diBak = Array.from({ length: 8 }, (_, i) => { const m = piringPolos(); m.scale.setScalar(0.72); m.position.set(bakCuci.x - 0.39 + (i % 2) * 0.012, 0.76 + i * 0.022, bakCuci.z + 0.02); aturKotor(m, true); return m; });
-  const diRak = Array.from({ length: 4 }, (_, i) => { const m = piringPolos(); m.scale.setScalar(0.72); m.position.set(bakCuci.x + 0.59, 1.09, bakCuci.z - 0.2 + i * 0.09); m.rotation.x = Math.PI / 2 - 0.2; return m; });
+  const diRak = Array.from({ length: 4 }, (_, i) => { const m = piringPolos(); m.scale.setScalar(0.72); m.position.set(bakCuci.x + 0.59, 1.09, bakCuci.z - 0.2 + i * 0.09); m.rotation.order = 'YXZ'; m.rotation.x = Math.PI / 2 - 0.2; return m; });
   [...diBak, ...diRak].forEach((m) => { m.userData.milik = 'cuci-piring'; });
   const piringCuci = piringPolos(); piringCuci.scale.setScalar(0.8);
   const spons = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.045, 0.07), new THREE.MeshLambertMaterial({ color: 0xD9A441 })); spons.visible = false; scene.add(spons);
@@ -4043,7 +4082,7 @@ function mulai() {
     diBak.forEach((m, i) => { m.visible = i < n; });
     diRak.forEach((m, i) => { m.visible = i < bersih; });
   };
-  const diDepanBak = () => Math.hypot(game.player.x - bakCuci.x, game.player.z - (bakCuci.z + 0.8)) <= 1.4;
+  const diDepanBak = () => jarakKe('cuci-piring', game.player, bakCuci.x, bakCuci.z + 0.8) <= 1.4;
   const bisaTaruh = () => !cuciAnim && S.bawa.kotor > 0 && diDepanBak();
   const bisaCuci = () => !cuciAnim && !S.bawa.kotor && S.bak > 0 && diDepanBak();
   function taruhPiring() {
@@ -4062,21 +4101,22 @@ function mulai() {
     a.t += dt; a.waktu += dt;
     const { P, pemain } = window.RestoranPemainState, KAR = window.RestoranKarakter;
     const m = ease(a.waktu / 0.35), x = bakCuci.x - 0.39;
-    P.x = a.awal.x + (x - a.awal.x) * m; P.z = a.awal.z + (bakCuci.z + 0.68 - a.awal.z) * m; P.kecepatan = 0;
-    let d = Math.PI - P.hadap; d = Math.atan2(Math.sin(d), Math.cos(d));     // menghadap bak (-z)
+    const sd = res.sudut('cuci-piring'), muka = res.ke('cuci-piring', x, bakCuci.z + 0.68);
+    P.x = a.awal.x + (muka.x - a.awal.x) * m; P.z = a.awal.z + (muka.z - a.awal.z) * m; P.kecepatan = 0;
+    let d = Math.PI + sd - P.hadap; d = Math.atan2(Math.sin(d), Math.cos(d));     // menghadap bak (-z)
     P.hadap += d * Math.min(1, dt * 12);
     pemain.position.set(P.x, P.y, P.z); pemain.rotation.y = P.hadap;
     const K = game.kamera, c = Math.min(1, dt * 6);                          // kamera dari samping supaya kedua tangan terlihat
-    let dy = 1.62 - K.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
+    let dy = 1.62 + sd - K.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
     K.yaw += dy * c; K.pitch += (0.62 - K.pitch) * c; K.jarak += (2.1 - K.jarak) * c;
     const w = ease(a.waktu / 0.45), putar = a.t * 9;
-    const pusat = new THREE.Vector3(x, 1.04, bakCuci.z + 0.19);
+    const tengahBak = res.ke('cuci-piring', x, bakCuci.z + 0.19), pusat = new THREE.Vector3(tengahBak.x, 1.04, tengahBak.z);
     const sikat = pusat.clone().add(new THREE.Vector3(Math.cos(putar) * 0.08, 0.06, Math.sin(putar) * 0.06));
     KAR.raih(sikat, w);                                                      // tangan kanan menggosok melingkar
-    KAR.raihKiri(pusat.clone().add(new THREE.Vector3(-0.15, -0.01, 0.02)), w);   // tangan kiri memegang tepi piring
+    KAR.raihKiri(pusat.clone().add(new THREE.Vector3(-0.15, -0.01, 0.02).applyAxisAngle(new THREE.Vector3(0, 1, 0), sd)), w);   // tangan kiri memegang tepi piring
     KAR.tunduk(0.35 * w);
     piringCuci.visible = spons.visible = w > 0.6;
-    piringCuci.position.copy(pusat); piringCuci.rotation.set(0.35, 0, 0);
+    piringCuci.position.copy(pusat); piringCuci.rotation.set(0.35, sd, 0, 'YXZ');
     const maju = (a.t % LAMA_CUCI) / LAMA_CUCI;                              // noda memudar selama digosok
     aturKotor(piringCuci, maju < 0.85); piringCuci.children[4].scale.setScalar(Math.max(0.05, 1 - maju));
     KAR.pegangan.getWorldPosition(spons.position); spons.position.y -= 0.03; spons.rotation.y = putar;
@@ -4122,7 +4162,7 @@ function mulai() {
     if (Math.hypot(game.player.x - meja[i].x, game.player.z - meja[i].z) > 2.6) { GUI.pesan('Dekati meja ' + (i + 1) + ' dulu.'); return; }
     const c = ms.pelanggan, k = meja[i].kursi[c.ki];
     S.bawa.hidangan.splice(S.bawa.hidangan.indexOf(i), 1); ms.status = 'makan'; c.tmr = MENU.waktuMakan;
-    ms.hidangan = hidanganMesh(true); ms.hidangan.userData.milik = 'meja' + i; ms.hidangan.position.set(k.x + 0.3 * ms.kotor.filter((d) => d.ki === c.ki).length, 0.815, meja[i].z - k.hadap * 0.33); scene.add(ms.hidangan);   // piring ikut dengan hidangan
+    ms.hidangan = hidanganMesh(true); ms.hidangan.userData.milik = 'meja' + i; { const w = res.ke('meja' + i, k.x + 0.3 * ms.kotor.filter((d) => d.ki === c.ki).length, meja[i].z - k.hadap * 0.33); ms.hidangan.position.set(w.x, 0.815, w.z); ms.hidangan.rotation.y = res.sudut('meja' + i); } scene.add(ms.hidangan);   // piring ikut dengan hidangan
     const sisa = S.bawa.hidangan.length;
     GUI.pesan(sisa ? 'Selamat menikmati. Masih membawa ' + sisa + ' hidangan.' : 'Selamat menikmati.');
     tampilkanBawaan();
@@ -4160,7 +4200,7 @@ function mulai() {
     return p;
   }
   const PI_K = Math.PI;
-  const posKoki = () => ({ x: dapur.kompor.x - 0.5, z: (dapur.kompor.z + dapur.berdiri.z) / 2 });
+  const posKoki = () => res.ke('penggorengan', dapur.kompor.x - 0.5, (dapur.kompor.z + dapur.berdiri.z) / 2);
   function jalanKoki(dt) {                          // true bila sudah sampai di ujung jalur
     const t = koki.jalur[0];
     if (!t) return true;
@@ -4184,7 +4224,7 @@ function mulai() {
     const jalan = koki.state === 'datang' || koki.state === 'masuk';
     if (jalan && jalanKoki(dt)) {
       if (koki.state === 'datang') { koki.state = 'tanya'; koki.yaw = PI_K / 2; GUI.pesan('Koki sudah di depan restoran.'); }
-      else { koki.state = 'kerja'; koki.yaw = Math.atan2(-(dapur.kompor.z - koki.z), 0); tombolKoki.textContent = 'Koki sudah bekerja'; }
+      else { koki.state = 'kerja'; koki.yaw = Math.atan2(-(dapur.kompor.z - res.dari('penggorengan', koki).z), 0) + res.sudut('penggorengan'); tombolKoki.textContent = 'Koki sudah bekerja'; }
     }
     koki.lamaBalon = Math.max(0, koki.lamaBalon - dt);
     koki.balon.visible = koki.state === 'tanya' || koki.lamaBalon > 0;
@@ -4193,7 +4233,7 @@ function mulai() {
     waktuKoki += dt;
     koki.pose(dt, { jalan: koki.state === 'datang' || koki.state === 'masuk', kecepatan: KEC, lantai: 0.08, tarik: sibuk ? 0.7 + Math.sin(waktuKoki * 9) * 0.15 : 0 });   // mengaduk saat memasak
     koki.root.position.x = koki.x; koki.root.position.z = koki.z; koki.root.rotation.y = koki.yaw;
-    if (koki.state === 'kerja' && S.bawa.tiket.length && tungkuBebas() > 0 && Math.hypot(game.player.x - dapur.kompor.x, game.player.z - dapur.berdiri.z) < 4.5) {
+    if (koki.state === 'kerja' && S.bawa.tiket.length && tungkuBebas() > 0 && jarakKe('penggorengan', game.player, dapur.kompor.x, dapur.berdiri.z) < 4.5) {
       masakTiket(); GUI.pesan('Koki menerima pesanan.');
     }
   }
@@ -4218,13 +4258,13 @@ function mulai() {
   }
   function mulaiMasak() {                           // dipanggil dari float card di atas kompor atau tombol tengah bawah
     if (!bisaMulai()) return;
-    if (Math.hypot(game.player.x - dapur.kompor.x, game.player.z - dapur.berdiri.z) > 2.8) { GUI.pesan('Dekati kompor dulu.'); return; }
+    if (jarakKe('penggorengan', game.player, dapur.kompor.x, dapur.berdiri.z) > 2.8) { GUI.pesan('Dekati kompor dulu.'); return; }
     const n = masakTiket();
     GUI.pesan(n > 1 ? 'Memasak ' + n + ' pesanan...' : 'Memasak ' + MENU.nama + '...');
   }
   function ambilHidangan() {                        // dipanggil dari float card di atas meja saji atau tombol tengah bawah
     if (!bisaAmbil()) return;
-    if (Math.hypot(game.player.x - dapur.saji.x, game.player.z - dapur.saji.z) > 3.0) { GUI.pesan('Dekati meja saji dulu.'); return; }
+    if (jarakKe('meja-tiket', game.player, dapur.saji.x, dapur.saji.z) > 3.0) { GUI.pesan('Dekati meja saji dulu.'); return; }
     const n = Math.min(sudahSiap().length, kapasitasPiring() - S.bawa.hidangan.length), ambil = sudahSiap().slice(0, n);
     for (const j of ambil) { S.bawa.hidangan.push(j.meja); jobs().splice(jobs().indexOf(j), 1); }
     GUI.pesan('Antar hidangan ke meja ' + daftarNama(ambil.map((j) => j.meja)) + '.');
@@ -4276,11 +4316,12 @@ function mulai() {
   /* ---- barang dipindah di mode build: titik aksi, benda di atasnya, dan koki ikut ---- */
   const AKSI_MILIK = { 'meja-tiket': ['kertas', 'hidangan'], penggorengan: ['masak'], 'cuci-piring': ['taruh-piring', 'cuci-piring'], 'dinding-depan': ['koki-sambut'] };
   meja.forEach((m, i) => { AKSI_MILIK['meja' + i] = ['rasa' + i, 'lap' + i, 'pesan' + i, 'antar' + i]; });
+  const SUMBU_Y = new THREE.Vector3(0, 1, 0);
   addEventListener('restoran:geser', (e) => {
-    const { id, dx, dz } = e.detail;
-    INT.geser((t) => (AKSI_MILIK[id] || []).includes(t.id) || (id === 'meja0' && /^piring/.test(t.id)), dx, dz);
-    for (const o of scene.children) if (o.userData.milik === id) { o.position.x += dx; o.position.z += dz; }
-    if (id === 'penggorengan' && koki && koki.state === 'kerja') { koki.x += dx; koki.z += dz; }
+    const { id, ubah, da } = e.detail;
+    INT.ubah((t) => (AKSI_MILIK[id] || []).includes(t.id) || (id === 'meja0' && /^piring/.test(t.id)), ubah);
+    for (const o of scene.children) if (o.userData.milik === id) { const q = ubah(o.position.x, o.position.z); o.position.x = q.x; o.position.z = q.z; if (da) o.rotateOnWorldAxis(SUMBU_Y, da); }
+    if (id === 'penggorengan' && koki && koki.state === 'kerja') { const q = ubah(koki.x, koki.z); koki.x = q.x; koki.z = q.z; koki.yaw += da; }
   });
   window.RestoranBolehGeser = (id) => {                     // null = boleh; selain itu alasan ditolak
     const i = id === 'meja0' ? 0 : -1;
@@ -4326,7 +4367,7 @@ function mulai() {
     // kartu di atas alat dapur: ajakan memasak (kompor), hitung mundur memasak, dan ajakan mengambil hidangan (meja saji)
     {
       const memasak = sedangMasak(), pm = game.player;
-      const dekatKompor = Math.hypot(pm.x - dapur.kompor.x, pm.z - dapur.berdiri.z) <= 2.8, dekatSaji = Math.hypot(pm.x - dapur.saji.x, pm.z - dapur.saji.z) <= 3.0;
+      const dekatKompor = jarakKe('penggorengan', pm, dapur.kompor.x, dapur.berdiri.z) <= 2.8, dekatSaji = jarakKe('meja-tiket', pm, dapur.saji.x, dapur.saji.z) <= 3.0;
       const nMasak = Math.min(S.bawa.tiket.length, tungkuBebas()), nAmbil = Math.min(sudahSiap().length, kapasitasPiring() - S.bawa.hidangan.length);
       if (bisaMulai()) kartuKompor.perbarui(nMasak > 1 ? 'Masak ' + nMasak + ' pesanan' : 'Masak pesanan', '#D9A441', 'tiket', true, dekatKompor, waktu);
       else if (memasak.length) kartuKompor.perbarui('Memasak... ' + Math.ceil(Math.min(...memasak.map((j) => j.sisa))) + ' dtk', '#5FB3A8', 'jam', false, dekatKompor, waktu);
@@ -4345,7 +4386,7 @@ function mulai() {
         u.m.visible = memasak;
         if (!memasak) continue;
         u.fase = (u.fase + dt * 0.5) % 1;
-        u.m.position.set(dapur.kompor.x + dx + Math.sin(u.fase * 9 + u.m.id) * 0.04, dapur.kompor.y + tinggi + u.fase * 0.8, dapur.kompor.z + dz);
+        const w = res.ke('penggorengan', dapur.kompor.x + dx + Math.sin(u.fase * 9 + u.m.id) * 0.04, dapur.kompor.z + dz); u.m.position.set(w.x, dapur.kompor.y + tinggi + u.fase * 0.8, w.z);
         u.m.material.opacity = 0.4 * (1 - u.fase);
         u.m.scale.setScalar(0.7 + u.fase * 0.9);
       }
@@ -4477,7 +4518,45 @@ function tembus(aktif) {                                   // tembok / tiang yan
     if (raySamping.intersectObject(b.root, true).length) { b.root.visible = false; tersembunyi.push(b.root); }
   }
 }
-function pilih(b) { terpilih = b; gambarPenanda(); perbaruiTombol3d(); }
+/* ---- putar barang terpilih: halus (tahan panah) atau terkunci (tiap tekan 90 derajat searah jarum jam) ---- */
+const panelPutar = document.getElementById('build-kanan'), panelArah = document.getElementById('putar-arah');
+const KEC_PUTAR = 1.3;                                     // radian per detik saat panah ditahan
+let arahPutar = 0;
+function bisaPutar() {
+  if (!terpilih || !BUILD.aktif) return false;
+  const alasan = window.RestoranBolehGeser && window.RestoranBolehGeser(terpilih.id);
+  if (alasan) GUI.pesan(alasan);
+  return !alasan;
+}
+function putarBenda(sudut) {
+  MAP.restoran.geser(terpilih, terpilih.ox, terpilih.oz, Math.atan2(Math.sin(sudut), Math.cos(sudut)));
+  gambarPenanda();
+}
+function berhentiPutar() {
+  if (!arahPutar) return;
+  arahPutar = 0; for (const t of panelArah.children) t.classList.remove('tahan');
+  simpanTata();
+}
+function putarJalan(dt) { if (arahPutar && terpilih) putarBenda(terpilih.sudut + arahPutar * KEC_PUTAR * dt); }
+for (const [id, arah] of [['putar-kiri', 1], ['putar-kanan', -1]]) {
+  const t = document.getElementById(id);
+  t.addEventListener('pointerdown', (e) => {
+    if (!bisaPutar()) return;
+    t.setPointerCapture(e.pointerId); t.classList.add('tahan'); arahPutar = arah; putarBenda(terpilih.sudut + arah * 0.035);
+  });
+  for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) t.addEventListener(n, berhentiPutar);
+  t.addEventListener('contextmenu', (e) => e.preventDefault());
+}
+document.getElementById('putar-kunci').addEventListener('click', () => {
+  if (!bisaPutar()) return;
+  const S90 = Math.PI / 2;
+  putarBenda(Math.round(terpilih.sudut / S90) * S90 - S90);
+  simpanTata();
+});
+function pilih(b) {
+  berhentiPutar(); terpilih = b; gambarPenanda(); perbaruiTombol3d();
+  panelPutar.classList.toggle('hidden', !b);
+}
 function mulaiSeret(qx, qy) {
   sinar(qx, qy);
   let terdekat = null;
@@ -4510,14 +4589,17 @@ function gerakSeret(qx, qy) {
 function akhiriSeret() {
   if (!seret) return;
   seret.b.root.position.y = 0; seret = null; gambarPenanda();
+  simpanTata();
+}
+function simpanTata() {
   const tata = {};
-  for (const b of MAP.restoran.benda) if (b.ox || b.oz) tata[b.id] = [+b.ox.toFixed(3), +b.oz.toFixed(3)];
+  for (const b of MAP.restoran.benda) if (b.ox || b.oz || b.sudut) tata[b.id] = [+b.ox.toFixed(3), +b.oz.toFixed(3), +b.sudut.toFixed(4)];
   try { localStorage.setItem(KUNCI_TATA, JSON.stringify(tata)); } catch (e) { /* penyimpanan tidak tersedia */ }
 }
 function muatTata() {
   try {
     const tata = JSON.parse(localStorage.getItem(KUNCI_TATA) || '{}');
-    for (const b of MAP.restoran.benda) { const t = tata[b.id]; if (t && isFinite(t[0]) && isFinite(t[1])) MAP.restoran.geser(b, t[0], t[1]); }
+    for (const b of MAP.restoran.benda) { const t = tata[b.id]; if (t && isFinite(t[0]) && isFinite(t[1])) MAP.restoran.geser(b, t[0], t[1], isFinite(t[2]) ? t[2] : 0); }
   } catch (e) { /* data rusak atau penyimpanan tidak tersedia: pakai tata letak asal */ }
 }
 addEventListener('restoran:sistem-siap', muatTata);
@@ -4634,7 +4716,7 @@ window.RestoranInteraksi = {
   daftar(t) { titikAksi.set(t.id, Object.assign({ radius: 1.8 }, t)); },
   hapus(id) { titikAksi.delete(id); },
   daftarSentuh(t) { titikSentuh.set(t.id, t); },
-  geser(cocok, dx, dz) { for (const t of titikAksi.values()) if (cocok(t)) { t.x += dx; t.z += dz; } },
+  ubah(cocok, f) { for (const t of titikAksi.values()) if (cocok(t)) { const q = f(t.x, t.z); t.x = q.x; t.z = q.z; } },
   hapusSentuh(id) { titikSentuh.delete(id); },
   get aktif() { return aksiAktif; },
 };
@@ -4713,13 +4795,15 @@ let tugas = null;
 window.RestoranAmbilSibuk = () => tugas !== null;
 window.RestoranAmbil = ({ meja: m, piring, selesai }) => {
   if (tugas || !P.tanah) return;
-  const pp = piring.position, sisi = Math.sign(pp.x - m.x) || 1, dx = P.x - m.x, s = Math.sign(P.z - m.z) || 1;
+  const idMeja = 'meja' + MAP.restoran.meja.indexOf(m), Q = MAP.restoran.dari(idMeja, P), pp = MAP.restoran.dari(idMeja, piring.position);
+  const sisi = Math.sign(pp.x - m.x) || 1, dx = Q.x - m.x, s = Math.sign(Q.z - m.z) || 1;
   const rute = [];
-  if (Math.hypot(P.x - pp.x, P.z - pp.z) > 0.95) {
+  if (Math.hypot(Q.x - pp.x, Q.z - pp.z) > 0.95) {
     if (Math.abs(dx) < 1.15) rute.push([m.x + sisi * 1.3, m.z + s * 1.45]);
     else if (Math.sign(dx) !== sisi) rute.push([m.x - sisi * 1.3, m.z + s * 1.45], [m.x + sisi * 1.3, m.z + s * 1.45]);
     rute.push([m.x + sisi * 1.21, pp.z]);
   }
+  rute.forEach((r, i) => { const w = MAP.restoran.ke(idMeja, r[0], r[1]); rute[i] = [w.x, w.z]; });
   tugas = { piring, selesai, rute, t: 0, u: 0, awal: null };
 };
 /* ---- lap meja: jalan ke ujung meja, gosok melingkar dengan lap, bisa dibatalkan dengan X ---- */
@@ -4734,25 +4818,27 @@ function akhiriLap() { lap.visible = false; document.getElementById('batal-btn')
 window.RestoranBatalLap = () => { if (tugas && tugas.lap) { tugas = null; akhiriLap(); } };
 window.RestoranLap = ({ meja: m, maju, selesai }) => {
   if (tugas || !P.tanah) return;
-  const sisi = Math.sign(P.x - m.x) || 1, s = Math.sign(P.z - m.z) || 1, x = m.x + sisi * 1.04, rute = [];
-  if (Math.hypot(P.x - x, P.z - m.z) > 0.2) {
-    if (Math.abs(P.x - m.x) < 1.15) rute.push([m.x + sisi * 1.3, m.z + s * 1.45]);
+  const idMeja = 'meja' + MAP.restoran.meja.indexOf(m), Q = MAP.restoran.dari(idMeja, P);
+  const sisi = Math.sign(Q.x - m.x) || 1, s = Math.sign(Q.z - m.z) || 1, x = m.x + sisi * 1.04, rute = [];
+  if (Math.hypot(Q.x - x, Q.z - m.z) > 0.2) {
+    if (Math.abs(Q.x - m.x) < 1.15) rute.push([m.x + sisi * 1.3, m.z + s * 1.45]);
     rute.push([x, m.z]);
   }
+  rute.forEach((r, i) => { const w = MAP.restoran.ke(idMeja, r[0], r[1]); rute[i] = [w.x, w.z]; });
   tugas = { lap: { m, sisi, maju }, selesai, rute, t: 0, u: 0 };
 };
 function animasiLap(dt) {
   const { m, sisi, maju } = tugas.lap;
-  const hadap = Math.atan2(-sisi, 0);
+  const idMeja = 'meja' + MAP.restoran.meja.indexOf(m), sd = MAP.restoran.sudut(idMeja), hadap = Math.atan2(-sisi, 0) + sd;
   let d = hadap - P.hadap; d = Math.atan2(Math.sin(d), Math.cos(d));
   P.hadap += d * Math.min(1, dt * 10); pemain.rotation.y = P.hadap;
   document.getElementById('batal-btn').classList.remove('hidden');
   tugas.u += dt;
   const putar = tugas.u * 7, w = Math.min(1, tugas.u / 0.4);
-  const titik = new THREE.Vector3(m.x + sisi * 0.64 + Math.cos(putar) * 0.1, 0.818, m.z + Math.sin(putar) * 0.18);
+  const w2 = MAP.restoran.ke(idMeja, m.x + sisi * 0.64 + Math.cos(putar) * 0.1, m.z + Math.sin(putar) * 0.18), titik = new THREE.Vector3(w2.x, 0.818, w2.z);
   KAR.raih(titik.clone().setY(0.91), w);
   KAR.tunduk(0.12 * w);
-  lap.visible = w > 0.6; lap.position.copy(titik); lap.rotation.y = Math.sin(putar) * 0.4;
+  lap.visible = w > 0.6; lap.position.copy(titik); lap.rotation.y = sd + Math.sin(putar) * 0.4;
   maju(Math.min(1, tugas.u / LAMA_LAP));
   if (tugas.u >= LAMA_LAP) { const t = tugas; tugas = null; akhiriLap(); t.selesai(); }
 }
@@ -4832,6 +4918,7 @@ function langkah(dt) {
 }
 
 function kamera(dt) {
+  putarJalan(dt);
   kameraIkut(dt);
   // transisi cepat antara third person dan tampak atas (mode build): posisi dan arah pandang dicampur bersama
   BUILD.t = Math.max(0, Math.min(1, BUILD.t + (BUILD.aktif ? dt : -dt) / BUILD.lama));
