@@ -287,6 +287,9 @@ Perintah Alwi: daftar menu di tombol Menu; yang belum di-unlock tampil abu-abu (
 ## Makanan realistis dan reaksi saat makan (1 Jan 2027)
 - Perintah user: makanan dibuat realistis, dan NPC punya interaksi saat makan.
 
+## Pekerja koki (2 Jan 2027)
+- Perintah user: tambahkan pekerja di bagian koki.
+
 ## Status fitur (bahan wiki, per 30 Des 2026)
 Bagian ini adalah gambaran terbaru. Bila bertentangan dengan catatan lama di atas, yang di bawah ini yang berlaku. Diperbarui setiap ada fitur baru atau perubahan.
 
