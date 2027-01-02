@@ -290,6 +290,9 @@ Perintah Alwi: daftar menu di tombol Menu; yang belum di-unlock tampil abu-abu (
 ## Pekerja koki (2 Jan 2027)
 - Perintah user: tambahkan pekerja di bagian koki.
 
+## Kedatangan pekerja (2 Jan 2027)
+- Perintah user: pekerja yang dipanggil tidak muncul tiba-tiba, tetapi datang lewat depan restoran dan menanyakan apakah ini tempatnya.
+
 ## Status fitur (bahan wiki, per 30 Des 2026)
 Bagian ini adalah gambaran terbaru. Bila bertentangan dengan catatan lama di atas, yang di bawah ini yang berlaku. Diperbarui setiap ada fitur baru atau perubahan.
 
