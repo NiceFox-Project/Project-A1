@@ -4021,24 +4021,56 @@ function mulai() {
   let koki = null, waktuKoki = 0;
   const tombolKoki = document.getElementById('rekrut-koki');
   function buatKoki() {
-    const p = MAP.buatPelanggan(0), z = (dapur.kompor.z + dapur.berdiri.z) / 2;
+    const p = MAP.buatPelanggan(0);
     const tinggi = new THREE.Box3().setFromObject(p.root).max.y - p.root.position.y;
     const putih = new THREE.MeshLambertMaterial({ color: 0xF4F1EA });
     const pasang = (geo, x, y, zz) => { const o = new THREE.Mesh(geo, putih); o.position.set(x, y, zz); p.root.add(o); };
     pasang(new THREE.CylinderGeometry(0.15, 0.15, 0.12, 16), 0, tinggi + 0.02, 0);     // topi koki
     pasang(new THREE.SphereGeometry(0.19, 16, 10), 0, tinggi + 0.17, 0);
     pasang(new THREE.BoxGeometry(0.03, 0.55, 0.34), 0.16, tinggi * 0.48, 0);           // celemek
-    p.root.position.set(dapur.kompor.x - 0.5, 0, z);
-    p.root.rotation.y = Math.atan2(-(dapur.kompor.z - z), 0);
     scene.add(p.root);
+    // datang lewat trotoar, berhenti di depan pintu untuk bertanya
+    const balon = new THREE.Sprite(new THREE.SpriteMaterial({ map: teksBalon('Permisi, ini tempatnya?'), transparent: true, depthWrite: false }));
+    balon.scale.set(1.6, 0.4, 1); balon.visible = false; scene.add(balon);
+    p.state = 'datang'; p.balon = balon; p.x = 14; p.z = -6.5; p.yaw = PI_K; p.lamaBalon = 0;
+    p.jalur = [{ x: pintu.x, z: -6.5 }, { x: pintu.x, z: pintu.z + 1.2 }];
     return p;
   }
+  const PI_K = Math.PI;
+  const posKoki = () => ({ x: dapur.kompor.x - 0.5, z: (dapur.kompor.z + dapur.berdiri.z) / 2 });
+  function jalanKoki(dt) {                          // true bila sudah sampai di ujung jalur
+    const t = koki.jalur[0];
+    if (!t) return true;
+    const dx = t.x - koki.x, dz = t.z - koki.z, d = Math.hypot(dx, dz), langkah = KEC * dt;
+    if (d <= langkah) { koki.x = t.x; koki.z = t.z; koki.jalur.shift(); return !koki.jalur.length; }
+    koki.x += dx / d * langkah; koki.z += dz / d * langkah;
+    let dy = Math.atan2(-dz, dx) - koki.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
+    koki.yaw += dy * Math.min(1, dt * 8);
+    return false;
+  }
+  INT.daftar({ id: 'koki-sambut', x: pintu.x, z: pintu.z + 1.2, radius: 2.8, label: 'Ya, di sini',
+    aktif: () => !!koki && koki.state === 'tanya',
+    aksi: () => {
+      koki.state = 'masuk';
+      koki.balon.material.map = teksBalon('Baik, saya ke dapur.'); koki.lamaBalon = 2.5;
+      const dapurZ = posKoki().z;
+      koki.jalur = [{ x: pintu.x, z: pintu.z - 0.9 }, { x: -0.6, z: -17 }, { x: -0.6, z: dapurZ }, posKoki()];
+    } });
   function perbaruiKoki(dt) {
     if (!koki) return;
-    const sibuk = sedangMasak().length > 0;
+    const jalan = koki.state === 'datang' || koki.state === 'masuk';
+    if (jalan && jalanKoki(dt)) {
+      if (koki.state === 'datang') { koki.state = 'tanya'; koki.yaw = PI_K / 2; GUI.pesan('Koki sudah di depan restoran.'); }
+      else { koki.state = 'kerja'; koki.yaw = Math.atan2(-(dapur.kompor.z - koki.z), 0); tombolKoki.textContent = 'Koki sudah bekerja'; }
+    }
+    koki.lamaBalon = Math.max(0, koki.lamaBalon - dt);
+    koki.balon.visible = koki.state === 'tanya' || koki.lamaBalon > 0;
+    koki.balon.position.set(koki.x, 2.3, koki.z);
+    const sibuk = koki.state === 'kerja' && sedangMasak().length > 0;
     waktuKoki += dt;
-    koki.pose(dt, { lantai: 0.08, tarik: sibuk ? 0.7 + Math.sin(waktuKoki * 9) * 0.15 : 0 });   // mengaduk saat memasak
-    if (S.bawa.tiket.length && tungkuBebas() > 0 && Math.hypot(game.player.x - dapur.kompor.x, game.player.z - dapur.berdiri.z) < 4.5) {
+    koki.pose(dt, { jalan: koki.state === 'datang' || koki.state === 'masuk', kecepatan: KEC, lantai: 0.08, tarik: sibuk ? 0.7 + Math.sin(waktuKoki * 9) * 0.15 : 0 });   // mengaduk saat memasak
+    koki.root.position.x = koki.x; koki.root.position.z = koki.z; koki.root.rotation.y = koki.yaw;
+    if (koki.state === 'kerja' && S.bawa.tiket.length && tungkuBebas() > 0 && Math.hypot(game.player.x - dapur.kompor.x, game.player.z - dapur.berdiri.z) < 4.5) {
       masakTiket(); GUI.pesan('Koki menerima pesanan.');
     }
   }
@@ -4047,7 +4079,8 @@ function mulai() {
     if (S.kas < HARGA_KOKI) { GUI.pesan('Uang belum cukup untuk merekrut koki.'); return; }
     S.kas -= HARGA_KOKI; GUI.hud.set({ kas: S.kas });
     window.dispatchEvent(new CustomEvent('restoran:kas', { detail: { kas: S.kas, tambah: -HARGA_KOKI } }));
-    koki = buatKoki(); tombolKoki.textContent = 'Koki sudah bekerja'; tombolKoki.disabled = true;
+    koki = buatKoki(); tombolKoki.textContent = 'Koki dalam perjalanan'; tombolKoki.disabled = true;
+    GUI.pesan('Koki sedang datang. Temui di depan restoran.');
   });
   function masakTiket() {
     const n = Math.min(S.bawa.tiket.length, tungkuBebas());
