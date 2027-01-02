@@ -578,6 +578,12 @@
           <small>Bawa sampai 3 piring sekaligus</small>
           <button type="button" id="beli-nampan"></button>
         </div>
+        <div class="upgrade-kartu">
+          <svg viewBox="0 0 48 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 13h28c-1 9-7 13-14 13S7 22 6 13z" /><path d="M34 14l11-5" /><path d="M15 8c0-2 2-3 2-5M24 8c0-2 2-3 2-5" /></svg>
+          <b>Wajan</b>
+          <small>Masakan lebih cepat matang</small>
+          <button type="button" id="beli-wajan"></button>
+        </div>
       </div>
     </div>
     <div id="upgrade-bisnis" class="upgrade-isi" role="tabpanel" hidden></div>
@@ -1149,7 +1155,12 @@ aturLayar();
     var punya = !!s && s.nampan, harga = s ? s.hargaNampan : 45000;
     beliNampan.textContent = punya ? "Sudah dibeli" : "Beli Rp" + harga.toLocaleString("id-ID");
     beliNampan.disabled = punya || !s;
+    var punyaWajan = !!s && s.wajan;
+    beliWajan.textContent = punyaWajan ? "Sudah dibeli" : "Beli Rp" + (s ? s.hargaWajan : 50000).toLocaleString("id-ID");
+    beliWajan.disabled = punyaWajan || !s || s.kas < s.hargaWajan;
   }
+  var beliWajan = document.getElementById("beli-wajan");
+  beliWajan.addEventListener("click", function () { if (window.RestoranSistem && window.RestoranSistem.beliWajan()) isiUpgrade(); });
   beliNampan.addEventListener("click", function () { if (window.RestoranSistem && window.RestoranSistem.beliNampan()) isiUpgrade(); });
   window.addEventListener("restoran:kas", isiUpgrade);
   window.addEventListener("restoran:halaman", function (e) { if (e.detail.nama === "upgrade") isiUpgrade(); });
@@ -3070,7 +3081,7 @@ function restoranKecil(g) {
 /* ---- toko upgrade (distrik timur): bisa dimasuki, barang di meja pajang bisa dilihat ---- */
 const BARANG_TOKO = [
   { id: 'nampan', nama: 'Nampan', teks: 'Bawa sampai 3 piring sekaligus.', x: 69, z: -25 },
-  { id: 'wajan', nama: 'Wajan', teks: 'Wajan datar untuk menumis. Barang pajangan, belum dijual.', x: 73.5, z: -25 },
+  { id: 'wajan', nama: 'Wajan', teks: 'Wajan bagus: masakan matang lebih cepat (3 detik).', x: 73.5, z: -25 },
   { id: 'panci', nama: 'Panci', teks: 'Panci besar untuk kuah. Barang pajangan, belum dijual.', x: 78.5, z: -25 },
   { id: 'pisau', nama: 'Pisau dapur', teks: 'Pisau untuk memotong bahan. Barang pajangan, belum dijual.', x: 83, z: -25 },
 ];
@@ -3301,6 +3312,8 @@ const JEDA_PERTAMA = 1;            // detik sebelum pelanggan pertama
 const JEDA_DATANG = [7, 13];       // jeda antar pelanggan (detik), acak di antara dua nilai
 const MAKS_BAWA = 4;               // tiket dan hidangan yang bisa dibawa sekaligus (masing-masing)
 const HARGA_KOKI = 100000;         // rekrut koki pertama (dipotong dari kas)
+const HARGA_WAJAN = 50000;          // upgrade wajan: memasak lebih cepat (dipotong dari kas)
+const WAKTU_MASAK_WAJAN = 3;        // detik (tanpa upgrade: MENU.waktuMasak = 5)
 const HARGA_NAMPAN = 45000;        // upgrade: membawa sampai 3 piring (tanpa nampan hanya 1)
 const kapasitasPiring = () => (S.nampan ? 3 : 1);
 const TUNGKU = [[-0.45, 0, 0.15], [0.45, 0, 0.15]];   // [dx, dz, tinggi asap] terhadap kompor
@@ -3311,6 +3324,7 @@ const rp = (n) => 'Rp' + n.toLocaleString('id-ID');
 const S = {
   kas: 999999999999,               // SEMENTARA: uang tak terbatas, belum ada ekonomi. Pembelian tidak mengurangi uang.
   nampan: false,                   // sudah membeli nampan
+  wajan: false,                    // sudah membeli upgrade wajan
   bawa: { tiket: [], hidangan: [], kotor: 0 },   // kotor: jumlah piring kotor di tangan   // nomor meja
   bak: 0,                          // piring kotor yang menunggu dicuci di bak
   kaca: [],                        // nomor meja yang kertasnya menempel di kaca meja tiket
@@ -3324,6 +3338,15 @@ window.RestoranSistem = {
   get kas() { return S.kas; },
   get nampan() { return S.nampan; },
   hargaNampan: HARGA_NAMPAN,
+  get wajan() { return S.wajan; },
+  hargaWajan: HARGA_WAJAN,
+  beliWajan() {
+    if (S.wajan || S.kas < HARGA_WAJAN) return false;
+    S.kas -= HARGA_WAJAN; S.wajan = true;
+    window.RestoranGUI.hud.set({ kas: S.kas });
+    window.dispatchEvent(new CustomEvent('restoran:kas', { detail: { kas: S.kas, tambah: -HARGA_WAJAN } }));
+    return true;
+  },
   beliNampan() {
     if (S.nampan) return false;
     S.nampan = true;                                         // tidak mengurangi uang (sementara)
@@ -3522,6 +3545,21 @@ function mulai() {
     const gagang = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.025, 0.42), MK.sendok); gagang.position.set(0, 0.14, 0.24); gagang.rotation.x = -0.45; sudip.add(gagang);
     const bilah = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.018, 0.1), MK.sendok); bilah.position.set(0, 0.05, 0.02); sudip.add(bilah);
     return { grup, butir, sudip, t: 0 };
+  });
+  /* ---- wajan hasil upgrade: menutupi wajan lama; tembaga, bibir kuningan, paku keling, gagang kayu, dua telinga ---- */
+  const tembaga = new THREE.MeshPhongMaterial({ color: 0xC4713F, shininess: 90, specular: 0xFFD9B8, side: THREE.DoubleSide });
+  const kuningan = new THREE.MeshPhongMaterial({ color: 0xD9A441, shininess: 110, specular: 0xFFF1C4 });
+  const kayuGagang = bahan(0x7A4A28);
+  const wajanBaru = TUNGKU.map(([dx]) => {
+    const grup = new THREE.Group(); grup.position.set(dapur.kompor.x + dx, 0, dapur.kompor.z); grup.visible = false; scene.add(grup);
+    const pasang = (geo, mat, x, y, z) => { const o = new THREE.Mesh(geo, mat); o.position.set(x, y, z); grup.add(o); return o; };
+    for (const r of [0.383, 0.399]) pasang(new THREE.SphereGeometry(r, 24, 12, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), tembaga, 0, 1.35, 0);   // lapis dalam dan luar
+    pasang(new THREE.TorusGeometry(0.392, 0.016, 8, 40), kuningan, 0, 1.352, 0).rotation.x = Math.PI / 2;
+    for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; pasang(new THREE.SphereGeometry(0.012, 8, 6), kuningan, Math.cos(a) * 0.39, 1.31, Math.sin(a) * 0.39); }
+    pasang(new THREE.BoxGeometry(0.085, 0.065, 0.28), kayuGagang, 0, 1.14, 0.46);
+    for (const z of [0.34, 0.59]) pasang(new THREE.BoxGeometry(0.095, 0.075, 0.035), kuningan, 0, 1.14, z);
+    for (const sx of [-1, 1]) pasang(new THREE.TorusGeometry(0.055, 0.012, 6, 16, Math.PI), kuningan, sx * 0.39, 1.352, 0).rotation.set(-Math.PI / 2, 0, -sx * Math.PI / 2);
+    return grup;
   });
   function gerakWajan(tg, memasak, dt) {
     const w = isiWajan[tg];
@@ -4120,7 +4158,7 @@ function mulai() {
     for (let k = 0; k < n; k++) {
       let tg = 0; while (dipakai.has(tg)) tg++;
       dipakai.add(tg);
-      jobs().push({ meja: S.bawa.tiket.shift(), sisa: MENU.waktuMasak, siap: false, tungku: tg, piring: -1 });
+      jobs().push({ meja: S.bawa.tiket.shift(), sisa: S.wajan ? WAKTU_MASAK_WAJAN : MENU.waktuMasak, siap: false, tungku: tg, piring: -1 });
     }
     tampilkanBawaan();
     return n;
@@ -4233,6 +4271,7 @@ function mulai() {
     TUNGKU.forEach(([dx, dz, tinggi], tg) => {
       const memasak = sedangMasak().some((j) => j.tungku === tg);
       gerakWajan(tg, memasak, dt);
+      wajanBaru[tg].visible = S.wajan;
       for (const u of kepul[tg]) {
         u.m.visible = memasak;
         if (!memasak) continue;
@@ -4404,16 +4443,20 @@ const kartuToko = document.getElementById('kartu-toko'), beliToko = document.get
 let barangDibuka = null;
 function isiKartuToko() {
   const b = barangDibuka; if (!b) return;
-  const sis = window.RestoranSistem, dijual = b.id === 'nampan';
+  const sis = window.RestoranSistem, dijual = b.id === 'nampan' || b.id === 'wajan';
   document.getElementById('toko-nama').textContent = b.nama;
   document.getElementById('toko-teks').textContent = b.teks;
   beliToko.hidden = !dijual;
   if (dijual) {
-    beliToko.textContent = sis && sis.nampan ? 'Sudah dibeli' : 'Beli Rp' + (sis ? sis.hargaNampan : 45000).toLocaleString('id-ID');
-    beliToko.disabled = !sis || sis.nampan;
+    const wajan = b.id === 'wajan', punya = !!sis && (wajan ? sis.wajan : sis.nampan), harga = sis ? (wajan ? sis.hargaWajan : sis.hargaNampan) : 0;
+    beliToko.textContent = punya ? 'Sudah dibeli' : 'Beli Rp' + harga.toLocaleString('id-ID');
+    beliToko.disabled = !sis || punya || (wajan && sis.kas < harga);
   }
 }
-beliToko.addEventListener('click', () => { const sis = window.RestoranSistem; if (sis && sis.beliNampan()) isiKartuToko(); });
+beliToko.addEventListener('click', () => {
+  const sis = window.RestoranSistem;
+  if (sis && barangDibuka && (barangDibuka.id === 'wajan' ? sis.beliWajan() : sis.beliNampan())) isiKartuToko();
+});
 document.getElementById('toko-tutup').addEventListener('click', () => { kartuToko.hidden = true; barangDibuka = null; });
 addEventListener('restoran:kas', isiKartuToko);
 for (const b of MAP.barangToko) window.RestoranInteraksi.daftar({
